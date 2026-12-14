@@ -163,25 +163,25 @@
   ],
   "hotspots": [
     {
-      "id": "lobby",
+      "id": "corner-terraces",
       "camera": "c2",
       "image": "media/c2/noche.jpg",
       "points": [
         [
-          0.4,
-          0.6
+          0.381,
+          0.247
         ],
         [
-          0.5,
-          0.6
+          0.569,
+          0.247
         ],
         [
-          0.5,
-          0.7
+          0.569,
+          0.577
         ],
         [
-          0.4,
-          0.7
+          0.381,
+          0.577
         ]
       ],
       "title": {
@@ -194,25 +194,25 @@
       }
     },
     {
-      "id": "corner-terraces",
+      "id": "corner-glazing",
       "camera": "c2",
       "image": "media/c2/noche.jpg",
       "points": [
         [
-          0.4,
-          0.6
+          0.41,
+          0.595
         ],
         [
-          0.5,
-          0.6
+          0.547,
+          0.595
         ],
         [
-          0.5,
-          0.7
+          0.547,
+          0.764
         ],
         [
-          0.4,
-          0.7
+          0.41,
+          0.764
         ]
       ],
       "title": {
@@ -235,8 +235,8 @@
       "es": "PENDIENTE"
     },
     "hotspots.note": {
-      "en": "Hotspot polygons are placeholders until A-04.",
-      "es": "Los polígonos son de prueba hasta A-04."
+      "en": "Hotspots marked on media/c2/noche.jpg (A-04). The lobby faces the courtyard and is not visible from the street.",
+      "es": "Puntos marcados sobre media/c2/noche.jpg (A-04). El lobby da al patio y no se ve desde la calle."
     }
   }
 }

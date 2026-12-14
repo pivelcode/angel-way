@@ -9,15 +9,15 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 | Tarea | Presupuesto | Gastado | Diferencia |
 |---|---:|---:|---:|
 | A-02 · Ancla de C1 | 12 | 12 | 0 |
-| A-03 · K1, K2 y K4 | 36 | 0 | 36 |
-| A-04 · Noche de C2 | 12 | 0 | 12 |
+| A-03 · K1, K2 y K4 | 36 | 36 | 0 |
+| A-04 · Noche de C2 | 12 | 12 | 0 |
 | A-05 · Reescalado de 3 imágenes fijas | 15 | 0 | 15 |
 | A-06 · T1–T3 (4 s, 768p) | 72 | 0 | 72 |
 | A-07 · Dron (8 s, 768p) | 48 | 0 | 48 |
 | A-08 · Música | 25 | 0 | 25 |
 | Reserva de repeticiones | 144 | 0 | 144 |
 | Opcional: T3 en 2K | 20 | 0 | 20 |
-| **Total** | **384** | **12** | **372** |
+| **Total** | **384** | **60** | **324** |
 
 ## Bitácora
 
@@ -25,6 +25,8 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 |---|---|---|---:|---:|---|
 | 14-dic-2026 | A-01 | `vidiq_upload_image` × 5 | 0 | 0 | Subidas |
 | 14-dic-2026 | A-02 | `vidiq_image_generate`, sin modelo, 16:9, refs piscina + sketchup, prompt ANCLA (vidIQ asignó GPT Image 2.6) | 12 | 12 | Candidata, pendiente de G1 |
+| 14-dic-2026 | A-03 | `vidiq_image_generate`, sin modelo, 16:9, story × 3 (K1, K2, K4), refs ancla + sketchup (GPT Image 2.6) | 36 | 48 | Candidatas G1, sin repeticiones |
+| 14-dic-2026 | A-04 | `vidiq_image_generate`, sin modelo, 16:9, refs render oeste + elev-oeste, prompt C2 NOCHE (GPT Image 2.6) | 12 | 60 | Candidata G1, sin repeticiones |
 
 ## Referencias subidas a vidIQ (A-01)
 
