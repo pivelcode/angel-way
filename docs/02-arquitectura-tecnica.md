@@ -101,6 +101,12 @@ Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la ley
 - Dibuja con `requestAnimationFrame`, solo cuando cambia el índice. Calcula el `cover` a mano: escala = max(cw/iw, ch/ih), centrado, multiplicando por `devicePixelRatio` hasta un máximo de 2.
 - Con `prefers-reduced-motion: reduce` no hay scroll animado: muestra los keyframes K0…K4 como imágenes fijas apiladas.
 
+**Convenciones de la implementación (14-dic-2026):**
+- Las fijas se piden siempre en `.webp`: la web cambia la extensión de la ruta del manifiesto (`webStill()` en `sequence.js`).
+- Los textos de la interfaz están en `copy`, con claves `nav.*`, `hero.*`, `seq.*`, `flight.*`, `gallery.*`, `contact.*`, `ui.*` y `footer.*`. Si un texto empieza por `PENDIENTE` o `PENDING`, se marca con borde punteado y se lista en la consola. `contact.href` es el enlace del botón de contacto (`mailto:`, `tel:` o WhatsApp).
+- El idioma inicial sale del navegador, se cambia con el botón de la barra y se recuerda en `localStorage`.
+- La etapa activa es el keyframe más cercano al paso actual. En K0 el texto pasa a oscuro porque el plano es blanco.
+
 **Diseño:** el lenguaje de la demo de FJ (minimalista, tipografía condensada grande, retícula fina, botones tipo píldora) como punto de partida, **ajustado a la paleta y los gustos que traiga C-01**. Los tokens van en variables CSS (`--paper`, `--ink`, `--accent`, `--night`) para cambiarlos sin tocar componentes.
 
 **Leyenda legal** visible bajo toda imagen generada: «Artist's rendering. For illustrative purposes only.» o «Imagen ilustrativa», según el idioma.

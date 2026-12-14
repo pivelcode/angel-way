@@ -1,0 +1,156 @@
+// Motor de la secuencia por scroll (docs/02 §Motor de secuencia).
+// Una línea de tiempo plana: cada paso es un frame o un instante de un fundido entre dos fijas.
+
+const CROSSFADE_STEPS = 24;
+const HOLD_STEPS = 6;
+const MAX_PARALLEL = 6;
+
+const fmt = (pattern, i) => pattern.replace(/%0(\d)d/, (_, n) => String(i).padStart(+n, '0'));
+export const webStill = (path) => path.replace(/\.(jpe?g|png)$/i, '.webp');
+
+export class Sequence {
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {object} manifest
+   * @param {{root: string, camera: string, onStage?: (id: string) => void}} opts
+   */
+  constructor(canvas, manifest, { root, camera, onStage }) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.root = root;
+    this.onStage = onStage;
+    const small = matchMedia('(max-width: 900px)').matches || navigator.connection?.saveData;
+    const kind = small ? 'mobile' : 'desktop';
+
+    this.stages = manifest.stages.filter((s) => s.camera === camera);
+    const stillOf = Object.fromEntries(this.stages.map((s) => [s.id, root + webStill(s.still)]));
+
+    this.steps = [];          // {src} | {a, b, t}
+    this.stageAt = [];        // índice de paso donde empieza cada etapa
+    this.ranges = [];         // [inicio, fin] de cada tramo
+    for (const seq of manifest.sequences.filter((s) => s.camera === camera)) {
+      const start = this.steps.length;
+      this.stageAt.push({ id: seq.from, step: start });
+      if (seq.transition === 'crossfade' || !seq.count) {
+        // la fija de origen se sostiene unos pasos antes de empezar a fundirse
+        for (let i = 0; i < CROSSFADE_STEPS; i++) {
+          const t = Math.max(0, (i - HOLD_STEPS) / (CROSSFADE_STEPS - 1 - HOLD_STEPS));
+          this.steps.push({ a: stillOf[seq.from], b: stillOf[seq.to], t });
+        }
+      } else {
+        for (let i = 1; i <= seq.count; i++) this.steps.push({ src: root + fmt(seq.pattern[kind], i) });
+      }
+      this.ranges.push([start, this.steps.length - 1]);
+    }
+    const last = manifest.sequences.filter((s) => s.camera === camera).at(-1);
+    this.stageAt.push({ id: last.to, step: this.steps.length - 1 });
+
+    this.images = new Map();  // src → HTMLImageElement cargada
+    this.pending = new Set();
+    this.queue = [];
+    this.index = -1;
+    this.wanted = 0;
+    this.stage = null;
+    this.raf = 0;
+
+    this.#resize();
+    addEventListener('resize', () => { this.#resize(); this.#draw(true); }, { passive: true });
+    this.#prioritize(0);
+  }
+
+  get length() { return this.steps.length; }
+
+  /** Progreso de 0 a 1 → paso. */
+  setProgress(p) {
+    this.wanted = Math.round(Math.min(1, Math.max(0, p)) * (this.steps.length - 1));
+    if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.#draw(); });
+  }
+
+  /** Progreso (0–1) en el que empieza una etapa, para saltar desde la barra. */
+  progressOf(stageId) {
+    const hit = this.stageAt.find((s) => s.id === stageId);
+    return hit ? hit.step / (this.steps.length - 1) : 0;
+  }
+
+  #resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    this.canvas.width = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
+  }
+
+  // Carga: extremos de cada tramo → tramo actual → vecinos → el resto.
+  #prioritize(step) {
+    const srcs = (from, to) => this.steps.slice(from, to + 1).flatMap((s) => (s.src ? [s.src] : [s.a, s.b]));
+    const order = [];
+    for (const [a, b] of this.ranges) order.push(...srcs(a, a), ...srcs(b, b));
+    const cur = this.ranges.findIndex(([a, b]) => step >= a && step <= b);
+    for (const k of [cur, cur + 1, cur - 1, ...this.ranges.keys()]) {
+      if (this.ranges[k]) order.push(...srcs(...this.ranges[k]));
+    }
+    this.queue = [...new Set(order)].filter((s) => !this.images.has(s) && !this.pending.has(s));
+    this.#pump();
+  }
+
+  #pump() {
+    while (this.pending.size < MAX_PARALLEL && this.queue.length) {
+      const src = this.queue.shift();
+      if (this.images.has(src) || this.pending.has(src)) continue;
+      this.pending.add(src);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      img.decode().then(() => {
+        this.images.set(src, img);
+        if (this.#needs(this.wanted, src)) this.#draw(true);
+      }, () => {}).finally(() => { this.pending.delete(src); this.#pump(); });
+    }
+  }
+
+  #needs(i, src) { const s = this.steps[i]; return s.src === src || s.a === src || s.b === src || this.index !== i; }
+
+  // Paso más cercano a i que ya tenga sus imágenes (nunca pantalla negra).
+  #nearest(i) {
+    const ready = (k) => { const s = this.steps[k]; return s && (s.src ? this.images.has(s.src) : this.images.has(s.a) && this.images.has(s.b)); };
+    for (let d = 0; d < this.steps.length; d++) {
+      if (ready(i - d)) return i - d;
+      if (ready(i + d)) return i + d;
+    }
+    return -1;
+  }
+
+  #draw(force = false) {
+    const target = this.wanted;
+    const prevRange = this.ranges.findIndex(([a, b]) => this.index >= a && this.index <= b);
+    const range = this.ranges.findIndex(([a, b]) => target >= a && target <= b);
+    if (range !== prevRange) this.#prioritize(target);
+
+    // etapa = keyframe más cercano al paso actual
+    const stage = this.stageAt.reduce((best, s) => (Math.abs(s.step - target) < Math.abs(best.step - target) ? s : best)).id;
+    if (stage !== this.stage) { this.stage = stage; this.onStage?.(stage); }
+
+    const i = this.#nearest(target);
+    if (i < 0 || (!force && i === this.index)) return;
+    this.index = i;
+    const s = this.steps[i];
+    const { ctx, canvas } = this;
+    ctx.globalAlpha = 1;
+    if (s.src) {
+      this.#cover(this.images.get(s.src));
+    } else {
+      this.#cover(this.images.get(s.a));
+      ctx.globalAlpha = s.t;
+      this.#cover(this.images.get(s.b));
+      ctx.globalAlpha = 1;
+    }
+    canvas.dataset.step = String(i);
+  }
+
+  #cover(img) {
+    const { canvas: c, ctx } = this;
+    const scale = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  }
+}
