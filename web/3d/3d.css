@@ -1,0 +1,62 @@
+:root {
+  --paper: #f4f1ea; --ink: #141414; --accent: #c8a46a; --night: #0b1424;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pad: clamp(12px, 3vw, 32px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--paper); font: 400 15px/1.5 var(--body); }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: .4em; padding: .55em 1.1em; border-radius: 999px;
+  border: 1px solid rgba(244,241,234,.55); background: rgba(11,20,36,.45); color: var(--paper);
+  font: 500 13px/1 var(--body); letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; transition: background .2s, color .2s;
+}
+.pill:hover, .pill[aria-pressed="true"], .pill[aria-current="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.pill.play { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.top { position: fixed; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: var(--pad); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { font: 600 22px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--paper); text-decoration: none; text-shadow: 0 1px 12px rgba(0,0,0,.4); }
+.tag { font: 500 12px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .85; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+.spacer { flex: 1; }
+.lang { display: flex; gap: 4px; }
+.lang .pill { padding: .5em .8em; }
+
+.views {
+  position: fixed; left: 50%; bottom: calc(var(--pad) + 18px); transform: translateX(-50%);
+  display: flex; gap: 6px; max-width: calc(100% - 2 * var(--pad)); overflow-x: auto; padding: 4px; scrollbar-width: none;
+}
+.views::-webkit-scrollbar { display: none; }
+
+#labels { position: fixed; inset: 0; pointer-events: none; }
+.label {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--paper); padding: 0;
+  font: 500 12px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  transition: opacity .2s;
+}
+.label i { width: 12px; height: 12px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 4px rgba(244,241,234,.3); }
+.label span { padding: 5px 9px; border-radius: 999px; background: rgba(11,20,36,.6); backdrop-filter: blur(6px); }
+.label[hidden] { display: none; }
+
+.card {
+  position: fixed; z-index: 5; right: var(--pad); top: 76px; width: min(360px, calc(100% - 2 * var(--pad)));
+  padding: 22px 22px 24px; border-radius: 18px; background: var(--paper); color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .25s;
+}
+.card[aria-hidden="false"] { transform: none; opacity: 1; pointer-events: auto; }
+.card h2 { margin: 0 0 8px; font: 500 34px/1 var(--display); text-transform: uppercase; }
+.card p { margin: 0; color: #5d5a53; }
+.card .close { position: absolute; top: 14px; right: 14px; border-color: var(--ink); background: none; color: var(--ink); padding: .4em .8em; }
+
+.note, .hint { position: fixed; margin: 0; font-size: 11px; opacity: .8; text-shadow: 0 1px 8px rgba(0,0,0,.6); pointer-events: none; }
+.note { left: var(--pad); bottom: 8px; }
+.hint { right: var(--pad); bottom: 8px; }
+@media (max-width: 700px) { .tag, .hint { display: none; } }
+
+.loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--night); transition: opacity .5s; font: 500 14px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; }
+.loading.done { opacity: 0; pointer-events: none; }

@@ -79,6 +79,7 @@ a { color: inherit; }
 .hero-text > * { pointer-events: auto; }
 .kicker { margin: 0; font: 500 13px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
 .hint { margin: 0; opacity: .8; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .legal { margin: 0; font-size: 11px; letter-spacing: .03em; opacity: .7; }
 .hero > .legal, .process-sticky > .legal { position: absolute; z-index: 3; right: var(--pad); bottom: 12px; }

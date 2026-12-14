@@ -309,6 +309,14 @@
     "panel.close": {
       "en": "Close",
       "es": "Cerrar"
+    },
+    "nav.3d": {
+      "en": "3D tour",
+      "es": "Recorrido 3D"
+    },
+    "hero.tour3d": {
+      "en": "Explore in 3D",
+      "es": "Explorar en 3D"
     }
   }
 }
