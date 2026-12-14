@@ -15,7 +15,7 @@ C-05e align_check.py --fix: alinea cada keyframe con el ancla (gratis)   ◄─�
 media/c1/tN/clip-768.mp4
    │  C-05a extract_frames.sh → d/ (1366 px) y m/ (720×1280)
    ▼
-media/c1/tN/d/001.webp…  m/001.webp…
+media/c1/tN/d/001.avif…  m/001.avif…
    │  C-05c build_manifest.py → media/manifest.json
    ▼
 web/ lee el manifiesto → canvas por scroll, puntos clicables y video del dron
@@ -46,19 +46,23 @@ En los tramos con `transition: "crossfade"` la web **no** lee `pattern` ni `coun
 
 ## Frames (C-05a)
 
-Clip de 4 s a 12 fps = **48 frames por tramo** y 144 en total. Los clips salen en 768p (1366×768), así que no se agranda: el escritorio usa el ancho nativo.
+Los clips salen de vidIQ a 1344×768 y 24 fps. Se extraen a 12 fps y en **AVIF calidad 50**: en este material WebP pesaba el doble (unos 150 KB por frame) y no entraba en el presupuesto. AVIF lo deja en unos 85 KB por frame sin diferencia visible, y lo soportan Safari 16.4+, Chrome y Firefox.
+
+| Carpeta | Tamaño | Peso medio |
+|---|---|---|
+| `d/%03d.avif` | 1344×768, nativo | ~85 KB |
+| `m/%03d.avif` | 432×768, recorte centrado 9:16 nativo (no se amplía) | ~31 KB |
+
+Recortes de A-09: T1 hasta 3,04 s (37 frames), T2 hasta 3,5 s (42) y T3 completo (54). **Total: 133 frames.**
 
 ```bash
-# escritorio: 1366 px, nativo
-ffmpeg -y -i clip-768.mp4 -vf "fps=12" \
-  -c:v libwebp -quality 80 -compression_level 6 -preset photo d/%03d.webp
-# móvil: recorte centrado 9:16 y luego 720×1280
-ffmpeg -y -i clip-768.mp4 -vf "fps=12,crop=ih*9/16:ih,scale=720:1280:flags=lanczos" \
-  -c:v libwebp -quality 72 -compression_level 6 -preset photo m/%03d.webp
+scripts/extract_all.sh          # los 3 tramos + fijas web + manifiesto + presupuesto
+scripts/extract_frames.sh media/c1/t3/clip-768.mp4 media/c1/t3 12   # un tramo
+AVIF_QUALITY=45 scripts/extract_all.sh   # si hay que bajar peso
 ```
 
-- La numeración empieza en `001`. Si el recorte centrado de móvil corta el edificio en C1, se agrega `crop_x` (de 0 a 1) al tramo en el manifiesto y el script lo usa. Ese cambio de esquema va en su propio PR.
-- Si ffmpeg no trae libwebp (`ffmpeg -encoders | grep webp`): `apt-get install -y ffmpeg` o `brew install ffmpeg`.
+- La numeración empieza en `001`. Si el recorte centrado de móvil corta el edificio, se agrega `crop_x` (de 0 a 1) al tramo en el manifiesto y el script lo usa. Ese cambio de esquema va en su propio PR.
+- **Fijas para la web:** `scripts/web_assets.py` crea un `.webp` (máx. 1920 px, sacado del `-4k.jpg` si existe) junto a cada imagen del manifiesto. La web cambia la extensión y siempre pide el `.webp`. El mismo script arma `media/c1/k0.png` desde la elevación sur y `media/c3/dron-web.mp4` (sin audio, CRF 24, 6,5 s).
 
 ## Reel 9:16 (C-09)
 
@@ -106,12 +110,12 @@ Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la ley
 | Medida | Límite |
 |---|---|
 | Primera carga, antes de interactuar (HTML, CSS, JS y la portada) | ≤ 1,5 MB |
-| Frames de C1 escritorio (144) | ≤ 12 MB, ~80 KB por frame |
-| Frames de C1 móvil (144) | ≤ 6 MB, ~40 KB por frame |
+| Frames de C1 escritorio (133) | ≤ 12 MB, ~85 KB por frame (AVIF) |
+| Frames de C1 móvil (133) | ≤ 6 MB, ~31 KB por frame (AVIF) |
 | Video del dron | ≤ 5 MB (H.264, CRF 24) |
 | JS propio | ≤ 30 KB sin minificar |
 
-Si se pasa, bajar la calidad de WebP 5 puntos.
+Si se pasa, bajar `AVIF_QUALITY` 5 puntos. Medición actual: primera carga 0,2 MB, escritorio 10,9 MB, móvil 4,0 MB y dron 2,8 MB.
 
 ## QA (C-06)
 

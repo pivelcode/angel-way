@@ -49,7 +49,7 @@
         "es": "Plano"
       },
       "still": "media/c1/k0.png",
-      "status": "placeholder"
+      "status": "approved"
     },
     {
       "id": "k1",
@@ -59,7 +59,7 @@
         "es": "Lote"
       },
       "still": "media/c1/k1.jpg",
-      "status": "placeholder"
+      "status": "approved"
     },
     {
       "id": "k2",
@@ -69,7 +69,7 @@
         "es": "Estructura"
       },
       "still": "media/c1/k2.jpg",
-      "status": "placeholder"
+      "status": "approved"
     },
     {
       "id": "k3",
@@ -79,7 +79,7 @@
         "es": "Fachada"
       },
       "still": "media/c1/k3.jpg",
-      "status": "placeholder"
+      "status": "approved"
     },
     {
       "id": "k4",
@@ -89,7 +89,7 @@
         "es": "Noche"
       },
       "still": "media/c1/k4.jpg",
-      "status": "placeholder"
+      "status": "approved"
     }
   ],
   "sequences": [
@@ -102,10 +102,10 @@
       "fps": 12,
       "count": 0,
       "pattern": {
-        "desktop": "media/c1/t0/d/%03d.webp",
-        "mobile": "media/c1/t0/m/%03d.webp"
+        "desktop": "media/c1/t0/d/%03d.avif",
+        "mobile": "media/c1/t0/m/%03d.avif"
       },
-      "status": "placeholder"
+      "status": "approved"
     },
     {
       "id": "t1",
@@ -114,13 +114,17 @@
       "to": "k2",
       "transition": "frames",
       "fps": 12,
-      "count": 0,
+      "count": 37,
       "pattern": {
-        "desktop": "media/c1/t1/d/%03d.webp",
-        "mobile": "media/c1/t1/m/%03d.webp"
+        "desktop": "media/c1/t1/d/%03d.avif",
+        "mobile": "media/c1/t1/m/%03d.avif"
       },
       "clip": "media/c1/t1/clip-768.mp4",
-      "status": "placeholder"
+      "status": "approved",
+      "bytes": {
+        "desktop": 3353484,
+        "mobile": 1228960
+      }
     },
     {
       "id": "t2",
@@ -129,13 +133,17 @@
       "to": "k3",
       "transition": "frames",
       "fps": 12,
-      "count": 0,
+      "count": 42,
       "pattern": {
-        "desktop": "media/c1/t2/d/%03d.webp",
-        "mobile": "media/c1/t2/m/%03d.webp"
+        "desktop": "media/c1/t2/d/%03d.avif",
+        "mobile": "media/c1/t2/m/%03d.avif"
       },
       "clip": "media/c1/t2/clip-768.mp4",
-      "status": "placeholder"
+      "status": "approved",
+      "bytes": {
+        "desktop": 3641740,
+        "mobile": 1329084
+      }
     },
     {
       "id": "t3",
@@ -144,20 +152,24 @@
       "to": "k4",
       "transition": "frames",
       "fps": 12,
-      "count": 0,
+      "count": 54,
       "pattern": {
-        "desktop": "media/c1/t3/d/%03d.webp",
-        "mobile": "media/c1/t3/m/%03d.webp"
+        "desktop": "media/c1/t3/d/%03d.avif",
+        "mobile": "media/c1/t3/m/%03d.avif"
       },
       "clip": "media/c1/t3/clip-768.mp4",
-      "status": "placeholder"
+      "status": "approved",
+      "bytes": {
+        "desktop": 4388568,
+        "mobile": 1603308
+      }
     }
   ],
   "videos": [
     {
       "id": "drone",
       "camera": "c3",
-      "src": "media/c3/dron-768.mp4",
+      "src": "media/c3/dron-web.mp4",
       "poster": "media/c3/base.jpg"
     }
   ],
