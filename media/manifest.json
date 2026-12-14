@@ -197,12 +197,12 @@
         ]
       ],
       "title": {
-        "en": "PENDING (C-07)",
-        "es": "PENDIENTE (C-07)"
+        "es": "Terrazas de esquina",
+        "en": "Corner terraces"
       },
       "body": {
-        "en": "PENDING",
-        "es": "PENDIENTE"
+        "es": "Balcones envolventes con baranda de vidrio y alero oscuro sobre el último nivel.",
+        "en": "Wraparound balconies with glass railings and a dark eave over the top level."
       }
     },
     {
@@ -228,12 +228,198 @@
         ]
       ],
       "title": {
-        "en": "PENDING (C-07)",
-        "es": "PENDIENTE (C-07)"
+        "es": "Ventanales de piso a techo",
+        "en": "Floor-to-ceiling glazing"
       },
       "body": {
-        "en": "PENDING",
-        "es": "PENDIENTE"
+        "es": "En el primer nivel de las esquinas y en el lobby.",
+        "en": "On the first level of the corners and in the lobby."
+      }
+    },
+    {
+      "id": "pool",
+      "camera": "c1",
+      "image": "media/c1/k3.jpg",
+      "points": [
+        [
+          0.465,
+          0.45
+        ],
+        [
+          0.57,
+          0.45
+        ],
+        [
+          0.57,
+          0.575
+        ],
+        [
+          0.465,
+          0.575
+        ]
+      ],
+      "title": {
+        "en": "Pool",
+        "es": "Piscina"
+      },
+      "body": {
+        "en": "A rectangular pool centred in the courtyard, with a light paver deck.",
+        "es": "Piscina rectangular centrada en el patio, con deck en adoquín claro."
+      }
+    },
+    {
+      "id": "cabana",
+      "camera": "c1",
+      "image": "media/c1/k3.jpg",
+      "points": [
+        [
+          0.42,
+          0.585
+        ],
+        [
+          0.545,
+          0.585
+        ],
+        [
+          0.545,
+          0.69
+        ],
+        [
+          0.42,
+          0.69
+        ]
+      ],
+      "title": {
+        "en": "Bath cabana",
+        "es": "Cabana de baños"
+      },
+      "body": {
+        "en": "Two cubic volumes joined by a slab at the open end of the U.",
+        "es": "Dos volúmenes cúbicos unidos por una losa en el extremo abierto de la U."
+      }
+    },
+    {
+      "id": "lobby",
+      "camera": "c1",
+      "image": "media/c1/k3.jpg",
+      "points": [
+        [
+          0.5,
+          0.33
+        ],
+        [
+          0.6,
+          0.33
+        ],
+        [
+          0.6,
+          0.41
+        ],
+        [
+          0.5,
+          0.41
+        ]
+      ],
+      "title": {
+        "en": "Lobby",
+        "es": "Lobby"
+      },
+      "body": {
+        "en": "On the first level, with floor-to-ceiling glazing onto the courtyard.",
+        "es": "En el primer nivel, con ventanales de piso a techo hacia el patio."
+      }
+    },
+    {
+      "id": "portholes",
+      "camera": "c1",
+      "image": "media/c1/k3.jpg",
+      "points": [
+        [
+          0.73,
+          0.42
+        ],
+        [
+          0.77,
+          0.42
+        ],
+        [
+          0.77,
+          0.47
+        ],
+        [
+          0.73,
+          0.47
+        ]
+      ],
+      "title": {
+        "en": "Portholes",
+        "es": "Ojos de buey"
+      },
+      "body": {
+        "en": "Round windows on the corners of levels 2 and 3.",
+        "es": "Ventanas circulares en las esquinas de los niveles 2 y 3."
+      }
+    },
+    {
+      "id": "balconies",
+      "camera": "c1",
+      "image": "media/c1/k3.jpg",
+      "points": [
+        [
+          0.19,
+          0.46
+        ],
+        [
+          0.31,
+          0.46
+        ],
+        [
+          0.31,
+          0.57
+        ],
+        [
+          0.19,
+          0.57
+        ]
+      ],
+      "title": {
+        "en": "Balconies",
+        "es": "Balcones"
+      },
+      "body": {
+        "en": "Cantilevered, with glass railings.",
+        "es": "En voladizo, con baranda de vidrio."
+      }
+    },
+    {
+      "id": "landscape",
+      "camera": "c1",
+      "image": "media/c1/k3.jpg",
+      "points": [
+        [
+          0.24,
+          0.61
+        ],
+        [
+          0.33,
+          0.61
+        ],
+        [
+          0.33,
+          0.68
+        ],
+        [
+          0.24,
+          0.68
+        ]
+      ],
+      "title": {
+        "en": "Landscaping",
+        "es": "Paisajismo"
+      },
+      "body": {
+        "en": "Palms, white hydrangeas, low hedges and lawn.",
+        "es": "Palmeras, hortensias blancas, setos bajos y césped."
       }
     }
   ],
@@ -251,8 +437,8 @@
       "es": "Baena Architecture"
     },
     "hero.lead": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "en": "Three levels in a U shape around a courtyard with a pool.",
+      "es": "Tres niveles en U alrededor de un patio con piscina."
     },
     "nav.sequence": {
       "en": "Blueprint to reality",
@@ -279,8 +465,8 @@
       "es": "Vuelo"
     },
     "flight.title": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "en": "The project from the air",
+      "es": "El conjunto desde el aire"
     },
     "gallery.eyebrow": {
       "en": "Gallery",
@@ -421,6 +607,154 @@
     "tour.pin.glazing": {
       "en": "Glazed corner",
       "es": "Esquina vidriada"
+    },
+    "facts.1.v": {
+      "en": "03",
+      "es": "03"
+    },
+    "facts.1.k": {
+      "en": "Levels",
+      "es": "Niveles"
+    },
+    "facts.1.d": {
+      "en": "Lobby on the first; residences on levels 2 and 3.",
+      "es": "Lobby en el primero; residencias en el 2 y el 3."
+    },
+    "facts.2.v": {
+      "en": "U",
+      "es": "U"
+    },
+    "facts.2.k": {
+      "en": "Plan",
+      "es": "Planta"
+    },
+    "facts.2.d": {
+      "en": "Two wings and the lobby around a courtyard with a pool.",
+      "es": "Dos alas y el lobby alrededor de un patio con piscina."
+    },
+    "facts.3.v": {
+      "en": "○",
+      "es": "○"
+    },
+    "facts.3.k": {
+      "en": "Porthole",
+      "es": "Ojo de buey"
+    },
+    "facts.3.d": {
+      "en": "Round windows on the corners: the signature of the project.",
+      "es": "Ventanas circulares en las esquinas: el sello del proyecto."
+    },
+    "ui.day": {
+      "en": "Day",
+      "es": "Día"
+    },
+    "ui.night": {
+      "en": "Night",
+      "es": "Noche"
+    },
+    "ui.prev": {
+      "en": "Previous",
+      "es": "Anterior"
+    },
+    "ui.next": {
+      "en": "Next",
+      "es": "Siguiente"
+    },
+    "ui.enter": {
+      "en": "Enter the tour",
+      "es": "Entrar al recorrido"
+    },
+    "ui.seeTour": {
+      "en": "See it on the tour",
+      "es": "Verlo en el recorrido"
+    },
+    "ui.scroll": {
+      "en": "Scroll",
+      "es": "Desliza"
+    },
+    "conjunto.eyebrow": {
+      "en": "The project",
+      "es": "El conjunto"
+    },
+    "conjunto.title": {
+      "en": "By day and by night",
+      "es": "De día y de noche"
+    },
+    "conjunto.hint": {
+      "en": "Tap a point to see the detail.",
+      "es": "Toca un punto para ver el detalle."
+    },
+    "details.eyebrow": {
+      "en": "Details",
+      "es": "Detalles"
+    },
+    "details.title": {
+      "en": "Architecture",
+      "es": "Arquitectura"
+    },
+    "details.ojo.n": {
+      "en": "Portholes",
+      "es": "Ojos de buey"
+    },
+    "details.ojo.d": {
+      "en": "Round windows on the corners of levels 2 and 3.",
+      "es": "Ventanas circulares en las esquinas de los niveles 2 y 3."
+    },
+    "details.balcon.n": {
+      "en": "Cantilevered balconies",
+      "es": "Balcones en voladizo"
+    },
+    "details.balcon.d": {
+      "en": "Glass railings and a dark slab edge; on the corners they wrap the facade.",
+      "es": "Baranda de vidrio y borde de losa oscuro; en las esquinas envuelven la fachada."
+    },
+    "details.ventanal.n": {
+      "en": "Floor-to-ceiling glazing",
+      "es": "Ventanales de piso a techo"
+    },
+    "details.ventanal.d": {
+      "en": "On the first level of the corners and in the lobby.",
+      "es": "En el primer nivel de las esquinas y en el lobby."
+    },
+    "details.piscina.n": {
+      "en": "Courtyard and pool",
+      "es": "Patio y piscina"
+    },
+    "details.piscina.d": {
+      "en": "A centred rectangular pool, a light paver deck and the bath cabana.",
+      "es": "Piscina rectangular centrada, deck en adoquín claro y cabana de baños."
+    },
+    "details.paisaje.n": {
+      "en": "Tropical landscaping",
+      "es": "Paisajismo tropical"
+    },
+    "details.paisaje.d": {
+      "en": "Palms, white hydrangeas, low hedges and lawn.",
+      "es": "Palmeras, hortensias blancas, setos bajos y césped."
+    },
+    "details.aplique.n": {
+      "en": "Facade lighting",
+      "es": "Luz de fachada"
+    },
+    "details.aplique.d": {
+      "en": "Wall sconces by the doors on warm white stucco.",
+      "es": "Apliques de pared junto a las puertas sobre estuco blanco cálido."
+    },
+    "teaser.eyebrow": {
+      "en": "Tour",
+      "es": "Recorrido"
+    },
+    "teaser.title": {
+      "en": "Walk the exterior",
+      "es": "Recorre el exterior"
+    },
+    "teaser.body": {
+      "en": "Five stops: the flight, the courtyard, the corner, dusk and the arrival.",
+      "es": "Cinco paradas: el vuelo, el patio, la esquina, el anochecer y la llegada."
+    },
+    "reel.cta": {
+      "en": "Watch the reel",
+      "es": "Ver el reel"
     }
   }
 }

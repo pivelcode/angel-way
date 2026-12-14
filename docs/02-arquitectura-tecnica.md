@@ -82,7 +82,7 @@ Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la ley
 
 **Pila:** HTML, CSS y JS (módulos ES) sin framework ni compilación. Se sirve estático. Para desarrollo local: `python3 -m http.server -d . 8080` desde la raíz del repo y abrir `http://localhost:8080/web/`. La web pide `../media/manifest.json`.
 
-**Archivos:** `web/index.html`, `web/styles.css`, `web/app.js`, `web/sequence.js` (motor de secuencia) y `web/hotspots.js`.
+**Archivos:** `web/index.html`, `web/styles.css`, `web/app.js`, `web/sequence.js` (motor de secuencia), `web/pins.js` (puntos sobre imágenes con cover) y `web/experiencia.css` (capa de experiencia, C-11).
 
 **Secciones en orden:**
 1. **Portada (C2, noche).** Imagen a pantalla completa con `object-fit: cover`. Los puntos clicables son un SVG superpuesto con `viewBox="0 0 1 1"` y `preserveAspectRatio` igual que la imagen. Al tocar un punto se abre una ficha lateral (título, texto y botón «Contactar»). En móvil la imagen se recorta al centro y los puntos se recalculan con la misma transformación de `cover`.

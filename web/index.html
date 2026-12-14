@@ -7,44 +7,71 @@
   <title>Angel Way Apartments</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230d1726%27/%3E%3Cpath d=%27M8 24 16 7l8 17M11 18h10%27 stroke=%27%23b08a57%27 stroke-width=%272.6%27 fill=%27none%27/%3E%3C/svg%3E">
   <meta name="description" content="Angel Way Apartments · Baena Architecture">
+  <meta name="theme-color" content="#0d1726">
   <link rel="preload" href="../media/manifest.json" as="fetch" crossorigin>
   <link rel="preload" href="../media/c2/noche.webp" as="image">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="experiencia.css">
+  <script>addEventListener('pagereveal', (e) => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } });</script>
   <script type="module" src="app.js"></script>
 </head>
-<body>
+<body class="is-intro">
   <header class="bar">
     <a class="brand" href="#portada" data-copy="hero.title">Angel Way Apartments</a>
     <nav class="nav" aria-label="Secciones">
       <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
+      <a href="#conjunto" data-copy="conjunto.eyebrow">El conjunto</a>
       <a href="#vuelo" data-copy="nav.flight">Vuelo</a>
-      <a href="#galeria" data-copy="nav.gallery">Galería</a>
+      <a href="#detalles" data-copy="details.eyebrow">Detalles</a>
       <a href="#contacto" data-copy="nav.contact">Contacto</a>
-      <a href="recorrido/" data-copy="nav.3d">Recorrido</a>
     </nav>
+    <a class="pill pill--ghost bar__tour" href="recorrido/" data-tour data-copy="nav.3d">Recorrido</a>
     <button class="pill pill--ghost lang" type="button" id="lang" aria-label="Cambiar idioma">EN</button>
   </header>
 
   <main>
-    <!-- 1. Portada: C2 de noche con puntos clicables -->
+    <!-- 1. Portada: C2 de noche con puntos -->
     <section class="hero" id="portada">
       <div class="hero__media" id="hero-media">
-        <img id="hero-img" alt="" decoding="async" fetchpriority="high">
-        <svg id="hero-spots" class="spots" aria-label="Puntos de interés"></svg>
+        <div class="hero__drift">
+          <img id="hero-img" alt="" decoding="async" fetchpriority="high">
+          <div class="pins" id="hero-pins" aria-label="Puntos de interés"></div>
+        </div>
       </div>
-      <div class="hero__text">
+      <div class="hero__title">
         <p class="eyebrow" data-copy="hero.eyebrow">Baena Architecture</p>
-        <h1 class="display" data-copy="hero.title">Angel Way Apartments</h1>
-        <p class="lead" data-copy="hero.lead"></p>
-        <a class="pill" href="#secuencia" data-copy="hero.cta"></a>
-        <a class="pill pill--ghost" href="recorrido/" data-copy="hero.tour3d">Recorrer el proyecto</a>
+        <h1 class="display split" data-copy="hero.title">Angel Way Apartments</h1>
       </div>
+
+      <aside class="facts" id="facts" aria-roledescription="carrusel">
+        <svg class="facts__ico" viewBox="0 0 120 80" aria-hidden="true">
+          <path d="M6 74V20h40v54M74 74V20h40v54M46 34h28v40" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M6 34h40M6 47h40M6 60h40M74 34h40M74 47h40M74 60h40" stroke="currentColor" stroke-width=".6" opacity=".6"/>
+          <rect x="52" y="50" width="16" height="20" fill="none" stroke="currentColor" stroke-width=".8"/>
+        </svg>
+        <div class="facts__body" id="facts-body" aria-live="polite"></div>
+        <div class="facts__nav">
+          <button type="button" id="facts-prev" data-copy-label="ui.prev" aria-label="Anterior">‹</button>
+          <button type="button" id="facts-next" data-copy-label="ui.next" aria-label="Siguiente">›</button>
+        </div>
+      </aside>
+
+      <div class="hero__side">
+        <p class="lead" data-copy="hero.lead"></p>
+        <div class="hero__acts">
+          <a class="pill" href="#secuencia" data-copy="hero.cta"></a>
+          <a class="pill pill--ghost" href="recorrido/" data-tour data-copy="ui.enter">Entrar al recorrido</a>
+        </div>
+      </div>
+      <p class="hero__scroll" aria-hidden="true"><span data-copy="ui.scroll">Desliza</span><i></i></p>
       <p class="legal" data-legal></p>
+
       <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title" tabindex="-1">
         <button class="panel__close" type="button" id="panel-close" data-copy-label="ui.close" aria-label="Cerrar">×</button>
+        <p class="eyebrow" data-copy="hero.title"></p>
         <h2 class="panel__title" id="panel-title"></h2>
         <p class="panel__body" id="panel-body"></p>
-        <a class="pill" href="#contacto" id="panel-cta" data-copy="ui.contact">Contactar</a>
+        <a class="pill" href="recorrido/?p=4" id="panel-tour" data-tour data-copy="ui.seeTour">Verlo en el recorrido</a>
       </aside>
     </section>
 
@@ -53,45 +80,101 @@
       <div class="seq__sticky">
         <canvas id="seq-canvas" aria-hidden="true"></canvas>
         <div class="seq__overlay">
-          <p class="eyebrow" data-copy="seq.eyebrow">Del plano a la realidad</p>
-          <p class="display display--stage" id="seq-stage" aria-live="polite"></p>
+          <p class="eyebrow"><span data-copy="seq.eyebrow">Del plano a la realidad</span> · <b id="seq-count">01 / 05</b></p>
+          <p class="display display--stage split" id="seq-stage" aria-live="polite"></p>
         </div>
         <ol class="stages" id="seq-stages" aria-label="Etapas"></ol>
+        <div class="seq__rail" aria-hidden="true"><b id="seq-rail"></b></div>
         <p class="legal legal--on-image" data-legal></p>
       </div>
       <div class="seq__still" id="seq-still" hidden></div>
     </section>
 
-    <!-- 3. Vuelo: C3 -->
-    <section class="block" id="vuelo">
-      <header class="block__head">
-        <p class="eyebrow" data-copy="flight.eyebrow">Vuelo</p>
-        <h2 class="display display--md" data-copy="flight.title"></h2>
+    <!-- 3. El conjunto: día y noche (K3 y K4, misma cámara) con puntos -->
+    <section class="conjunto" id="conjunto">
+      <header class="block__head" data-reveal>
+        <div>
+          <p class="eyebrow" data-copy="conjunto.eyebrow">El conjunto</p>
+          <h2 class="display display--md" data-copy="conjunto.title">De día y de noche</h2>
+        </div>
+        <div class="toggle" role="group" aria-label="Día o noche">
+          <button type="button" id="dn-day" aria-pressed="false" data-copy="ui.day">Día</button>
+          <button type="button" id="dn-night" aria-pressed="true" data-copy="ui.night">Noche</button>
+        </div>
       </header>
-      <figure class="frame">
-        <video id="flight" muted playsinline loop preload="none" disablepictureinpicture></video>
-        <figcaption class="legal" data-legal></figcaption>
-      </figure>
+      <div class="conjunto__stage" id="dn" data-mode="night" data-reveal="clip">
+        <img id="dn-dayimg" alt="" loading="lazy" decoding="async">
+        <img id="dn-nightimg" alt="" loading="lazy" decoding="async">
+        <div class="pins" id="dn-pins"></div>
+        <div class="card" id="dn-card" aria-live="polite" hidden>
+          <button type="button" class="card__x" id="dn-close" data-copy-label="ui.close" aria-label="Cerrar">×</button>
+          <h3 id="dn-title"></h3>
+          <p id="dn-body"></p>
+        </div>
+        <p class="conjunto__hint" data-copy="conjunto.hint"></p>
+        <p class="legal legal--on-image" data-legal></p>
+      </div>
     </section>
 
-    <!-- 4. Galería -->
+    <!-- 4. Vuelo: el video se abre a pantalla completa con el scroll -->
+    <section class="fly" id="vuelo">
+      <div class="fly__sticky">
+        <div class="fly__frame" id="fly-frame">
+          <video id="flight" muted playsinline loop preload="none" disablepictureinpicture></video>
+          <div class="fly__text">
+            <p class="eyebrow" data-copy="flight.eyebrow">Vuelo</p>
+            <h2 class="display display--md split" data-copy="flight.title"></h2>
+          </div>
+          <p class="legal legal--on-image" data-legal></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Detalles de arquitectura (recortes de las fijas 4K aprobadas) -->
+    <section class="block details" id="detalles">
+      <header class="block__head" data-reveal>
+        <div>
+          <p class="eyebrow" data-copy="details.eyebrow">Detalles</p>
+          <h2 class="display display--md" data-copy="details.title">Arquitectura</h2>
+        </div>
+      </header>
+      <div class="details__grid" id="details-grid"></div>
+      <p class="legal" data-legal></p>
+    </section>
+
+    <!-- 6. Entrada al recorrido -->
+    <section class="teaser" id="recorrido">
+      <a class="teaser__card" href="recorrido/" data-tour data-reveal="clip">
+        <img src="../media/c1/k4.webp" alt="" loading="lazy" decoding="async">
+        <span class="teaser__text">
+          <span class="eyebrow" data-copy="teaser.eyebrow">Recorrido</span>
+          <span class="display display--md" data-copy="teaser.title">Recorre el exterior</span>
+          <span class="lead" data-copy="teaser.body"></span>
+          <span class="pill" data-copy="ui.enter">Entrar al recorrido</span>
+        </span>
+      </a>
+    </section>
+
+    <!-- 7. Galería -->
     <section class="block" id="galeria">
-      <header class="block__head">
-        <p class="eyebrow" data-copy="gallery.eyebrow">Galería</p>
-        <div class="pills" id="gallery-pills" role="tablist"></div>
+      <header class="block__head" data-reveal>
+        <div>
+          <p class="eyebrow" data-copy="gallery.eyebrow">Galería</p>
+        </div>
+        <button class="pill pill--ghost" type="button" id="reel-open" data-copy="reel.cta">Ver el reel</button>
       </header>
-      <figure class="frame">
-        <img id="gallery-img" alt="" loading="lazy" decoding="async">
-        <figcaption class="legal" data-legal></figcaption>
-      </figure>
+      <div class="strip" id="gallery-strip"></div>
+      <p class="legal" data-legal></p>
     </section>
 
-    <!-- 5. Contacto -->
+    <!-- 8. Contacto -->
     <section class="block block--contact" id="contacto">
-      <p class="eyebrow" data-copy="contact.eyebrow">Contacto</p>
-      <h2 class="display display--md" data-copy="contact.title"></h2>
-      <p class="lead" data-copy="contact.body"></p>
-      <a class="pill" id="contact-cta" data-copy="contact.cta"></a>
+      <div data-reveal>
+        <p class="eyebrow" data-copy="contact.eyebrow">Contacto</p>
+        <h2 class="display display--md" data-copy="contact.title"></h2>
+        <p class="lead" data-copy="contact.body"></p>
+        <a class="pill" id="contact-cta" data-copy="contact.cta"></a>
+      </div>
     </section>
   </main>
 
@@ -99,6 +182,12 @@
     <p data-legal></p>
     <p data-copy="footer.credits">Baena Architecture</p>
   </footer>
+
+  <div class="veil" aria-hidden="true"></div>
+  <dialog class="lightbox" id="lightbox">
+    <button type="button" class="lightbox__x" id="lightbox-x" data-copy-label="ui.close" aria-label="Cerrar">×</button>
+    <div class="lightbox__body" id="lightbox-body"></div>
+  </dialog>
   <noscript><p class="noscript">Esta página necesita JavaScript.</p></noscript>
 </body>
 </html>
