@@ -103,7 +103,8 @@ a { color: inherit; }
 .spot:hover, .spot:focus-visible, .spot.is-active { fill: rgba(176, 138, 87, .32); outline: none; }
 .spot-dot { fill: var(--accent); pointer-events: none; }
 .hero__text { position: absolute; z-index: 3; left: var(--gap); bottom: calc(var(--gap) + 24px); max-width: min(760px, 90vw); pointer-events: none; }
-.hero__text .pill { pointer-events: auto; margin-top: 8px; background: var(--night-ink); color: var(--night); }
+.hero__text .pill { pointer-events: auto; margin: 8px 8px 0 0; background: var(--night-ink); color: var(--night); }
+.hero__text .pill--ghost { background: rgba(10, 14, 22, .35); color: var(--night-ink); border-color: rgba(241, 237, 230, .6); }
 .hero__text .eyebrow { color: rgba(241, 237, 230, .75); }
 .hero > .legal { position: absolute; z-index: 3; right: var(--gap); bottom: 12px; color: rgba(241, 237, 230, .75); }
 

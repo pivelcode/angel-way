@@ -317,6 +317,14 @@
     "footer.credits": {
       "en": "Design: Baena Architecture",
       "es": "Diseño: Baena Architecture"
+    },
+    "nav.3d": {
+      "es": "Recorrido 3D",
+      "en": "3D tour"
+    },
+    "hero.tour3d": {
+      "es": "Explorar en 3D",
+      "en": "Explore in 3D"
     }
   }
 }

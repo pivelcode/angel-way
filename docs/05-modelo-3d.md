@@ -1,6 +1,6 @@
 # Modelo 3D navegable · exterior (C-10)
 
-**Qué es:** un recorrido 3D del exterior de Angel Way que se abre en el navegador (`web/3d/`). Se puede girar alrededor del edificio, acercarse, saltar a vistas guiadas o ver un recorrido automático, de día o de noche. Por ahora se abre directo en `/web/3d/`. Falta un enlace desde la web principal: un botón «Explorar en 3D» en la portada y en la barra superior.
+**Qué es:** un recorrido 3D del exterior de Angel Way que se abre en el navegador (`web/3d/`). Se puede girar alrededor del edificio, acercarse, saltar a vistas guiadas o ver un recorrido automático, de día o de noche. Se abre desde el botón «Explorar en 3D» de la portada y desde «Recorrido 3D» en la barra superior, o directo en `/web/3d/`.
 
 **Por qué así (opción A, acordada con Camilo el 14-dic-2026):** el edificio se arma con código en three.js a partir de unas pocas medidas. Es liviano, no gasta créditos de vidIQ y se ajusta cambiando números. Se descartaron por ahora:
 - **B · Blender exportado a GLB:** más realista, pero más pesado, depende del `.skp` y es la tarea A-10 de Andrés.
