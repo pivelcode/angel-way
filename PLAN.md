@@ -186,10 +186,10 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | A-02 | Ancla 16:9 de C1 | Andrés | A-01 | 12 | Hecho (G1 Andrés) |
 | A-03 | Keyframes de C1 | Andrés | A-02, G0 | 36 | Hecho (G1 Andrés) |
 | A-04 | Noche de C2 y puntos | Andrés | A-01, G0 | 12 | Hecho (G1 Andrés) |
-| A-05 | Reescalado de fijas | Andrés | G1 | 15 | Pendiente |
-| A-06 | Tramos T1–T3 | Andrés | G1 | 72 | Pendiente |
-| A-07 | Dron | Andrés | G1 | 48 | Pendiente |
-| A-08 | Música | Andrés | G1 | 25 | Pendiente |
+| A-05 | Reescalado de fijas | Andrés | G1 | 15 | Hecho |
+| A-06 | Tramos T1–T3 | Andrés | G1 | 72 | Hecho |
+| A-07 | Dron | Andrés | G1 | 48 | Hecho |
+| A-08 | Música | Andrés | G1 | 25 | Hecho |
 | A-09 | Fidelidad | Andrés | A-06 | 0 | Pendiente |
 | A-10 | Blender (condicional) | Andrés | C-02 | 0 | Esperando `.skp` |
 | C-01 | Brief | Camilo | — | — | Pendiente |

@@ -11,13 +11,15 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 | A-02 · Ancla de C1 | 12 | 12 | 0 |
 | A-03 · K1, K2 y K4 | 36 | 36 | 0 |
 | A-04 · Noche de C2 | 12 | 12 | 0 |
-| A-05 · Reescalado de 3 imágenes fijas | 15 | 0 | 15 |
-| A-06 · T1–T3 (4 s, 768p) | 72 | 0 | 72 |
-| A-07 · Dron (8 s, 768p) | 48 | 0 | 48 |
-| A-08 · Música | 25 | 0 | 25 |
+| A-05 · Reescalado de 3 imágenes fijas | 15 | 15 | 0 |
+| A-06 · T1–T3 (4 s, 768p) | 72 | 72 | 0 |
+| A-07 · Dron (8 s, 768p) | 48 | 48 | 0 |
+| A-08 · Música | 25 | 25 | 0 |
 | Reserva de repeticiones | 144 | 0 | 144 |
 | Opcional: T3 en 2K | 20 | 0 | 20 |
-| **Total** | **384** | **60** | **324** |
+| **Total** | **384** | **220** | **164** |
+
+**Gastado: 220 de 520.** No se usó la reserva. Quedan 300 bajo el tope, incluidos los 20 de la mejora opcional de T3 a 2K.
 
 ## Bitácora
 
@@ -29,10 +31,12 @@ G1: Andrés aprobó las 5 imágenes y fusionó el PR 2 el 14-dic-2026, y dio la 
 | 14-dic-2026 | A-02 | `vidiq_image_generate`, sin modelo, 16:9, refs piscina + sketchup, prompt ANCLA (vidIQ asignó GPT Image 2.6) | 12 | 12 | Candidata, pendiente de G1 |
 | 14-dic-2026 | A-03 | `vidiq_image_generate`, sin modelo, 16:9, story × 3 (K1, K2, K4), refs ancla + sketchup (GPT Image 2.6) | 36 | 48 | Candidatas G1, sin repeticiones |
 | 14-dic-2026 | A-04 | `vidiq_image_generate`, sin modelo, 16:9, refs render oeste + elev-oeste, prompt C2 NOCHE (GPT Image 2.6) | 12 | 60 | Candidata G1, sin repeticiones |
-| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T1 K1→K2 (cotizado 24) | 24 | 84 | En curso |
-| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T2 K2→K3 (cotizado 24) | 24 | 108 | En curso |
-| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T3 K3→K4 (cotizado 24) | 24 | 132 | En curso |
-| 14-dic-2026 | A-07 | `vidiq_generate_video` minimax-h3 768p 8 s, dron desde base C3 (cotizado 48) | 48 | 180 | En curso |
+| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T1 K1→K2 (cotizado 24) | 24 | 84 | Aprobado, sin repeticiones |
+| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T2 K2→K3 (cotizado 24) | 24 | 108 | Aprobado, sin repeticiones |
+| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T3 K3→K4 (cotizado 24) | 24 | 132 | Aprobado, sin repeticiones |
+| 14-dic-2026 | A-07 | `vidiq_generate_video` minimax-h3 768p 8 s, dron desde base C3 (cotizado 48) | 48 | 180 | Aprobado, sin repeticiones |
+| 14-dic-2026 | A-05 | `vidiq_media_upscale` a 4K de c2/noche, c1/k3 y c1/k4 (3 × 5) | 15 | 195 | Hecho: `*-4k.jpg` 3840×2160 |
+| 14-dic-2026 | A-08 | `vidiq_audio_generate` lyria_3_pro, 20 s, instrumental (cotizado 25) | 25 | 220 | Hecho: `media/reel/musica.mp3`, 20 s |
 
 ## Referencias subidas a vidIQ (A-01)
 
