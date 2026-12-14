@@ -171,3 +171,16 @@ a { color: inherit; }
 .seq[data-stage="k0"] .legal--on-image { color: var(--ink); text-shadow: none; }
 .seq[data-stage="k0"] .stages button { border-top-color: var(--line); }
 .seq[data-stage="k0"] .stages button[aria-current="step"] { border-top-color: var(--accent); }
+
+/* C-06 · legibilidad (QA en navegador, docs/qa/navegador.md) */
+.hero__text { max-width: min(620px, 90vw); }
+.hero__text .display { font-size: clamp(40px, 6.4vw, 96px); }
+.seq__sticky::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .4s ease;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 20, .6) 0, rgba(8, 12, 20, 0) 34%),
+    linear-gradient(0deg, rgba(8, 12, 20, .65) 0, rgba(8, 12, 20, 0) 26%);
+}
+.seq[data-stage="k0"] .seq__sticky::before { opacity: 0; }
+.seq__overlay, .stages, .seq .legal--on-image { z-index: 2; }
+main section[id] { scroll-margin-top: var(--bar-h); }
