@@ -67,13 +67,11 @@ AVIF_QUALITY=45 scripts/extract_all.sh   # si hay que bajar peso
 ## Reel 9:16 (C-09)
 
 ```bash
-# 1) cada clip a 1080x1920 con recorte centrado
-for f in t1 t2 t3; do ffmpeg -y -i media/c1/$f/clip-768.mp4 \
-  -vf "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,fps=30" -an /tmp/$f.mp4; done
-ffmpeg -y -i media/c3/dron-768.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,fps=30" -an /tmp/dron.mp4
-# 2) unir con fundidos de 0,3 s, agregar la música y la leyenda
-#    (xfade + afade; el comando completo queda en scripts/make_reel.sh)
+scripts/make_reel.sh                      # → media/reel/angel-way-reel.mp4
+LEYENDA="Imagen ilustrativa." scripts/make_reel.sh media/reel/angel-way-reel-es.mp4
 ```
+Usa los recortes de A-09: T1 3,04 s, T2 3,5 s, T3 completo y el dron 6,5 s. Cada clip se recorta al centro en 9:16 y se escala a 1080×1920 a 30 fps. Los clips se unen con `xfade` de 0,3 s, la música entra con un fundido de 0,3 s y sale con uno de 1,5 s, y la leyenda va abajo con `drawtext`. Resultado actual: 16,6 s, 17 MB.
+
 Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la leyenda «Artist's rendering» en la parte inferior.
 
 ## Contrato de datos
