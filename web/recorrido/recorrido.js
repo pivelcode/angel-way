@@ -30,7 +30,7 @@ const SHOTS = [
     from: { s: 1, x: .5, y: .5 }, to: { s: 1.3, x: .476, y: .55 }, mini: [12, 75],
     pins: [{ id: 'terraces', x: .475, y: .3 }, { id: 'glazing', x: .478, y: .6 }] },
 ];
-const FADE = 0.14; // último tramo de cada parada que funde con la siguiente
+const FADE = 0.22; // último tramo de cada parada que funde con la siguiente (más largo = más suave)
 
 // ---------- textos ----------
 const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
@@ -203,9 +203,11 @@ function draw() {
   ctx.fillStyle = '#0d1726';
   ctx.fillRect(0, 0, W, H);
 
-  const f = ease(fade);
-  const layers = [{ s, k, a: 1, si: i, z: 1 + 0.22 * f, blur: reduced ? 0 : 4 * f }];
-  if (fade > 0) layers.push({ s: next, k: 0, a: f, si: i + 1, z: 1 + 0.12 * (1 - f), blur: 0 });
+  // fundido suave: la que sale avanza apenas un 4 % y la que entra se asienta desde un 3 %,
+  // sin desenfoque, para que no se vea como doble exposición
+  const f = ease(ease(fade));
+  const layers = [{ s, k, a: 1, si: i, z: 1 + (reduced ? 0 : 0.04) * f, blur: 0 }];
+  if (fade > 0) layers.push({ s: next, k: 0, a: f, si: i + 1, z: 1 + (reduced ? 0 : 0.03) * (1 - f), blur: 0 });
   const placed = {};
   for (const L of layers) {
     const im = imageFor(L.s, L.k);
