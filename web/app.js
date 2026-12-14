@@ -15,6 +15,13 @@ const store = {
 };
 
 const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
+// Textos solo locales (presentación): media/manifest.local.json no se sube a git.
+// Si existe, sus claves de copy reemplazan las del manifiesto. Solo se busca en local,
+// así el sitio publicado no pide un archivo que no tiene.
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try {
+  const local = await fetch(ROOT + 'media/manifest.local.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
+  if (local?.copy) Object.assign(m.copy, local.copy);
+} catch { /* sin archivo local */ }
 const saved = store.get('aw-lang');
 let lang = m.languages.includes(saved) ? saved
   : m.languages.find((l) => navigator.language?.toLowerCase().startsWith(l)) || m.languages[0];
