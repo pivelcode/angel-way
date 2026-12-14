@@ -24,7 +24,7 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 | Fecha | Tarea | Llamada (herramienta, modelo, parámetros) | Créditos | Acumulado | Resultado (aprobada, repetir o descartada) |
 |---|---|---|---:|---:|---|
 | 14-dic-2026 | A-01 | `vidiq_upload_image` × 5 | 0 | 0 | Subidas |
-| 14-dic-2026 | A-02 | `vidiq_image_generate`, sin modelo, 16:9, refs piscina + sketchup, prompt ANCLA | 12 | 12 | En curso |
+| 14-dic-2026 | A-02 | `vidiq_image_generate`, sin modelo, 16:9, refs piscina + sketchup, prompt ANCLA (vidIQ asignó GPT Image 2.6) | 12 | 12 | Candidata, pendiente de G1 |
 
 ## Referencias subidas a vidIQ (A-01)
 
