@@ -13,7 +13,7 @@ Proyecto de NORVIK TECH. Arquitectura: Baena Architecture.
 | Registro de créditos | [docs/creditos.md](docs/creditos.md) |
 | Brief del cliente (lo llena Camilo) | [docs/04-brief-cliente.md](docs/04-brief-cliente.md) |
 | Contrato de datos | [docs/contratos/](docs/contratos/) y [media/manifest.json](media/manifest.json) |
-| Modelo 3D navegable | [docs/05-modelo-3d.md](docs/05-modelo-3d.md) · `web/3d/` |
+| Recorrido del exterior | [docs/05-modelo-3d.md](docs/05-modelo-3d.md) · `web/recorrido/` (la maqueta `web/3d/` queda fuera de la navegación) |
 | Reglas para Claude | [CLAUDE.md](CLAUDE.md) |
 
 ## Estructura
