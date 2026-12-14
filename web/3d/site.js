@@ -89,12 +89,12 @@ export function buildSite(bag) {
 
   // piscina con borde blanco
   const { x: px, z: pz, l, w } = P.pool;
-  bag.aabb("water", px - l / 2, 0.01, pz - w / 2, px + l / 2, 0.04, pz + w / 2);
-  bag.aabb("white", px - l / 2 - 0.5, 0.02, pz - w / 2 - 0.5, px + l / 2 + 0.5, 0.1, pz - w / 2);
-  bag.aabb("white", px - l / 2 - 0.5, 0.02, pz + w / 2, px + l / 2 + 0.5, 0.1, pz + w / 2 + 0.5);
-  bag.aabb("white", px - l / 2 - 0.5, 0.02, pz - w / 2, px - l / 2, 0.1, pz + w / 2);
-  bag.aabb("white", px + l / 2, 0.02, pz - w / 2, px + l / 2 + 0.5, 0.1, pz + w / 2);
-  for (let i = 0; i < 3; i++) bag.aabb("white", px - l / 2 + i * 0.45, 0.02, pz - w / 2, px - l / 2 + 0.45 + i * 0.45, 0.05 - i * 0.01, pz + w / 2); // escalones
+  // el agua y el borde quedan por encima del deck del patio (que llega a 0,06 m)
+  bag.aabb("water", px - l / 2, 0.06, pz - w / 2, px + l / 2, 0.09, pz + w / 2);
+  bag.aabb("white", px - l / 2 - 0.5, 0.06, pz - w / 2 - 0.5, px + l / 2 + 0.5, 0.16, pz - w / 2);
+  bag.aabb("white", px - l / 2 - 0.5, 0.06, pz + w / 2, px + l / 2 + 0.5, 0.16, pz + w / 2 + 0.5);
+  bag.aabb("white", px - l / 2 - 0.5, 0.06, pz - w / 2, px - l / 2, 0.16, pz + w / 2);
+  bag.aabb("white", px + l / 2, 0.06, pz - w / 2, px + l / 2 + 0.5, 0.16, pz + w / 2);
 
   // camastros y sombrillas a los dos lados
   for (let i = 0; i < 6; i++) {
