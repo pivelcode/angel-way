@@ -57,3 +57,14 @@ El manifiesto valida.
 - **Textos en PENDIENTE (C-07):** se ven con borde punteado. Son la entrada de la portada, el título del vuelo, el contacto y las fichas de los puntos.
 - **Contacto sin enlace** hasta que llegue C-01.
 - **QA en dispositivos reales:** Safari en iPhone y Android, con red móvil (C-06). La carga en local no dice cuánto tarda con 4G.
+
+## C-11 · experiencia nueva (14-dic-2026)
+Mismo equipo y tamaños: Chrome 158 a 1440 × 900 y emulando iPhone 13.
+
+**Portada:** 0 errores en los dos tamaños y ningún texto fuera de pantalla. Funcionan la entrada, los 2 puntos con su panel, la ficha de datos, la secuencia k0 → k4, la cortina día/noche con 6 puntos (4 visibles en móvil por el recorte), el vuelo que se abre, los detalles con el visor, el reel, ES/EN y la salida al recorrido.
+
+**Recorrido:** 0 errores. Funcionan las franjas de entrada, el zoom que atraviesa de una parada a la siguiente, los nombres por letras, la inercia del scroll, el cierre y el enlace directo `?p=4`, que usa el panel de la portada.
+
+Una transición de vista abortada daba un error de consola sin efecto visible; ahora se atrapa en las dos páginas.
+
+**Peso:** primera carga de 0,24 MB y JS propio dentro de los 30 KB.
