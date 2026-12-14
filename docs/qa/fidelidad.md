@@ -32,5 +32,21 @@ Otras diferencias:
 - **K4:** no todas las ventanas están encendidas.
 - **C2:** las palmeras quedaron en los extremos y el frente tiene árboles de hoja.
 
-## Tramos (después de A-06)
-Pendiente: primer, medio y último frame de T1, T2 y T3, y el dron.
+## Tramos y dron (14-dic-2026)
+
+Los 4 clips son de 1344×768 a 24 fps: los tramos tienen 107 frames (4,46 s) y el dron 192 (8 s).
+
+| Clip | Cámara fija | Qué se revisó | Resultado |
+|---|---|---|---|
+| T1 lote → estructura | Desfase de la calle primer→último frame: 0 px | La estructura sube por niveles, aparecen la grúa y la fosa de la piscina | ✔ |
+| T2 estructura → fachada | −1 px | La fachada sale en el primer tercio y luego llegan paisajismo y agua | ✔ (rápido al inicio, pero con el scroll no molesta) |
+| T3 día → noche | −1, 2 px | Atardecer gradual, ventanas y piscina se encienden | ✔ |
+| Dron (C3) | No aplica: es un giro | Giro suave y descenso hacia el patio. La geometría no se deforma | ✔ |
+
+Ningún tramo pasa a fundido. La alineación final la confirma Camilo con `align_check.py` sobre los frames extraídos.
+
+## Reescalado (A-05)
+`media/c1/k3-4k.jpg`, `media/c1/k4-4k.jpg` y `media/c2/noche-4k.jpg` miden 3840×2160 (1,5–2,1 MB). Son las maestras de las fijas que se ven a pantalla completa. Camilo decide en C-04 el tamaño de la versión web, dentro del presupuesto de peso de docs/02. Los `.jpg` de 2048 px siguen siendo los primeros y últimos cuadros de los clips.
+
+## Música (A-08)
+`media/reel/musica.mp3`: 20 s, instrumental, Lyria 3 Pro. La revisión fue técnica (duración y formato). **Falta escucharla**: Andrés o Camilo antes de C-09.
