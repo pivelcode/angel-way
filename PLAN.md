@@ -190,7 +190,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | A-06 | Tramos T1–T3 | Andrés | G1 | 72 | Hecho |
 | A-07 | Dron | Andrés | G1 | 48 | Hecho |
 | A-08 | Música | Andrés | G1 | 25 | Hecho |
-| A-09 | Fidelidad | Andrés | A-06 | 0 | Pendiente |
+| A-09 | Fidelidad | Andrés | A-06 | 0 | Hecho (ver docs/qa) |
 | A-10 | Blender (condicional) | Andrés | C-02 | 0 | Esperando `.skp` |
 | C-01 | Brief | Camilo | — | — | Pendiente |
 | C-02 | Material de Baena | Camilo | — | — | Pendiente |
