@@ -26,6 +26,6 @@ scripts/  procesamiento de frames y manifiesto (Camilo)
 
 ## Arranque rápido
 ```bash
-git clone <este repo> && cd angel-way-3d
+git clone https://github.com/pivelcode/angel-way && cd angel-way
 python3 -m http.server 8080   # luego abrir http://localhost:8080/web/
 ```
