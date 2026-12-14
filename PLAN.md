@@ -161,6 +161,8 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 
 ### C-08 · Staging
 - Cloudflare Pages o Vercel (gratis), con `noindex` mientras sea staging.
+- **Listo para conectar:** `scripts/build_site.sh` arma `dist/` con solo `web/` y la media versionada, sin `source/` (PDF y renders de Baena), `docs/`, `scripts/` ni archivos locales. Agrega `_redirects` (`/` → `/web/`) y `_headers` (`X-Robots-Tag: noindex`).
+- En Cloudflare Pages: conectar el repo, comando de build `bash scripts/build_site.sh`, directorio de salida `dist`. Solo después de cerrar C-03.
 
 ### C-09 · Reel 9:16 con ffmpeg
 - Une T1, T2 y T3 con el dron, recortados a 1080×1920 al centro y con fundidos de 0,3 s entre clips. Agrega la música de A-08 y la leyenda «Artist's rendering» abajo.
