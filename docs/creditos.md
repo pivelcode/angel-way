@@ -8,7 +8,7 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 
 | Tarea | Presupuesto | Gastado | Diferencia |
 |---|---:|---:|---:|
-| A-02 · Ancla de C1 | 12 | 0 | 12 |
+| A-02 · Ancla de C1 | 12 | 12 | 0 |
 | A-03 · K1, K2 y K4 | 36 | 0 | 36 |
 | A-04 · Noche de C2 | 12 | 0 | 12 |
 | A-05 · Reescalado de 3 imágenes fijas | 15 | 0 | 15 |
@@ -17,20 +17,21 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 | A-08 · Música | 25 | 0 | 25 |
 | Reserva de repeticiones | 144 | 0 | 144 |
 | Opcional: T3 en 2K | 20 | 0 | 20 |
-| **Total** | **384** | **0** | **384** |
+| **Total** | **384** | **12** | **372** |
 
 ## Bitácora
 
 | Fecha | Tarea | Llamada (herramienta, modelo, parámetros) | Créditos | Acumulado | Resultado (aprobada, repetir o descartada) |
 |---|---|---|---:|---:|---|
-| | | | | 0 | |
+| 14-dic-2026 | A-01 | `vidiq_upload_image` × 5 | 0 | 0 | Subidas |
+| 14-dic-2026 | A-02 | `vidiq_image_generate`, sin modelo, 16:9, refs piscina + sketchup, prompt ANCLA (vidIQ asignó GPT Image 2.6) | 12 | 12 | Candidata, pendiente de G1 |
 
 ## Referencias subidas a vidIQ (A-01)
 
 | Archivo | imageId |
 |---|---|
-| render-aereo-piscina.jpg | |
-| sketchup-aereo.jpg | |
-| render-oeste-dia.jpg | |
-| elev-oeste.png | |
-| render-aereo-atardecer.jpg | |
+| render-aereo-piscina.jpg | `cc57c806-7eae-487f-90a6-f11c09f50891` |
+| sketchup-aereo.jpg | `55000a1e-a4dc-431f-bd4c-7a8df2de617b` |
+| render-oeste-dia.jpg | `5aac9f4f-7ce7-4c7d-a7c9-fa3bc9a598f5` |
+| elev-oeste.png | `566ce792-e05a-4483-968f-884b6ab0f344` |
+| render-aereo-atardecer.jpg | `11fc3c51-3e8c-403b-bc5a-1b35ac21827c` |
