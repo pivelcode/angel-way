@@ -10,15 +10,15 @@
 | Archivo | Qué muestra | Uso |
 |---|---|---|
 | `elev-oeste.png` | Elevación oeste: fachada larga de calle | Referencia de fidelidad para C2 |
-| `render-oeste-dia.jpg` | Render de día, calle, en escorzo | **Base de C2** |
+| `render-oeste-dia.jpg` | Render de día, calle, en escorzo (2,76:1) | **Referencia de C2** (A-04 lo pasa a 16:9 de noche) |
 | `elev-este.png` | Elevación este: dos remates de ala y el patio al centro | Fidelidad |
 | `elev-cabana-banos.png` | Elevaciones de la cabana de baños | Fidelidad de la cabana |
-| `sketchup-este.jpg` | SketchUp a nivel de calle, lado este | Referencia de la maqueta blanca |
+| `sketchup-este.jpg` | SketchUp a nivel de calle, lado este | Referencia de volumen (fase 2) |
 | `elev-este-lobby.png` | Fachada del lobby vista desde el patio (las alas en corte) | Fidelidad |
-| `sketchup-aereo.jpg` | SketchUp aéreo del patio | **Geometría de C1** y referencia de K3 |
+| `sketchup-aereo.jpg` | SketchUp aéreo del patio | **Geometría de C1**, segunda referencia de todos sus keyframes |
 | `elev-sur-piscina.png` | Fachada interior de un ala hacia la piscina, con los niveles rotulados | **K0, el plano técnico** |
-| `render-aereo-piscina.jpg` | Render aéreo de día del patio, casi el mismo ángulo que el SketchUp aéreo | **Base de C1** |
-| `render-aereo-atardecer.jpg` | Render aéreo al atardecer, lado del acceso con escalinata | **Base de C3** |
+| `render-aereo-piscina.jpg` | Render aéreo de día del patio, casi el mismo ángulo que el SketchUp aéreo (2,63:1) | **Referencia de C1** (A-02 crea el ancla 16:9) |
+| `render-aereo-atardecer.jpg` | Render aéreo al atardecer, lado del acceso con escalinata (16:9) | **Base de C3** |
 
 ## Lista de fidelidad
 Toda imagen o frame generado se revisa contra esta lista. Un punto que falla obliga a repetir la imagen.
@@ -45,5 +45,6 @@ Toda imagen o frame generado se revisa contra esta lista. Un punto que falla obl
 | No hay implantación ni norte | No se puede ubicar el sol real ni la orientación de las fachadas | C-02 |
 | No hay plantas | No se sabe cuántas unidades hay ni dónde quedan los puntos clicables | C-02. En la fase 1 los puntos son solo de zonas comunes |
 | Los renders del PDF parecen generados con IA y no coinciden 100 % con las elevaciones (balcones y número de módulos en algunos tramos) | La IA podría heredar esas diferencias | La fidelidad se mide contra **elevaciones y SketchUp**, no contra los renders |
+| Las imágenes del PDF miden unos 1.700–1.800 px de ancho, y las de C1 y C2 son panorámicas (2,6–2,8:1) | Poco detalle y hay que completarlas a 16:9 con IA | C-02 (renders originales, prioridad 1) y A-02/A-04 (outpainting) |
 | Derechos de uso de las imágenes de Baena | Riesgo legal al publicar | C-03 |
 | Ubicación y mercado (¿EE. UU.?) | Idioma, unidades (ft² o m²), leyenda legal | C-01 |

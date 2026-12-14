@@ -13,7 +13,7 @@ Sala de ventas web del proyecto **Angel Way Apartments**, diseñado por Baena Ar
 No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan mucho y gastan tokens. Lo que dicen ya está resumido en `docs/01-brief-proyecto.md`.
 
 ## Quién hace qué
-- **Andrés:** genera imágenes y videos (vidIQ, Blender). **Solo él gasta créditos de vidIQ.** Si eres la sesión de Camilo, no llames herramientas de vidIQ que generen o reescalen: pide el resultado por un issue.
+- **Andrés:** genera imágenes y videos (vidIQ, Blender). **Solo él gasta créditos de vidIQ**, con un tope de **520 en la fase 1**. Cada llamada se cotiza y se anota antes en `docs/creditos.md`, siguiendo las reglas de gasto de `PLAN.md`. Si eres la sesión de Camilo, no llames herramientas de vidIQ que generen o reescalen: pide el resultado por un issue.
 - **Camilo:** cliente, brief, textos, web (`web/`), scripts (`scripts/`), QA y despliegue.
 - Ninguno edita las carpetas del otro sin avisar: `media/c*/k*.jpg` y `clip-*.mp4` son de Andrés; `web/` y `scripts/` son de Camilo. `media/manifest.json` es compartido y lo explica docs/02 §Contrato.
 
@@ -23,6 +23,7 @@ No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan m
 - `media/manifest.json` siempre tiene que validar:
   `python3 -c "import json,jsonschema;jsonschema.validate(json.load(open('media/manifest.json')),json.load(open('docs/contratos/manifest.schema.json')))"`
 - Un cambio al esquema (`docs/contratos/`) va en un PR solo para eso, aprobado por los dos.
+- Solo se sube media aprobada. Los borradores se comparten con el enlace de vidIQ en el issue o PR.
 - No subir: clips de más de 50 MB (usar un release de GitHub o almacenamiento externo y poner el enlace en el PR), datos personales del cliente ni credenciales.
 - Toda imagen generada lleva la leyenda legal en la web. No inventar datos del proyecto (unidades, precios, áreas, ubicación): si falta, `PENDIENTE` y se anota en `docs/04-brief-cliente.md`.
 

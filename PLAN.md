@@ -1,205 +1,214 @@
 # Plan · Angel Way Apartments · Fase 1: exterior animado
 
-**Objetivo de la fase 1:** una página web que muestre el exterior del proyecto con los mismos efectos de la demo de FJ. El recorrido va del plano técnico al lote vacío, la estructura, la maqueta blanca y la fachada terminada, y sigue con el atardecer, la noche con las ventanas encendidas y un vuelo de dron. Se navega con scroll y tiene puntos clicables sobre el edificio. Los interiores **no** entran en esta fase.
+**Versión 0.2** · 14 de diciembre de 2026 · tope de **520 créditos de vidIQ**.
+
+**Objetivo de la fase 1:** una página web que muestre el exterior del proyecto con los efectos de la demo de FJ. El recorrido va del plano técnico al lote vacío, la estructura y la fachada terminada de día, y termina en la noche con las ventanas encendidas. Se navega con scroll e incluye una portada de noche con puntos clicables, un vuelo de dron y un reel 9:16. Los interiores **no** entran en esta fase.
 
 **Insumo único por ahora:** el PDF de Baena Architecture del 3 de diciembre de 2026 (`source/pdf/`) y sus 10 vistas recortadas (`source/vistas/`). El análisis está en [docs/01-brief-proyecto.md](docs/01-brief-proyecto.md).
 
 **Responsables**
-- **Andrés (A):** todo lo que genera imagen y video con IA o 3D: cámaras, keyframes, transiciones, dron, reel y la revisión de fidelidad. Es el único que gasta créditos de vidIQ.
-- **Camilo (C):** cliente, datos y gustos, contenido de la web, procesamiento de frames, maquetación web, QA y despliegue.
-- **Ambos (S):** contratos de datos, aprobaciones y lanzamiento.
+- **Andrés (A):** todo lo que genera imagen y video con IA. Es el único que gasta créditos de vidIQ y lleva el registro en [docs/creditos.md](docs/creditos.md).
+- **Camilo (C):** cliente, datos y gustos, contenido, procesamiento local (frames, alineación, reel), web, QA y despliegue.
+- **Ambos (S):** contrato de datos, aprobaciones y lanzamiento.
 
-La división está pensada para que cada uno trabaje en paralelo sin esperar al otro. El punto de unión es el contrato `media/manifest.json` ([docs/contratos/](docs/contratos/)). Camilo arma la web con frames de prueba y Andrés va reemplazando la media real sin tocar código.
+El punto de unión es `media/manifest.json` ([docs/contratos/](docs/contratos/)). Camilo arma la web con frames de prueba y la media real se reemplaza sin tocar código.
+
+---
+
+## Cómo se queda en 520 créditos
+
+| Decisión | Ahorro frente a la v0.1 |
+|---|---|
+| **5 etapas en vez de 7:** se quitan la maqueta blanca y el atardecer. El atardecer va dentro del clip día → noche | 2 keyframes y 2 clips |
+| **Clips de 4 s** (48 frames a 12 fps) en vez de 5 s | 20 % por clip |
+| **Todo en 768p, sin reescalar video.** Los frames de escritorio salen a 1366 px; la demo de FJ usó 1440 px y se veía bien | ~235 créditos |
+| **Una sola imagen 16:9 por cámara como ancla** y los demás keyframes se hacen sobre esa ancla | Menos repeticiones por encuadre |
+| **Aprobar imágenes (12 c/u) antes de pagar video (24 c/u)** | Ninguna repetición de video por estilo |
+| **Procesamiento local gratis** a cargo de Camilo: alineación, frames, recorte móvil y ensamblaje del reel con ffmpeg | Sin compose ni reescalados en vidIQ |
+
+### Presupuesto
+
+| Paso | Llamada | Créditos |
+|---|---|---|
+| A-02 · Ancla 16:9 de C1 (fachada de día) | 1 imagen | 12 |
+| A-03 · Keyframes de C1: lote, estructura y noche | 3 imágenes, 1 llamada | 36 |
+| A-04 · Noche 16:9 de C2 (portada) | 1 imagen | 12 |
+| A-05 · Reescalado a 4K de las 3 imágenes fijas que se ven grandes (portada, fachada y noche) | 3 × 5 | 15 |
+| A-06 · Tramos T1, T2 y T3, 4 s en 768p | 3 × 24 | 72 |
+| A-07 · Dron de C3, 8 s en 768p | 1 × 48 | 48 |
+| A-08 · Música del reel (Lyria 3 Pro) | 1 | 25 |
+| **Subtotal del plan** | | **220** |
+| Reserva de repeticiones: hasta 6 imágenes (72) y 3 clips de 4 s (72) | | 144 |
+| **Total con reserva** | | **364** |
+| Mejora opcional solo si sobra al final: reescalar el tramo T3 (día → noche) a 2K | 4 × 5 | 20 |
+| **Margen libre bajo el tope** | | **136** |
+
+### Reglas de gasto (las aplica Andrés)
+1. Antes de cada llamada se cotiza con `vidiq_generation_models_list` (no cuesta) y se anota en `docs/creditos.md`: fecha, tarea, llamada, créditos y saldo.
+2. **Máximo 2 repeticiones por imagen y 1 por clip.** Si un tramo falla dos veces, en la web pasa a ser un fundido entre los dos keyframes (`transition: "crossfade"`), que no cuesta nada.
+3. Ningún clip se genera antes de que G1 apruebe las imágenes.
+4. Si el gasto acumulado llega a **450**, se para y se decide con Camilo qué se recorta.
+5. No se elige modelo de imagen (vidIQ asigna uno a 12 créditos). Nano Banana Pro (28) solo si Andrés lo pide explícitamente para una imagen que falló dos veces, y cuenta contra la reserva.
 
 ---
 
 ## Puertas de aprobación
 
-| Puerta | Qué se aprueba | Quién presenta | Quién aprueba | Bloquea |
+| Puerta | Qué se aprueba | Presenta | Aprueba | Bloquea |
 |---|---|---|---|---|
-| **G0** | Brief del cliente y material extra pedido a Baena | Camilo | Andrés | A-03 en adelante (solo el estilo; A-01 y A-02 pueden avanzar) |
-| **G1** | Keyframes fijos de la cámara C1 (K1 a K6) | Andrés | Camilo, con el cliente | A-05 |
-| **G2** | Transiciones de prueba en 768p | Andrés | Camilo | A-06 |
-| **G3** | Página completa en staging, QA aprobado | Camilo | Ambos, luego el cliente | S-04 |
+| **G0** | Brief del cliente y autorización de uso de los renders (C-01 y C-03) | Camilo | Andrés | A-03 y A-04 (A-01 y A-02 pueden avanzar) |
+| **G1** | Las 5 imágenes: ancla, lote, estructura, noche de C1 y noche de C2 | Andrés | Camilo, con el cliente | A-06 y A-07 |
+| **G2** | Página completa en staging con QA aprobado | Camilo | Ambos y luego el cliente | S-04 |
+
+Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 31 al 1 de enero son festivos. Camilo debe agendar la revisión de G1 desde ya.
 
 ---
 
-## Tareas de Andrés (3D, IA y vidIQ)
+## Tareas de Andrés (gasta créditos)
 
-### A-01 · Definir cámaras y pares de referencia
-- **Entrada:** `source/vistas/*`.
-- **Qué hacer:** fijar 3 cámaras y documentar en `docs/02-arquitectura-tecnica.md` §Cámaras la imagen base de cada una, su encuadre y su relación de aspecto.
-  - **C1 · Aérea patio y piscina.** Base: `render-aereo-piscina.jpg`. Referencia de geometría: `sketchup-aereo.jpg`, casi el mismo ángulo. Es la cámara del recorrido de scroll por etapas.
-  - **C2 · Calle, fachada oeste.** Base: `render-oeste-dia.jpg`. Es la portada de noche con los puntos clicables.
-  - **C3 · Aérea del acceso al atardecer.** Base: `render-aereo-atardecer.jpg`. Es el arranque del vuelo de dron y la galería.
-- **Salida:** `media/c1/base.jpg`, `media/c2/base.jpg` y `media/c3/base.jpg`, recortadas a 16:9 sin texto ni logos del PDF.
-- **Listo cuando:** cada base está en 16:9, ocupa ≥ 1920 px de ancho tras el reescalado y no tiene leyendas.
+### A-01 · Preparar bases y subirlas a vidIQ · 0 créditos
+- **C1** (aérea del patio): `source/vistas/render-aereo-piscina.jpg`, que es panorámica 2,63:1. **No se recorta.** Se sube entera como referencia.
+- **C2** (calle): `render-oeste-dia.jpg`, panorámica 2,76:1. Tampoco se recorta.
+- **C3** (aérea del acceso al atardecer): `render-aereo-atardecer.jpg`, que ya es 16:9. Se guarda como `media/c3/base.jpg`.
+- Subir a vidIQ con `vidiq_upload_image` las 3 bases, `sketchup-aereo.jpg` y `elev-oeste.png`. Anotar los `imageId` en `docs/creditos.md` §Referencias.
+- **Ojo con la resolución real:** las imágenes del PDF miden unos 1.700–1.800 px de ancho. Los recortes de 3.400 px salen de renderizar la página y no traen más detalle. Los renders originales de Baena (C-02) mejoran todo; si llegan antes de A-02, se usan esos.
 
-### A-02 · Limpieza y reescalado de bases
-- **Herramienta:** `vidiq_media_upscale`: lleva la imagen a 3840 px de lado largo por 5 créditos. Úsala si la base mide menos de 1920 px de ancho; las bases salen del PDF a unos 1700 a 3400 px. Para pasarla como referencia a vidIQ, súbela primero con `vidiq_upload_image` y usa su `imageId`.
-- **Qué hacer:** quitar el logo y el correo de Baena de C3, en la franja negra inferior del PDF, con un recorte. Cuidar que el reescalado no invente detalle: comparar los ojos de buey, las barandas y las cornisas contra la elevación.
-- **Salida:** las bases definitivas en `media/c*/base.jpg`. Las originales quedan en `source/`.
+### A-02 · Ancla 16:9 de C1 · 12 créditos
+- Una imagen con `vidiq_image_generate`, `aspectRatio: "16:9"` y `referenceImages: [base C1, sketchup-aereo]`. Prompt «ANCLA» de [docs/03](docs/03-prompts-vidiq.md).
+- Sirve como **outpainting:** completa cielo y suelo para pasar de 2,63:1 a 16:9 sin recortar el edificio.
+- **Salida:** `media/c1/k3.jpg` (fachada de día). Pasa a ser la referencia de encuadre de todo C1.
+- **Listo cuando:** cumple la lista de fidelidad de docs/01 y el edificio completo cabe en el cuadro.
 
-### A-03 · Keyframes de la cámara C1 (después de G0)
-- **Herramienta:** `vidiq_image_generate`, `aspectRatio: 16:9`, con `referenceImages` = [imageId de la base de C1, imageId de `sketchup-aereo.jpg`]. Sin `model`, vidIQ elige y cobra 12 créditos por imagen. Si la fidelidad falla dos veces, Andrés puede pedir explícitamente `nano_banana_pro` (28 créditos), que vidIQ recomienda para editar desde referencias. Generar los 5 keyframes en **una sola llamada** (`images` con 5 entradas, `setKind: story`) para que salgan coherentes entre sí.
-- **Keyframes** (prompts exactos en [docs/03-prompts-vidiq.md](docs/03-prompts-vidiq.md)):
+### A-03 · Keyframes de C1 (después de G0) · 36 créditos
+- **Una llamada** con 3 entradas en `images` (`setKind: "story"`), con `referenceImages: [ancla k3, sketchup-aereo]`:
+  - K1 · Lote vacío con estacas
+  - K2 · Estructura en concreto
+  - K4 · Noche con las ventanas encendidas
+- K0 (plano técnico) es `elev-sur-piscina.png` y no se genera.
+- **Salida:** `media/c1/k1.jpg`, `k2.jpg` y `k4.jpg`. Camilo los pasa por `scripts/align_check.py` (C-05e) para medir el desfase contra el ancla y corregirlo.
+- **Listo cuando:** el desfase después de la alineación es menor al 1 % del ancho y se cumple la lista de fidelidad.
 
-| ID | Etapa | Origen |
+### A-04 · Noche 16:9 de C2 (después de G0) · 12 créditos
+- Una imagen con `referenceImages: [base C2, elev-oeste]`. Prompt «C2 NOCHE» de docs/03. También hace outpainting a 16:9.
+- **Salida:** `media/c2/noche.jpg`.
+- Luego se marcan los puntos clicables (lobby, terrazas de esquina, acceso) en `media/manifest.json` sobre **esta** imagen final, en coordenadas de 0 a 1.
+
+### A-05 · Reescalado de las imágenes fijas grandes (después de G1) · 15 créditos
+- `vidiq_media_upscale` sobre `c2/noche.jpg`, `c1/k3.jpg` y `c1/k4.jpg`, que son las que se ven a pantalla completa como imágenes fijas. Los demás keyframes solo sirven de primer y último cuadro de los clips y no se reescalan.
+
+### A-06 · Tramos de C1 (después de G1) · 72 créditos
+- `vidiq_generate_video`, `model: "minimax-h3"`, `resolution: "768p"`, `duration: 4`, `startFrameUrl` = Kn y `endFrameUrl` = Kn+1.
+
+| Tramo | De → a | Qué pasa |
 |---|---|---|
-| K0 | Plano técnico | `elev-sur-piscina.png`, sin IA. En la web entra con un fundido, no con un clip |
-| K1 | Lote vacío con estacas | IA desde la base |
-| K2 | Estructura en concreto y piscina excavada | IA desde la base |
-| K3 | Maqueta blanca | IA desde la base, con SketchUp como referencia |
-| K4 | Fachada terminada de día | La base misma |
-| K5 | Atardecer, primeras luces | IA desde la base |
-| K6 | Noche, ventanas encendidas y piscina iluminada | IA desde la base |
+| T0 | K0 → K1 | **Fundido en la web, sin clip** (el encuadre es distinto) |
+| T1 | K1 → K2 | Se levanta la estructura |
+| T2 | K2 → K3 | Fachada, vidrio, paisajismo y piscina con agua |
+| T3 | K3 → K4 | Día → atardecer → noche; las ventanas se encienden |
 
-- **Regla de fidelidad:** cada keyframe pasa la lista de [docs/01-brief-proyecto.md](docs/01-brief-proyecto.md) §Lista de fidelidad. Si falla un punto, se repite (máximo 3 intentos por keyframe; si no sale, se escala a Camilo con las opciones).
-- **Salida:** `media/c1/k1.jpg` a `media/c1/k6.jpg`, del mismo tamaño que la base.
-- **Listo cuando:** se superponen al 50 % sobre la base y los bordes del edificio coinciden (sin desplazamientos visibles).
+- **Salida:** `media/c1/t1/clip-768.mp4` a `t3/clip-768.mp4`. Avisar a Camilo para C-05a.
 
-### A-04 · Noche de C2 y coordenadas de los puntos clicables
-- Generar `media/c2/noche.jpg` con el prompt K6 adaptado a la calle.
-- Marcar en `media/manifest.json` los polígonos normalizados (de 0 a 1) del lobby, las terrazas de esquina, el acceso y la cubierta. El contenido de cada punto lo escribe Camilo en C-07.
+### A-07 · Vuelo de dron · 48 créditos
+- `minimax-h3`, `768p`, `duration: 8`, `startFrameUrl` = base de C3. Prompt «DRON» de docs/03.
+- **Salida:** `media/c3/dron-768.mp4`. En la web va como video, no como frames.
 
-### A-05 · Transiciones de prueba en 768p (después de G1)
-- **Herramienta:** `vidiq_generate_video`, modelo `minimax-h3`, `resolution: 768p`, `duration: 5`, `startFrameUrl` = keyframe de origen y `endFrameUrl` = keyframe de destino.
-- **Tramos de C1:** T1 K1→K2, T2 K2→K3, T3 K3→K4, T4 K4→K5, T5 K5→K6.
-- **Costo:** unos 30 créditos por tramo. 5 tramos con 1 repetición promedio ≈ 300 créditos.
-- **Salida:** `media/c1/t*/clip-768.mp4`. Se avisa a Camilo para que extraiga frames de prueba (C-05).
+### A-08 · Música del reel · 25 créditos
+- `vidiq_audio_generate` con `lyria_3_pro`, 20 s, instrumental, cálida y elegante. El reel lo ensambla Camilo con ffmpeg (C-09) sin costo de créditos.
+- Si el cliente prefiere música de biblioteca libre, se omite y se ahorran 25.
 
-### A-06 · Transiciones finales en 2K (después de G2)
-- **Opción 1, recomendada:** reescalar a 2K los clips de 768p ya aprobados con `vidiq_media_upscale` (`mcpJobId` del clip, `target: 2k`). Cuesta 5 créditos por segundo: 25 por tramo y 125 los 5.
-- **Opción 2:** generar de nuevo en `resolution: 2k`, a 22 créditos por segundo (110 por tramo, unos 720 con repeticiones). Úsala solo si el reescalado de un tramo de prueba (T3) se ve blando frente al 2K nativo.
-- El primer paso es comparar T3 con las dos opciones y dejar la decisión en `docs/qa/fidelidad.md`.
-- **Salida:** `media/c1/t*/clip-2k.mp4`.
+### A-09 · Revisión final de fidelidad · 0 créditos
+- Revisar cada keyframe y el primer, el medio y el último frame de cada tramo contra la lista de fidelidad. Resultados en `docs/qa/fidelidad.md`.
 
-### A-07 · Vuelo de dron (C3)
-- Un clip de 10 s en `minimax-h3` 768p (60 créditos) y luego reescalado a 2K (50 créditos), con `startFrameUrl` = la base de C3 (atardecer). Es un orbital lento de 30° alrededor del patio con la cámara bajando un poco.
-- Opcional: extender con `extendJobId` hacia la noche.
-- **Salida:** `media/c3/dron-2k.mp4`, que en la web se usa como video (no frames).
-
-### A-08 · Reel vertical 9:16
-- `vidiq_compose` con los tramos finales, el dron y la música (`vidiq_generate_music`, 25 a 40 créditos). Duración de 15 a 20 s, con la leyenda «Artist's rendering / Imagen ilustrativa».
-- **Salida:** `media/reel/angel-way-reel-1080x1920.mp4`.
-
-### A-09 · Revisión final de fidelidad
-- Se revisa cada keyframe y una muestra de frames por tramo (inicio, mitad y final) contra la lista de fidelidad. Los resultados quedan en `docs/qa/fidelidad.md`.
-
-### A-10 · (Condicional) Base 3D en Blender
-- Solo si Camilo consigue el `.skp` o el modelo de Baena (C-02).
-- Importar el modelo a Blender, ubicar el sol con Sun Position y las coordenadas reales, y renderizar las bases de C1, C2 y C3 desde la geometría exacta. Esto reemplaza las bases tomadas del PDF y prepara la fase 2 (reloj de sol e interiores).
+### A-10 · (Condicional) Base 3D en Blender · 0 créditos
+- Solo si llega el `.skp` de Baena (C-02). Renderizar las bases de C1, C2 y C3 desde la geometría real con el sol ubicado. Reemplaza el outpainting y prepara la fase 2.
 
 ---
 
-## Tareas de Camilo (cliente, datos, web y procesamiento)
+## Tareas de Camilo (sin créditos de vidIQ)
 
 ### C-01 · Brief del cliente → G0
-- Llenar [docs/04-brief-cliente.md](docs/04-brief-cliente.md) con el cliente: público, idioma de la web (EN, ES o ambos), nombre comercial, paleta, referencias que le gustan y que no, ubicación exacta, número de unidades y tipos, amenidades y fecha de lanzamiento.
-- **Listo cuando:** no quedan campos marcados como obligatorios vacíos.
+- Llenar [docs/04-brief-cliente.md](docs/04-brief-cliente.md). **Listo cuando** no quedan campos obligatorios vacíos.
 
 ### C-02 · Pedir material a Baena Architecture
-- Pedir:
-  - El modelo SketchUp (`.skp`), que es el material más valioso.
-  - Las elevaciones en PDF vectorial: en el PDF actual las cotas son ilegibles.
-  - La implantación con el norte.
-  - Las plantas de los tres niveles.
-  - Los renders originales en máxima resolución.
-  - La paleta de materiales de fachada: estuco, carpintería y barandas.
-- Guardar todo en `source/` (crear subcarpetas por tipo) y anotar en el PR qué llegó.
+- En orden de prioridad:
+  1. **Renders originales en máxima resolución.** Es lo que más mejora la calidad sin gastar créditos.
+  2. Modelo SketchUp (`.skp`).
+  3. Elevaciones en PDF vectorial (las cotas del PDF actual son ilegibles).
+  4. Implantación con el norte.
+  5. Plantas de los tres niveles.
+  6. Paleta de materiales.
+- Guardar en `source/`, en subcarpetas por tipo, y registrar en el brief qué llegó.
 
-### C-03 · Derechos de uso
-- Confirmar por escrito (un correo basta) que el cliente y Baena autorizan usar los renders y el nombre «Angel Way Apartments» en la web y en redes. Guardar la constancia en `docs/legal/`, sin datos personales en el repo.
+### C-03 · Derechos de uso → G0
+- Autorización por escrito del cliente y de Baena para usar los renders, sus versiones con IA y el nombre del proyecto. **Bloquea G0**, porque en G1 ya se muestran derivados de los renders. Constancia en `docs/legal/`, sin datos personales.
 
-### C-04 · Web: esqueleto y secuencia de scroll
-- Seguir la especificación de [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md) §Web. Resumen:
-  - HTML, CSS y JS sin framework ni paso de compilación, en `web/`.
-  - Leer **todo** desde `media/manifest.json`: nada de rutas escritas a mano en el código.
-  - Componentes: portada con puntos clicables (C2), secuencia de scroll por etapas con barra de etapas (C1), video de dron (C3), galería día, atardecer y noche, y contacto.
-- Trabajar desde el día 1 con **frames de prueba** (C-05b), sin esperar la media real.
+### C-04 · Web
+- Especificación en [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md) §Web. HTML, CSS y JS sin framework, en `web/`. Todo se lee de `media/manifest.json`. Se trabaja desde el día 1 con frames de prueba (C-05b).
 
-### C-05 · Scripts de procesamiento
-- a) `scripts/extract_frames.sh <clip.mp4> <carpeta_tramo> [fps=12]`: genera `d/%03d.webp` a 1920 px de ancho, calidad 75, y `m/%03d.webp` a 960 px de ancho, calidad 70, con ffmpeg y libwebp. Comandos exactos en docs/02 §Frames.
-- b) `scripts/placeholder_sequence.py`: genera frames de prueba con fundidos entre las imágenes de `source/vistas/` siguiendo los tramos del manifiesto, para poder construir la web antes de tener los clips.
-- c) `scripts/build_manifest.py`: recorre `media/` y actualiza `count` y `bytes` de cada tramo en el manifiesto.
-- d) `scripts/check_budget.py`: falla (código de salida 1) si se pasa el presupuesto de peso de docs/02 §Presupuesto.
-- **Listo cuando:** los 4 scripts corren con Python 3.11 o superior y ffmpeg, sin otras dependencias que Pillow, y documentan su uso con `--help`.
+### C-05 · Scripts de procesamiento (Python 3.11+, ffmpeg, Pillow, numpy y jsonschema)
+- **a)** `scripts/extract_frames.sh <clip.mp4> <carpeta_tramo> [fps=12]`: escribe `d/%03d.webp` a 1366 px de ancho y `m/%03d.webp` a 720×1280, con recorte centrado 9:16. Comandos en docs/02 §Frames.
+- **b)** `scripts/placeholder_sequence.py`: genera frames de prueba con fundidos entre las vistas de `source/` según los tramos del manifiesto.
+- **c)** `scripts/build_manifest.py`: actualiza `count` y `bytes` de cada tramo.
+- **d)** `scripts/check_budget.py`: sale con código 1 si se pasa el presupuesto de peso de docs/02.
+- **e)** `scripts/align_check.py <ancla.jpg> <imagen.jpg> [--fix salida.jpg]`: estima el desfase y la escala entre dos imágenes con correlación de fase (numpy). Reporta el desfase en % del ancho y, con `--fix`, aplica el ajuste de escala y posición y recorta al tamaño del ancla. Imprime una línea por imagen.
+- **Listo cuando:** los 5 corren con `--help` y sin otras dependencias.
 
 ### C-06 · QA en dispositivos
-- Probar en un iPhone (Safari), un Android de gama media (Chrome) y un computador, sobre 4G real y Wi-Fi. Usar la lista de docs/02 §QA y dejar los resultados en `docs/qa/dispositivos.md`, con capturas.
+- iPhone (Safari), Android de gama media (Chrome) y computador, sobre 4G y Wi-Fi. Lista de docs/02 §QA. Resultados en `docs/qa/dispositivos.md`.
 
 ### C-07 · Textos y puntos clicables
-- Textos de la web y contenido de cada punto clicable en el idioma que se defina en C-01, con la leyenda legal. Van en `media/manifest.json` → `hotspots[].title/body` y `copy`.
+- Textos de la web y contenido de cada punto clicable, en el idioma de C-01, con la leyenda legal. Van en `media/manifest.json` → `copy` y `hotspots[].title/body`.
 
-### C-08 · Despliegue de staging
-- Cloudflare Pages o Vercel (plan gratis), publicando la carpeta `web/` con `media/`. Staging protegido con contraseña o con una URL no indexada (`<meta name="robots" content="noindex">`).
+### C-08 · Staging
+- Cloudflare Pages o Vercel (gratis), con `noindex` mientras sea staging.
+
+### C-09 · Reel 9:16 con ffmpeg
+- Une T1, T2 y T3 con el dron, recortados a 1080×1920 al centro y con fundidos de 0,3 s entre clips. Agrega la música de A-08 y la leyenda «Artist's rendering» abajo.
+- Comando base en docs/02 §Reel. **Salida:** `media/reel/angel-way-reel.mp4`, de 15 a 20 s.
 
 ---
 
 ## Tareas compartidas
+- **S-01 · Contrato de datos:** el esquema y el manifiesto, ya en el repo. Un cambio al esquema va en un PR propio, aprobado por los dos.
+- **S-02 · Ritmo:** un PR por tarea en ramas `andres/A-0X-...` o `camilo/C-0X-...`, actualizando la tabla de estado.
+- **S-03 · Presentación al cliente (G1):** Camilo presenta y Andrés aplica los ajustes, dentro de la reserva.
+- **S-04 · Lanzamiento:** dominio, indexación y analítica básica.
 
-### S-01 · Contrato de datos (ya está en el repo)
-- `docs/contratos/manifest.schema.json` y `media/manifest.json`. Cualquier cambio al esquema va en un PR propio, aprobado por los dos.
-
-### S-02 · Ritmo de trabajo
-- Un PR por tarea, en ramas `andres/A-0X-...` y `camilo/C-0X-...`, siempre hacia `main`.
-- Actualizar el estado en la tabla de abajo en el mismo PR.
-
-### S-03 · Presentación al cliente (G1 y G3)
-- Camilo presenta; Andrés prepara las versiones y aplica los ajustes.
-
-### S-04 · Lanzamiento
-- Dominio, `index` habilitado y analítica básica.
+**Media en git:** solo se sube media aprobada (`status: "approved"`). Los borradores se comparten con el enlace de vidIQ en el issue o PR, para que el historial del repo no crezca con versiones descartadas.
 
 ---
 
 ## Estado
 
-| ID | Tarea | Dueño | Depende de | Estado |
-|---|---|---|---|---|
-| A-01 | Cámaras y pares | Andrés | — | Pendiente |
-| A-02 | Limpieza y reescalado | Andrés | A-01 | Pendiente |
-| A-03 | Keyframes C1 | Andrés | A-02, G0 | Pendiente |
-| A-04 | Noche C2 y puntos clicables | Andrés | A-02 | Pendiente |
-| A-05 | Transiciones 768p | Andrés | G1 | Pendiente |
-| A-06 | Transiciones 2K | Andrés | G2 | Pendiente |
-| A-07 | Vuelo de dron | Andrés | A-02 | Pendiente |
-| A-08 | Reel 9:16 | Andrés | A-06, A-07 | Pendiente |
-| A-09 | Revisión de fidelidad | Andrés | A-06 | Pendiente |
-| A-10 | Blender (condicional) | Andrés | C-02 | Esperando `.skp` |
-| C-01 | Brief del cliente | Camilo | — | Pendiente |
-| C-02 | Material de Baena | Camilo | — | Pendiente |
-| C-03 | Derechos de uso | Camilo | — | Pendiente |
-| C-04 | Web | Camilo | S-01 | Pendiente |
-| C-05 | Scripts | Camilo | S-01 | Pendiente |
-| C-06 | QA | Camilo | C-04, A-06 | Pendiente |
-| C-07 | Textos y puntos | Camilo | C-01 | Pendiente |
-| C-08 | Staging | Camilo | C-04 | Pendiente |
-| S-01 | Contrato de datos | Ambos | — | Hecho (v0.1) |
+| ID | Tarea | Dueño | Depende de | Créditos | Estado |
+|---|---|---|---|---|---|
+| A-01 | Preparar bases y subirlas | Andrés | — | 0 | Pendiente |
+| A-02 | Ancla 16:9 de C1 | Andrés | A-01 | 12 | Pendiente |
+| A-03 | Keyframes de C1 | Andrés | A-02, G0 | 36 | Pendiente |
+| A-04 | Noche de C2 y puntos | Andrés | A-01, G0 | 12 | Pendiente |
+| A-05 | Reescalado de fijas | Andrés | G1 | 15 | Pendiente |
+| A-06 | Tramos T1–T3 | Andrés | G1 | 72 | Pendiente |
+| A-07 | Dron | Andrés | G1 | 48 | Pendiente |
+| A-08 | Música | Andrés | G1 | 25 | Pendiente |
+| A-09 | Fidelidad | Andrés | A-06 | 0 | Pendiente |
+| A-10 | Blender (condicional) | Andrés | C-02 | 0 | Esperando `.skp` |
+| C-01 | Brief | Camilo | — | — | Pendiente |
+| C-02 | Material de Baena | Camilo | — | — | Pendiente |
+| C-03 | Derechos de uso | Camilo | — | — | Pendiente |
+| C-04 | Web | Camilo | S-01 | — | Pendiente |
+| C-05 | Scripts | Camilo | S-01 | — | Pendiente |
+| C-06 | QA | Camilo | C-04, A-06 | — | Pendiente |
+| C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
+| C-08 | Staging | Camilo | C-04 | — | Pendiente |
+| C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | Pendiente |
+| S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 
 ## Orden sugerido (días hábiles)
 
 | Día | Andrés | Camilo |
 |---|---|---|
-| 1–2 | A-01, A-02, A-04 | C-01, C-02, C-03 y C-05b (frames de prueba) |
-| 3–4 | A-03 (keyframes) → **G1** | C-04 (web con frames de prueba) y C-05a/c/d |
-| 5–6 | A-05 (768p) → **G2**, A-07 | C-07, y C-05a con los clips de 768p |
-| 7–8 | A-06 (2K), A-08 | Integración de la media real y C-08 |
-| 9–10 | A-09 | C-06 (QA) → **G3** |
-
-Ojo con las fechas: los días del 24 al 26 y del 31 de diciembre al 1 de enero son festivos.
-
-## Créditos de vidIQ para la fase 1
-
-| Concepto | Créditos |
-|---|---|
-| Reescalado de bases y keyframes a 4K (unas 12 imágenes a 5) | ~60 |
-| Keyframes (5 de C1 y 1 de C2, con ~2 intentos, a 12 c/u) | ~150 |
-| Transiciones de prueba en 768p (5 tramos de 5 s a 6 c/s, con 1 repetición) | ~300 |
-| Finales: reescalado a 2K de los 5 tramos aprobados | ~125 |
-| Prueba de 2K nativo en T3 (decisión de A-06) | ~110 |
-| Dron: 10 s en 768p y reescalado a 2K | ~110 |
-| Música y compose del reel | ~60 |
-| **Total** | **~915** |
-
-Saldo al 14 de diciembre de 2026: 1.490 créditos (se renuevan 2.000 el 12 de enero de 2027). Alcanza con margen. Si se termina eligiendo 2K nativo para todo (opción 2 de A-06), el total sube a unos 1.500 y queda justo. Boost no permite comprar créditos sueltos, así que eso conviene decidirlo con T3.
+| 1 | A-01, A-02 (12 créditos) | C-01, C-02, C-03 y C-05b, e |
+| 2 | A-03, A-04 (48 créditos) → **G1** | C-05e sobre los keyframes, C-04 con frames de prueba |
+| 3–4 | Esperar G1 | C-04, C-05a, c, d y C-07 |
+| 5 | A-05 a A-08 (160 créditos) | C-05a con los clips reales y C-09 |
+| 6–7 | A-09 | C-08, C-06 → **G2** |

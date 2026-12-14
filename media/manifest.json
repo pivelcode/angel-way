@@ -1,6 +1,6 @@
 {
   "project": "angel-way",
-  "version": "0.1",
+  "version": "0.2",
   "languages": [
     "en",
     "es"
@@ -18,7 +18,7 @@
         "en": "Courtyard aerial",
         "es": "Aérea patio y piscina"
       },
-      "base": "media/c1/base.jpg",
+      "base": "media/c1/k3.jpg",
       "aspect": "16:9"
     },
     {
@@ -27,7 +27,7 @@
         "en": "Street, west facade",
         "es": "Calle, fachada oeste"
       },
-      "base": "media/c2/base.jpg",
+      "base": "media/c2/noche.jpg",
       "aspect": "16:9"
     },
     {
@@ -75,8 +75,8 @@
       "id": "k3",
       "camera": "c1",
       "label": {
-        "en": "Massing",
-        "es": "Volumen"
+        "en": "Facade",
+        "es": "Fachada"
       },
       "still": "media/c1/k3.jpg",
       "status": "placeholder"
@@ -85,30 +85,10 @@
       "id": "k4",
       "camera": "c1",
       "label": {
-        "en": "Facade",
-        "es": "Fachada"
-      },
-      "still": "media/c1/k4.jpg",
-      "status": "placeholder"
-    },
-    {
-      "id": "k5",
-      "camera": "c1",
-      "label": {
-        "en": "Golden hour",
-        "es": "Atardecer"
-      },
-      "still": "media/c1/k5.jpg",
-      "status": "placeholder"
-    },
-    {
-      "id": "k6",
-      "camera": "c1",
-      "label": {
         "en": "Night",
         "es": "Noche"
       },
-      "still": "media/c1/k6.jpg",
+      "still": "media/c1/k4.jpg",
       "status": "placeholder"
     }
   ],
@@ -139,7 +119,7 @@
         "desktop": "media/c1/t1/d/%03d.webp",
         "mobile": "media/c1/t1/m/%03d.webp"
       },
-      "clip": "media/c1/t1/clip-2k.mp4",
+      "clip": "media/c1/t1/clip-768.mp4",
       "status": "placeholder"
     },
     {
@@ -154,7 +134,7 @@
         "desktop": "media/c1/t2/d/%03d.webp",
         "mobile": "media/c1/t2/m/%03d.webp"
       },
-      "clip": "media/c1/t2/clip-2k.mp4",
+      "clip": "media/c1/t2/clip-768.mp4",
       "status": "placeholder"
     },
     {
@@ -169,37 +149,7 @@
         "desktop": "media/c1/t3/d/%03d.webp",
         "mobile": "media/c1/t3/m/%03d.webp"
       },
-      "clip": "media/c1/t3/clip-2k.mp4",
-      "status": "placeholder"
-    },
-    {
-      "id": "t4",
-      "camera": "c1",
-      "from": "k4",
-      "to": "k5",
-      "transition": "frames",
-      "fps": 12,
-      "count": 0,
-      "pattern": {
-        "desktop": "media/c1/t4/d/%03d.webp",
-        "mobile": "media/c1/t4/m/%03d.webp"
-      },
-      "clip": "media/c1/t4/clip-2k.mp4",
-      "status": "placeholder"
-    },
-    {
-      "id": "t5",
-      "camera": "c1",
-      "from": "k5",
-      "to": "k6",
-      "transition": "frames",
-      "fps": 12,
-      "count": 0,
-      "pattern": {
-        "desktop": "media/c1/t5/d/%03d.webp",
-        "mobile": "media/c1/t5/m/%03d.webp"
-      },
-      "clip": "media/c1/t5/clip-2k.mp4",
+      "clip": "media/c1/t3/clip-768.mp4",
       "status": "placeholder"
     }
   ],
@@ -207,7 +157,7 @@
     {
       "id": "drone",
       "camera": "c3",
-      "src": "media/c3/dron-2k.mp4",
+      "src": "media/c3/dron-768.mp4",
       "poster": "media/c3/base.jpg"
     }
   ],
@@ -218,20 +168,20 @@
       "image": "media/c2/noche.jpg",
       "points": [
         [
-          0.38,
-          0.62
-        ],
-        [
-          0.53,
+          0.4,
           0.6
         ],
         [
-          0.53,
-          0.92
+          0.5,
+          0.6
         ],
         [
-          0.38,
-          0.93
+          0.5,
+          0.7
+        ],
+        [
+          0.4,
+          0.7
         ]
       ],
       "title": {
@@ -249,20 +199,20 @@
       "image": "media/c2/noche.jpg",
       "points": [
         [
-          0.36,
-          0.2
+          0.4,
+          0.6
         ],
         [
-          0.55,
-          0.17
+          0.5,
+          0.6
         ],
         [
-          0.55,
-          0.62
+          0.5,
+          0.7
         ],
         [
-          0.36,
-          0.64
+          0.4,
+          0.7
         ]
       ],
       "title": {
@@ -283,6 +233,10 @@
     "hero.cta": {
       "en": "PENDING",
       "es": "PENDIENTE"
+    },
+    "hotspots.note": {
+      "en": "Hotspot polygons are placeholders until A-04.",
+      "es": "Los polígonos son de prueba hasta A-04."
     }
   }
 }

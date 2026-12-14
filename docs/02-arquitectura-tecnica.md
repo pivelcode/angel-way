@@ -1,66 +1,76 @@
-# Arquitectura técnica · fase 1
+# Arquitectura técnica · fase 1 (v0.2)
 
 ## Flujo completo
 
 ```
-source/vistas (PDF de Baena)
-   │  A-01/A-02: recorte 16:9, limpieza, reescalado 4K (vidIQ)
+source/vistas (PDF de Baena, panorámicas 2,6:1 en C1 y C2)
+   │  A-01: subir a vidIQ como referencias (sin recortar)
    ▼
-media/c1|c2|c3/base.jpg
-   │  A-03/A-04: keyframes con vidiq_image_generate (base + SketchUp como referencias)
+A-02: ancla 16:9 de C1 (outpainting) → media/c1/k3.jpg
+   │  A-03: K1, K2 y K4 sobre el ancla · A-04: noche 16:9 de C2
    ▼
-media/c1/k1..k6.jpg · media/c2/noche.jpg          ◄── G1: aprobación de estilo (Camilo + cliente)
-   │  A-05: vidiq_generate_video minimax-h3 768p, startFrame = Kn, endFrame = Kn+1
+C-05e align_check.py --fix: alinea cada keyframe con el ancla (gratis)   ◄── G1
+   │  A-06: minimax-h3 768p, 4 s, startFrame = Kn, endFrame = Kn+1
    ▼
-media/c1/tN/clip-768.mp4                          ◄── G2
-   │  A-06: vidiq_media_upscale 2K (o 2K nativo si T3 lo exige)
+media/c1/tN/clip-768.mp4
+   │  C-05a extract_frames.sh → d/ (1366 px) y m/ (720×1280)
    ▼
-media/c1/tN/clip-2k.mp4
-   │  C-05a: scripts/extract_frames.sh → WebP desktop y móvil
+media/c1/tN/d/001.webp…  m/001.webp…
+   │  C-05c build_manifest.py → media/manifest.json
    ▼
-media/c1/tN/d/001.webp…  media/c1/tN/m/001.webp…
-   │  C-05c: scripts/build_manifest.py → media/manifest.json
-   ▼
-web/ (C-04) lee manifest.json → canvas por scroll, puntos clicables, video del dron
+web/ lee el manifiesto → canvas por scroll, puntos clicables y video del dron
+C-09: reel 9:16 con ffmpeg a partir de los mismos clips (gratis)
 ```
 
 ## Cámaras
 
-| ID | Nombre | Base | Ref. de geometría | Uso en la web | Relación |
-|---|---|---|---|---|---|
-| C1 | Aérea patio y piscina | `render-aereo-piscina.jpg` | `sketchup-aereo.jpg` | Secuencia de scroll K0→K6 | 16:9 |
-| C2 | Calle, fachada oeste | `render-oeste-dia.jpg` | `elev-oeste.png` | Portada de noche con puntos clicables | 16:9 (móvil: recorte centrado 9:16, ver §Web) |
-| C3 | Aérea del acceso al atardecer | `render-aereo-atardecer.jpg` | `elev-este-lobby.png` | Video del dron y galería | 16:9 |
+| ID | Nombre | Referencias | Ancla 16:9 | Uso en la web |
+|---|---|---|---|---|
+| C1 | Aérea patio y piscina | `render-aereo-piscina.jpg` (2,63:1) + `sketchup-aereo.jpg` | `media/c1/k3.jpg` (A-02) | Secuencia de scroll K0→K4 |
+| C2 | Calle, fachada oeste | `render-oeste-dia.jpg` (2,76:1) + `elev-oeste.png` | `media/c2/noche.jpg` (A-04) | Portada de noche con puntos clicables |
+| C3 | Aérea del acceso al atardecer | `render-aereo-atardecer.jpg` (ya es 16:9) | `media/c3/base.jpg` | Video del dron y galería |
 
-**Regla:** dentro de una cámara la composición no se mueve entre keyframes. Si un keyframe sale con otro encuadre, se descarta: un tramo con cámara corrida produce un salto en el scroll.
+**Regla:** dentro de una cámara la composición no se mueve entre keyframes. Un desfase menor se corrige con `align_check.py --fix`. Si pasa del 3 %, se repite la imagen (dentro de la reserva).
 
 ## Etapas de C1
 
-| Keyframe | Etapa (ES / EN) | Tramo hacia la siguiente |
-|---|---|---|
-| K0 | Plano / Blueprint | Fundido CSS de 0,6 s a K1. **No** es un clip (el encuadre es distinto) |
-| K1 | Lote / Site | T1 |
-| K2 | Estructura / Structure | T2 |
-| K3 | Volumen / Massing | T3 |
-| K4 | Fachada / Facade | T4 |
-| K5 | Atardecer / Golden hour | T5 |
-| K6 | Noche / Night | — (fin; aparece el botón «Ver vuelo») |
+| Keyframe | Etapa (ES / EN) | Origen | Tramo hacia la siguiente |
+|---|---|---|---|
+| K0 | Plano / Blueprint | `elev-sur-piscina.png` | T0: **fundido** en la web (0,6 s), sin frames |
+| K1 | Lote / Site | IA (A-03) | T1: clip de 4 s |
+| K2 | Estructura / Structure | IA (A-03) | T2: clip de 4 s |
+| K3 | Fachada / Facade | Ancla (A-02) | T3: clip de 4 s, de día a noche |
+| K4 | Noche / Night | IA (A-03) | Fin: botón «Ver vuelo» |
+
+En los tramos con `transition: "crossfade"` la web **no** lee `pattern` ni `count`: hace el fundido entre las imágenes fijas de `from` y `to` según el progreso del scroll. Sirve para T0 y como respaldo de cualquier tramo que falle.
 
 ## Frames (C-05a)
 
-Cada tramo es un clip de 5 s. Se extraen **12 fps → 60 frames por tramo**, 300 frames en total para C1.
+Clip de 4 s a 12 fps = **48 frames por tramo** y 144 en total. Los clips salen en 768p (1366×768), así que no se agranda: el escritorio usa el ancho nativo.
 
 ```bash
-# desktop: 1920 px de ancho
-ffmpeg -y -i clip-2k.mp4 -vf "fps=12,scale=1920:-2:flags=lanczos" \
-  -c:v libwebp -quality 75 -compression_level 6 -preset photo d/%03d.webp
-# móvil: 960 px de ancho
-ffmpeg -y -i clip-2k.mp4 -vf "fps=12,scale=960:-2:flags=lanczos" \
-  -c:v libwebp -quality 70 -compression_level 6 -preset photo m/%03d.webp
+# escritorio: 1366 px, nativo
+ffmpeg -y -i clip-768.mp4 -vf "fps=12" \
+  -c:v libwebp -quality 80 -compression_level 6 -preset photo d/%03d.webp
+# móvil: recorte centrado 9:16 y luego 720×1280
+ffmpeg -y -i clip-768.mp4 -vf "fps=12,crop=ih*9/16:ih,scale=720:1280:flags=lanczos" \
+  -c:v libwebp -quality 72 -compression_level 6 -preset photo m/%03d.webp
 ```
 
-- La numeración empieza en `001`. El último frame de un tramo y el primero del siguiente son casi iguales; la web **no** los dedupe, solo avanza.
-- Si ffmpeg no trae libwebp (`ffmpeg -encoders | grep webp`), se instala con `apt-get install -y ffmpeg` (Debian/Ubuntu trae libwebp) o con Homebrew en Mac.
+- La numeración empieza en `001`. Si el recorte centrado de móvil corta el edificio en C1, se agrega `crop_x` (de 0 a 1) al tramo en el manifiesto y el script lo usa. Ese cambio de esquema va en su propio PR.
+- Si ffmpeg no trae libwebp (`ffmpeg -encoders | grep webp`): `apt-get install -y ffmpeg` o `brew install ffmpeg`.
+
+## Reel 9:16 (C-09)
+
+```bash
+# 1) cada clip a 1080x1920 con recorte centrado
+for f in t1 t2 t3; do ffmpeg -y -i media/c1/$f/clip-768.mp4 \
+  -vf "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,fps=30" -an /tmp/$f.mp4; done
+ffmpeg -y -i media/c3/dron-768.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,fps=30" -an /tmp/dron.mp4
+# 2) unir con fundidos de 0,3 s, agregar la música y la leyenda
+#    (xfade + afade; el comando completo queda en scripts/make_reel.sh)
+```
+Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la leyenda «Artist's rendering» en la parte inferior.
 
 ## Contrato de datos
 
@@ -74,18 +84,18 @@ ffmpeg -y -i clip-2k.mp4 -vf "fps=12,scale=960:-2:flags=lanczos" \
 
 **Secciones en orden:**
 1. **Portada (C2, noche).** Imagen a pantalla completa con `object-fit: cover`. Los puntos clicables son un SVG superpuesto con `viewBox="0 0 1 1"` y `preserveAspectRatio` igual que la imagen. Al tocar un punto se abre una ficha lateral (título, texto y botón «Contactar»). En móvil la imagen se recorta al centro y los puntos se recalculan con la misma transformación de `cover`.
-2. **De plano a realidad (C1).** Sección alta (`height: 600vh`) con un `<canvas>` fijo (`position: sticky; top: 0`). Se calcula el progreso `p` de 0 a 1 y se elige el frame. Hay una barra de etapas (K0…K6) que marca la etapa actual y permite saltar con clic, con desplazamiento suave.
+2. **De plano a realidad (C1).** Sección alta (`height: 400vh`) con un `<canvas>` fijo (`position: sticky; top: 0`). Se calcula el progreso `p` de 0 a 1 y se elige el frame. Hay una barra de etapas (K0…K4) que marca la etapa actual y permite saltar con clic, con desplazamiento suave.
 3. **Vuelo (C3).** `<video muted playsinline loop preload="none" poster="...">` que se reproduce al entrar en pantalla (IntersectionObserver).
-4. **Galería.** Día, atardecer y noche de C1 y C3, con un selector tipo píldora.
+4. **Galería.** Fachada de día (K3), noche (K4) y C3, con un selector tipo píldora.
 5. **Contacto.** Formulario o enlace a WhatsApp o correo, según C-01, con la leyenda legal.
 
 **Motor de secuencia (`sequence.js`):**
-- Toma la lista plana de frames de todos los tramos, en orden.
+- Toma la lista plana de frames de todos los tramos, en orden. Los tramos `crossfade` ocupan un largo de scroll equivalente a 24 frames y se dibujan mezclando las dos imágenes fijas con `globalAlpha`.
 - **Carga progresiva:** al iniciar, primero los frames extremos de cada tramo (inicio y fin), luego el tramo actual completo y después los vecinos. Concurrencia máxima de 6 descargas.
 - Si el frame pedido no ha cargado, dibuja el más cercano que sí esté (nunca una pantalla negra).
 - Elige `d/` o `m/` según `matchMedia('(max-width: 900px)')` **y** `navigator.connection?.saveData`.
 - Dibuja con `requestAnimationFrame`, solo cuando cambia el índice. Calcula el `cover` a mano: escala = max(cw/iw, ch/ih), centrado, multiplicando por `devicePixelRatio` hasta un máximo de 2.
-- Con `prefers-reduced-motion: reduce` no hay scroll animado: muestra los keyframes K0…K6 como imágenes fijas apiladas.
+- Con `prefers-reduced-motion: reduce` no hay scroll animado: muestra los keyframes K0…K4 como imágenes fijas apiladas.
 
 **Diseño:** el lenguaje de la demo de FJ (minimalista, tipografía condensada grande, retícula fina, botones tipo píldora) como punto de partida, **ajustado a la paleta y los gustos que traiga C-01**. Los tokens van en variables CSS (`--paper`, `--ink`, `--accent`, `--night`) para cambiarlos sin tocar componentes.
 
@@ -96,16 +106,16 @@ ffmpeg -y -i clip-2k.mp4 -vf "fps=12,scale=960:-2:flags=lanczos" \
 | Medida | Límite |
 |---|---|
 | Primera carga, antes de interactuar (HTML, CSS, JS y la portada) | ≤ 1,5 MB |
-| Frames de C1 desktop (300) | ≤ 30 MB en total, ~100 KB por frame |
-| Frames de C1 móvil (300) | ≤ 12 MB en total, ~40 KB por frame |
-| Video del dron | ≤ 8 MB (H.264, CRF 26, 1920 px de ancho) |
+| Frames de C1 escritorio (144) | ≤ 12 MB, ~80 KB por frame |
+| Frames de C1 móvil (144) | ≤ 6 MB, ~40 KB por frame |
+| Video del dron | ≤ 5 MB (H.264, CRF 24) |
 | JS propio | ≤ 30 KB sin minificar |
 
-Si se pasa: bajar la calidad de WebP 5 puntos o pasar a 10 fps (50 frames por tramo).
+Si se pasa, bajar la calidad de WebP 5 puntos.
 
 ## QA (C-06)
 
-- [ ] El scroll de K0 a K6 avanza sin saltos ni pantallas negras en iPhone Safari, Android Chrome y un computador.
+- [ ] El scroll de K0 a K4 avanza sin saltos ni pantallas negras en iPhone Safari, Android Chrome y un computador.
 - [ ] Sobre 4G real, la portada aparece en menos de 3 s y la secuencia es usable en menos de 6 s.
 - [ ] Los puntos clicables caen sobre el elemento correcto en vertical y horizontal.
 - [ ] El video del dron no se reproduce con sonido ni abre pantalla completa en iOS.
