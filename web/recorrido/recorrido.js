@@ -50,7 +50,11 @@ const copy = (k) => t(m.copy[k]);
 // nombre de la parada letra por letra (C-11)
 function split(el, text) {
   el.textContent = '';
-  el.setAttribute('aria-label', text);
+  // el texto completo va en un span oculto a la vista: un <p> o <h2> no admite aria-label
+  const sr = document.createElement('span');
+  sr.textContent = text;
+  sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  el.append(sr);
   let i = 0;
   text.split(' ').forEach((word, wi) => {
     if (wi) el.append(' ');
@@ -79,7 +83,7 @@ function applyCopy() {
   $('#lang').textContent = other.toUpperCase();
   $('#lang').setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Cambiar a español');
   $('#stops').innerHTML = SHOTS.map((s, i) =>
-    `<button type="button" data-i="${i}" aria-label="${copy(`tour.${s.id}.n`)}">${String(i + 1).padStart(2, '0')}<span> · ${copy(`tour.${s.id}.n`)}</span></button>`).join('');
+    `<button type="button" data-i="${i}" aria-label="${String(i + 1).padStart(2, '0')} · ${copy(`tour.${s.id}.n`)}">${String(i + 1).padStart(2, '0')}<span> · ${copy(`tour.${s.id}.n`)}</span></button>`).join('');
   pinsEl.innerHTML = SHOTS.flatMap((s, i) => (s.pins || []).map((p) =>
     `<div class="tour__pin-l" data-s="${i}" data-x="${p.x}" data-y="${p.y}" style="opacity:0"><span>${copy(`tour.pin.${p.id}`)}</span><i></i></div>`)).join('');
   current = -1; // fuerza a redibujar la ficha

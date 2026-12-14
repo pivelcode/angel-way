@@ -31,7 +31,11 @@ const copy = (key) => t(m.copy[key]);
 // Texto partido en letras para las entradas animadas (las palabras no se cortan).
 function split(el, text) {
   el.textContent = '';
-  el.setAttribute('aria-label', text);
+  // el texto completo va en un span oculto a la vista: un <p> o <h2> no admite aria-label
+  const sr = document.createElement('span');
+  sr.textContent = text;
+  sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  el.append(sr);
   let i = 0;
   text.split(' ').forEach((word, wi) => {
     if (wi) el.append(' ');
