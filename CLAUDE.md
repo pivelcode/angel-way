@@ -34,7 +34,7 @@ No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan m
 - Si algo bloquea tu tarea, abre un issue con la etiqueta `bloqueado` y sigue con otra. No intentes resolver la tarea del otro.
 
 ## Comandos
-- Servir la web: `python3 -m http.server 8080` desde la raíz y abrir `http://localhost:8080/web/`.
+- Servir la web y abrirla en el navegador: `scripts/serve.sh` (puerto 8080; recorrido en `/web/recorrido/`).
 - Todo el procesamiento de media: `scripts/extract_all.sh` (frames, fijas web, manifiesto y peso).
 - Extraer un tramo: `scripts/extract_frames.sh media/c1/t1/clip-768.mp4 media/c1/t1 12 [hasta_s]` (C-05a).
 - Medir alineación: `python3 scripts/align_check.py media/c1/k3.jpg media/c1/k1.jpg` (C-05e).

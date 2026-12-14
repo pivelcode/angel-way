@@ -29,5 +29,5 @@ scripts/  procesamiento de frames y manifiesto (Camilo)
 ## Arranque rápido
 ```bash
 git clone https://github.com/pivelcode/angel-way && cd angel-way
-python3 -m http.server 8080   # luego abrir http://localhost:8080/web/
+scripts/serve.sh   # abre http://localhost:8080/web/ en el navegador
 ```
