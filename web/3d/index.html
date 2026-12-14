@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Angel Way Apartments · Recorrido 3D</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b1424">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500&display=swap">
+  <link rel="stylesheet" href="3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <canvas id="view" aria-label="Modelo 3D de Angel Way Apartments"></canvas>
+  <div id="labels" aria-hidden="false"></div>
+
+  <header class="top">
+    <a class="brand" href="../">Angel Way</a>
+    <span class="tag" data-t="title"></span>
+    <div class="spacer"></div>
+    <button class="pill" id="mode" type="button" aria-pressed="false"></button>
+    <div class="lang" role="group" aria-label="Idioma / Language"></div>
+  </header>
+
+  <nav class="views" aria-label="Vistas"></nav>
+
+  <aside id="card" class="card" aria-hidden="true" role="dialog" aria-labelledby="card-title">
+    <button class="pill close" type="button" data-t="close"></button>
+    <h2 id="card-title"></h2>
+    <p id="card-body"></p>
+  </aside>
+
+  <p class="note" data-t="note"></p>
+  <p class="hint" data-t="hint"></p>
+  <div id="loading" class="loading"><span data-t="loading"></span></div>
+</body>
+</html>

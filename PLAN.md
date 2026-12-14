@@ -200,6 +200,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-06 | QA | Camilo | C-04, A-06 | — | Pendiente |
 | C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
 | C-08 | Staging | Camilo | C-04 | — | Pendiente |
+| C-10 | Modelo 3D navegable del exterior (docs/05) | Camilo | — | — | En revisión (medidas aproximadas, falta C-02) |
 | C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | Hecho (sesión de Andrés); falta escuchar la música |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 
