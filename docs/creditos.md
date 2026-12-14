@@ -21,12 +21,18 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 
 ## Bitácora
 
+G1: Andrés aprobó las 5 imágenes y fusionó el PR 2 el 14-dic-2026, y dio la orden de seguir con los clips. Falta la revisión del cliente.
+
 | Fecha | Tarea | Llamada (herramienta, modelo, parámetros) | Créditos | Acumulado | Resultado (aprobada, repetir o descartada) |
 |---|---|---|---:|---:|---|
 | 14-dic-2026 | A-01 | `vidiq_upload_image` × 5 | 0 | 0 | Subidas |
 | 14-dic-2026 | A-02 | `vidiq_image_generate`, sin modelo, 16:9, refs piscina + sketchup, prompt ANCLA (vidIQ asignó GPT Image 2.6) | 12 | 12 | Candidata, pendiente de G1 |
 | 14-dic-2026 | A-03 | `vidiq_image_generate`, sin modelo, 16:9, story × 3 (K1, K2, K4), refs ancla + sketchup (GPT Image 2.6) | 36 | 48 | Candidatas G1, sin repeticiones |
 | 14-dic-2026 | A-04 | `vidiq_image_generate`, sin modelo, 16:9, refs render oeste + elev-oeste, prompt C2 NOCHE (GPT Image 2.6) | 12 | 60 | Candidata G1, sin repeticiones |
+| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T1 K1→K2 (cotizado 24) | 24 | 84 | En curso |
+| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T2 K2→K3 (cotizado 24) | 24 | 108 | En curso |
+| 14-dic-2026 | A-06 | `vidiq_generate_video` minimax-h3 768p 4 s, T3 K3→K4 (cotizado 24) | 24 | 132 | En curso |
+| 14-dic-2026 | A-07 | `vidiq_generate_video` minimax-h3 768p 8 s, dron desde base C3 (cotizado 48) | 48 | 180 | En curso |
 
 ## Referencias subidas a vidIQ (A-01)
 
