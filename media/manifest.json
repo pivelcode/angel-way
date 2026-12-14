@@ -319,12 +319,108 @@
       "es": "Diseño: Baena Architecture"
     },
     "nav.3d": {
-      "es": "Recorrido 3D",
-      "en": "3D tour"
+      "en": "Tour",
+      "es": "Recorrido"
     },
     "hero.tour3d": {
-      "es": "Explorar en 3D",
-      "en": "Explore in 3D"
+      "en": "Take the tour",
+      "es": "Recorrer el proyecto"
+    },
+    "tour.tag": {
+      "en": "Tour",
+      "es": "Recorrido"
+    },
+    "tour.exit": {
+      "en": "Exit",
+      "es": "Salir"
+    },
+    "tour.hint": {
+      "en": "Scroll to explore",
+      "es": "Desliza para recorrer"
+    },
+    "tour.loading": {
+      "en": "Preparing the tour…",
+      "es": "Preparando el recorrido…"
+    },
+    "tour.end.eyebrow": {
+      "en": "End of the tour",
+      "es": "Fin del recorrido"
+    },
+    "tour.end.title": {
+      "en": "Angel Way Apartments",
+      "es": "Angel Way Apartments"
+    },
+    "tour.vuelo.k": {
+      "en": "Aerial view",
+      "es": "Vista aérea"
+    },
+    "tour.vuelo.n": {
+      "en": "The building",
+      "es": "El conjunto"
+    },
+    "tour.vuelo.d": {
+      "en": "Three levels in a U shape around a courtyard with a pool.",
+      "es": "Tres niveles en U alrededor de un patio con piscina."
+    },
+    "tour.patio.k": {
+      "en": "Amenities",
+      "es": "Zonas comunes"
+    },
+    "tour.patio.n": {
+      "en": "Courtyard and pool",
+      "es": "Patio y piscina"
+    },
+    "tour.patio.d": {
+      "en": "Both wings open onto the inner courtyard, the pool and the lounge areas.",
+      "es": "Las dos alas abren hacia el patio interior, la piscina y las zonas de descanso."
+    },
+    "tour.esquina.k": {
+      "en": "Facade",
+      "es": "Fachada"
+    },
+    "tour.esquina.n": {
+      "en": "Corner terraces",
+      "es": "Terrazas de esquina"
+    },
+    "tour.esquina.d": {
+      "en": "Wraparound corner balconies with glass railings.",
+      "es": "Balcones que envuelven las esquinas, con baranda de vidrio."
+    },
+    "tour.anochecer.k": {
+      "en": "Lighting",
+      "es": "Iluminación"
+    },
+    "tour.anochecer.n": {
+      "en": "From day to night",
+      "es": "Del día a la noche"
+    },
+    "tour.anochecer.d": {
+      "en": "The facade and the courtyard light up at dusk.",
+      "es": "La fachada y el patio se encienden al caer la tarde."
+    },
+    "tour.llegada.k": {
+      "en": "Arrival",
+      "es": "Llegada"
+    },
+    "tour.llegada.n": {
+      "en": "Street facade",
+      "es": "Fachada a la calle"
+    },
+    "tour.llegada.d": {
+      "en": "How the building looks when you arrive at night.",
+      "es": "Así se ve el edificio al llegar de noche."
+    },
+    "tour.pin.pool": {
+      "en": "Pool",
+      "es": "Piscina"
+    },
+    "tour.pin.terraces": {
+      "en": "Corner terraces",
+      "es": "Terrazas de esquina"
+    },
+    "tour.pin.glazing": {
+      "en": "Glazed corner",
+      "es": "Esquina vidriada"
     }
   }
 }

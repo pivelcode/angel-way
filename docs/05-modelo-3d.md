@@ -1,6 +1,26 @@
-# Modelo 3D navegable · exterior (C-10)
+# Recorrido del exterior (C-10)
 
-**Qué es:** un recorrido 3D del exterior de Angel Way que se abre en el navegador (`web/3d/`). Se puede girar alrededor del edificio, acercarse, saltar a vistas guiadas o ver un recorrido automático, de día o de noche. Se abre desde el botón «Explorar en 3D» de la portada y desde «Recorrido 3D» en la barra superior, o directo en `/web/3d/`.
+## Versión actual: recorrido fotorrealista (`web/recorrido/`)
+**Qué es:** un recorrido que avanza con el scroll, armado solo con media aprobada. Sigue el mismo patrón de la sala de Alameda: lienzo fijo, paradas con ficha, puntos sobre la imagen, minimapa, barra de progreso y cierre con contacto. Se abre desde «Recorrer el proyecto» en la portada y «Recorrido» en la barra. No gasta créditos.
+
+| # | Parada | Media | Movimiento |
+|---|---|---|---|
+| 1 | El conjunto | `media/c3/vuelo/` · 96 frames del dron (A-07) | vuelo real del dron |
+| 2 | Patio y piscina | `media/c1/k3.webp` | acercamiento a la piscina |
+| 3 | Terrazas de esquina | `media/c3/base.webp` | paneo hacia la esquina |
+| 4 | Del día a la noche | `media/c1/t3/` · 54 frames (A-06) | transición real de luz |
+| 5 | Fachada a la calle | `media/c2/noche.webp` | acercamiento a la esquina |
+
+- **Paradas y encuadres:** en `SHOTS`, en `web/recorrido/recorrido.js`. Cambiar un encuadre es cambiar `from`/`to`: `s` es el acercamiento y `x`/`y` el punto que queda al centro.
+- **Textos:** en el manifiesto, claves `tour.*`. Son descripciones de lo que se ve en las imágenes y C-07 los valida. No llevan datos del proyecto.
+- **Peso:** los frames del vuelo se sacaron con `AVIF_QUALITY=45 scripts/extract_frames.sh media/c3/dron-768.mp4 media/c3/vuelo 12`: 6,8 MB en escritorio y 2,5 MB en móvil. Solo se cargan al entrar al recorrido, empezando por las fijas y luego los frames cercanos a la parada actual. Está listo para usarse en unos 2–3 s.
+- **Probado en Chromium**, a 1440×900 y en iPhone 13: sin errores de consola ni de red; funcionan las 5 paradas, los saltos, ES/EN y el cierre.
+- **Para crecer:** si hay créditos, una toma de dron del patio a nivel de piscina y otra del acceso del lobby agregan dos paradas. Cada una son 48 créditos por 8 s, y se agregan sumando una entrada en `SHOTS`.
+
+## Versión anterior: maqueta en three.js (`web/3d/`)
+Se dejó fuera de la navegación porque se veía de maqueta escolar: sin texturas ni luz realista, lejos de los renders. El código sigue en `web/3d/`. Sirve como base de proporciones para Blender (A-10) cuando llegue el `.skp`. Lo que sigue describe esa maqueta.
+
+**Qué es:** una maqueta 3D paramétrica del exterior en three.js.
 
 **Por qué así (opción A, acordada con Camilo el 14-dic-2026):** el edificio se arma con código en three.js a partir de unas pocas medidas. Es liviano, no gasta créditos de vidIQ y se ajusta cambiando números. Se descartaron por ahora:
 - **B · Blender exportado a GLB:** más realista, pero más pesado, depende del `.skp` y es la tarea A-10 de Andrés.
