@@ -2,68 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Angel Way Apartments · Recorrido</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230d1726%27/%3E%3Cpath d=%27M8 24 16 7l8 17M11 18h10%27 stroke=%27%23b08a57%27 stroke-width=%272.6%27 fill=%27none%27/%3E%3C/svg%3E">
-  <meta name="description" content="Recorrido fotorrealista del exterior de Angel Way Apartments">
-  <meta name="theme-color" content="#0d1726">
-  <link rel="preload" href="../../media/manifest.json" as="fetch" crossorigin>
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="recorrido.css">
-  <script>addEventListener('pagereveal', (e) => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } });</script>
-  <script type="module" src="recorrido.js"></script>
+  <!-- C-12 · el recorrido vive ahora en la portada (#recorrido). Los enlaces viejos ?p=N llevan a la parada N+1. -->
+  <script>
+    const p = +new URLSearchParams(location.search).get('p');
+    location.replace('../#recorrido' + (p > 0 ? '-' + (p + 1) : ''));
+  </script>
+  <meta http-equiv="refresh" content="0; url=../#recorrido">
 </head>
-<body class="tour">
-  <div class="tour__track" id="track">
-    <div class="tour__pin">
-      <canvas id="stage" aria-hidden="true"></canvas>
-      <div class="tour__shade" aria-hidden="true"></div>
-      <div class="tour__grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="tour__pins" id="pins"></div>
-
-      <header class="tour__top">
-        <a class="brand" href="../" data-copy="hero.title">Angel Way Apartments</a>
-        <span class="tour__tag" data-copy="tour.tag">Recorrido</span>
-        <div class="tour__actions">
-          <button class="pill pill--glass" id="lang" type="button">EN</button>
-          <a class="pill pill--glass" href="../" data-copy="tour.exit">Salir</a>
-        </div>
-      </header>
-
-      <div class="tour__bar" aria-hidden="true"><b id="bar"></b></div>
-
-      <section class="tour__box" aria-live="polite">
-        <p class="tour__k" id="box-k"></p>
-        <h1 class="display tour__n" id="box-n"></h1>
-        <p class="tour__d" id="box-d"></p>
-      </section>
-
-      <nav class="tour__stops" id="stops" aria-label="Paradas del recorrido"></nav>
-
-      <svg class="tour__mini" id="mini" viewBox="0 0 200 150" role="img" aria-labelledby="mini-t">
-        <title id="mini-t">Esquema ilustrativo del conjunto</title>
-        <!-- U esquemática: dos alas, cuerpo del lobby y patio con piscina (no a escala, ver C-02) -->
-        <path class="mini__bld" d="M20 20h50v110H20zM130 20h50v110h-50zM70 20h60v30H70z"/>
-        <rect class="mini__pool" x="86" y="70" width="28" height="44" rx="2"/>
-        <g id="mini-dots"></g>
-      </svg>
-
-      <div class="tour__hint" id="hint" data-copy="tour.hint">Desliza para recorrer</div>
-      <p class="tour__legal" data-legal></p>
-
-      <div class="tour__end" id="end">
-        <p class="eyebrow" data-copy="tour.end.eyebrow"></p>
-        <h2 class="display display--md" data-copy="tour.end.title"></h2>
-        <div class="tour__end-acts">
-          <a class="pill" href="../#contacto" data-copy="contact.cta">Contactar</a>
-          <a class="pill pill--glass" href="../" data-copy="tour.exit">Salir</a>
-        </div>
-      </div>
-
-      <div class="tour__load" id="load"><span data-copy="tour.loading">Preparando el recorrido…</span> <b id="pct">0%</b></div>
-    </div>
-  </div>
-  <noscript><p style="padding:24px">El recorrido necesita JavaScript.</p></noscript>
-</body>
+<body></body>
 </html>

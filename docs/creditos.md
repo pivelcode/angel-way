@@ -38,6 +38,29 @@ Camilo aprobó la calidad de las imágenes y los clips después de A-09, así qu
 | 14-dic-2026 | A-07 | `vidiq_generate_video` minimax-h3 768p 8 s, dron desde base C3 (cotizado 48) | 48 | 180 | Aprobado, sin repeticiones |
 | 14-dic-2026 | A-05 | `vidiq_media_upscale` a 4K de c2/noche, c1/k3 y c1/k4 (3 × 5) | 15 | 195 | Hecho: `*-4k.jpg` 3840×2160 |
 | 14-dic-2026 | A-08 | `vidiq_audio_generate` lyria_3_pro, 20 s, instrumental (cotizado 25) | 25 | 220 | Hecho: `media/reel/musica.mp3`, 20 s |
+| 14-dic-2026 | A-10, A-12 | `vidiq_image_generate`, sin modelo, 16:9 × 3 (ancla P1 patio-lobby, cabana, calle de mañana), refs A-01 + k4 (GPT Image 2.6) | 36 | 256 | Aprobadas por Andrés en sesión: fieles (U, ojos de buey, cabana de dos cubos) |
+| 14-dic-2026 | A-12 | `vidiq_image_generate`, sin modelo, 1:1 × 2 (esquina, cenital), refs A-01 + elev-oeste (GPT Image 2.6) | 24 | 280 | Aprobadas |
+| 14-dic-2026 | A-11 | `vidiq_generate_video` minimax-h3 768p 8 s, V1 último frame del dron → k4 (cotizado 48) | 48 | 328 | Aprobado, sin repeticiones |
+| 14-dic-2026 | A-12 | `vidiq_media_upscale` 4K de cabana, calle, esquina y cenital (4 × 5) | 20 | 348 | Hecho: `media/galeria/*-4k.jpg` |
+| 14-dic-2026 | A-11 | `vidiq_generate_video` minimax-h3 768p 8 s, V2 k4 → P1 (cotizado 48) | 48 | 396 | Aprobado, sin repeticiones |
+| 14-dic-2026 | A-11 | `vidiq_generate_video` minimax-h3 768p 8 s, V3 P1 → ventanales del lobby, sin frame final (cotizado 48) | 48 | 444 | Aceptado: avanza por la piscina pero no llega tan cerca del lobby como se pidió |
+
+## C-12 · Vuelo continuo y galería (cotizado el 14-dic-2026, aprobado por Andrés en chat)
+
+Cotización con `vidiq_generation_models_list`: minimax-h3 8 s a 768p = 48; a 2K = 176 (no cabe en el tope). Imagen sin modelo = 12. Reescalado 4K de imagen = 5.
+
+| Partida | Créditos | Acumulado si todo sale |
+|---|---:|---:|
+| A-10 · Ancla P1: patio a nivel de suelo hacia el lobby, de noche | 12 | 232 |
+| A-11 · V1 8 s 768p: último frame del dron → C1 noche (k4) | 48 | 280 |
+| A-11 · V2 8 s 768p: k4 → ancla P1 | 48 | 328 |
+| A-11 · V3 8 s 768p: P1 → ventanales del lobby | 48 | 376 |
+| A-12 · 4 imágenes de galería | 48 | 424 |
+| A-12 · 4K de las 4 imágenes de galería | 20 | 444 |
+
+Queda un margen de 6 hasta 450: cualquier repetición o el reescalado 2K de los clips (40 por clip) se decide con Camilo antes.
+
+**Gastado tras C-12: 444 de 520** (sin repeticiones). Detalle en la bitácora.
 
 ## Referencias subidas a vidIQ (A-01)
 
@@ -48,3 +71,10 @@ Camilo aprobó la calidad de las imágenes y los clips después de A-09, así qu
 | render-oeste-dia.jpg | `5aac9f4f-7ce7-4c7d-a7c9-fa3bc9a598f5` |
 | elev-oeste.png | `566ce792-e05a-4483-968f-884b6ab0f344` |
 | render-aereo-atardecer.jpg | `11fc3c51-3e8c-403b-bc5a-1b35ac21827c` |
+
+## Referencias subidas a vidIQ (C-12)
+
+| Archivo | imageId |
+|---|---|
+| último frame de `c3/dron-768.mp4` | `97dc8d21-19b0-4a81-9b00-5307ac494701` |
+| `c1/k4.jpg` | `f9ebc350-6558-4f84-9046-0593e1b35944` |

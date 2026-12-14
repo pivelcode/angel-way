@@ -1,18 +1,21 @@
 // Angel Way · fase 1. Todo sale de media/manifest.json (docs/02 §Contrato de datos).
-// Experiencia (C-11): portada con puntos y ficha de datos, secuencia con cámara suave,
-// día y noche del conjunto, vuelo que se abre a pantalla completa, detalles, recorrido y galería.
+// C-12 · una sola página en capítulos: pantalla de carga, portada, proyecto, del plano a la realidad,
+// recorrido en vuelo continuo (flight.js), detalles, galería y contacto. La barra dice siempre en qué
+// capítulo y en qué parada del recorrido está el usuario.
 import { Sequence, webStill } from './sequence.js';
 import { mountPins } from './pins.js';
+import { mountFlight } from './flight.js';
+import { createLens } from './lens.js';
+import { reduced, clamp, lerp, ease, onFrame, scrollToY, lockScroll, stickyProgress, viewProgress } from './motion.js';
 
 const ROOT = '../';
 const $ = (sel) => document.querySelector(sel);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isPending = (s) => /^(PENDIENTE|PENDING)/i.test(s || '');
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
 };
+const pad = (n) => String(n).padStart(2, '0');
 
 const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
 // Textos solo locales (presentación): media/manifest.local.json no se sube a git.
@@ -29,17 +32,17 @@ const t = (obj) => (obj ? obj[lang] ?? obj[m.languages[0]] ?? Object.values(obj)
 const copy = (key) => t(m.copy[key]);
 
 // Texto partido en letras para las entradas animadas (las palabras no se cortan).
-function split(el, text) {
+function split(el, text, { italicFrom = -1 } = {}) {
   el.textContent = '';
   // el texto completo va en un span oculto a la vista: un <p> o <h2> no admite aria-label
   const sr = document.createElement('span');
   sr.textContent = text;
-  sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  sr.className = 'sr';
   el.append(sr);
   let i = 0;
   text.split(' ').forEach((word, wi) => {
     if (wi) el.append(' ');
-    const w = document.createElement('span');
+    const w = document.createElement(wi >= italicFrom && italicFrom >= 0 ? 'em' : 'span');
     w.className = 'w';
     w.setAttribute('aria-hidden', 'true');
     for (const ch of word) {
@@ -60,7 +63,8 @@ function applyCopy() {
   document.querySelectorAll('[data-copy]').forEach((el) => {
     if (!m.copy[el.dataset.copy]) return;
     const v = copy(el.dataset.copy);
-    if (el.classList.contains('split')) split(el, v); else el.textContent = v;
+    if (el.classList.contains('split')) { split(el, v); if (el.dataset.played) el.classList.add('play'); }
+    else el.textContent = v;
     el.classList.toggle('is-pending', isPending(v));
   });
   document.querySelectorAll('[data-copy-label]').forEach((el) => el.setAttribute('aria-label', copy(el.dataset.copyLabel)));
@@ -74,14 +78,17 @@ function applyCopy() {
   if (href && !isPending(href)) { cta.href = href; cta.removeAttribute('aria-disabled'); }
   else { cta.removeAttribute('href'); cta.setAttribute('aria-disabled', 'true'); }
 
+  renderHeroTitle();
+  renderManifesto();
   renderFacts();
   renderStages();
   renderDetails();
   renderGallery();
+  renderMarquee();
   heroPins?.relabel();
-  dnPins?.relabel();
+  flight?.relabel();
+  renderChapters();
   if (openSpot) openPanel(openSpot);
-  if (dnSpot) openCard(dnSpot);
   const pend = Object.entries(m.copy).filter(([, v]) => isPending(t(v))).map(([k]) => k);
   if (pend.length) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
 }
@@ -91,35 +98,82 @@ $('#lang').addEventListener('click', () => {
   applyCopy();
 });
 
-// ---------- salida cinematográfica al recorrido ----------
-// La portada se acerca al punto elegido y funde a la noche; el recorrido entra con una transición de vista.
-function leaveTo(href, origin) {
-  if (reduced) { location.href = href; return; }
-  const hero = $('#hero-media');
-  const r = hero.getBoundingClientRect();
-  if (origin && r.bottom > 0 && r.top < innerHeight) {
-    hero.style.transformOrigin = `${origin[0]}px ${origin[1]}px`;
-    hero.classList.add('is-diving');
-  }
-  document.body.classList.add('is-leaving');
-  setTimeout(() => { location.href = href; }, 950);
+// ---------- 0. pantalla de carga ----------
+// Seis fijas aprobadas (plano → noche de C2) pasan por una ventana; el contador sigue la carga real
+// con un mínimo de tiempo. Al terminar, la ventana se abre a pantalla completa y es la portada.
+const c2 = m.cameras.find((c) => c.id === 'c2');
+const stagesC1 = m.stages.filter((s) => s.camera === 'c1');
+const INTRO = [...stagesC1.map((s) => ({ src: ROOT + webStill(s.still), label: s.label })), { src: ROOT + webStill(c2.base), label: c2.name }];
+const repeat = document.documentElement.classList.contains('is-repeat');
+const MIN_MS = reduced ? 0 : repeat ? 900 : 4800;
+
+async function intro() {
+  const frame = $('#intro-frame');
+  const imgs = INTRO.map((it, i) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.alt = '';
+    img.style.setProperty('--k', i);
+    img.src = it.src;
+    frame.append(img);
+    return img;
+  });
+  if (repeat) imgs.slice(0, -1).forEach((img) => img.remove());
+  let loaded = 0;
+  const all = (repeat ? imgs.slice(-1) : imgs).map((img) => img.decode().catch(() => {}).then(() => { loaded++; }));
+  const fonts = document.fonts?.ready.catch(() => {}) ?? Promise.resolve();
+  lockScroll(true);
+  scrollTo(0, 0);
+
+  const t0 = performance.now();
+  let shown = 0, step = -1;
+  const total = repeat ? 1 : imgs.length;
+  await new Promise((done) => {
+    const tick = (now) => {
+      const time = MIN_MS ? clamp((now - t0) / MIN_MS) : 1;
+      const real = loaded / total;
+      shown = lerp(shown, Math.min(time, real), 0.12);
+      if (Math.min(time, real) >= 1 && shown > 0.995) shown = 1;
+      $('#intro-pct').textContent = String(Math.round(shown * 100)).padStart(3, '0');
+      $('#intro-bar').style.transform = `scaleX(${shown.toFixed(4)})`;
+      const k = repeat ? imgs.length - 1 : Math.min(imgs.length - 1, Math.floor(shown * imgs.length * 0.999 + 0.0001));
+      if (k !== step) {
+        step = k;
+        imgs.forEach((img, i) => img.classList.toggle('on', i <= k || repeat));
+        const label = $('#intro-label');
+        label.classList.remove('on');
+        setTimeout(() => { label.textContent = t(INTRO[k].label); label.classList.add('on'); }, 380);
+      }
+      if (shown >= 1) done(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await fonts;
+  try { sessionStorage.setItem('aw-seen', '1'); } catch { /* sin almacenamiento */ }
+  document.body.classList.add('is-opening');
+  await new Promise((r) => setTimeout(r, reduced ? 0 : 1500));
+  document.body.classList.remove('is-loading');
+  document.body.classList.add('is-ready');
+  lockScroll(false);
+  replay($('#hero-h'));
+  const stop = /^#recorrido-(\d)$/.exec(location.hash);
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (stop) scrollToY(flight.jumpTo(clamp(+stop[1] - 1, 0, flight.shots.length - 1)), { duration: 2 });
+  else if (target) scrollToY(target.getBoundingClientRect().top + scrollY);
+  setTimeout(() => $('#intro').remove(), 600);
 }
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[data-tour]');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  const pt = a.id === 'panel-tour' && openSpot ? heroPins.point(openSpot.id) : null;
-  leaveTo(a.getAttribute('href'), pt || [innerWidth * 0.5, innerHeight * 0.5]);
-});
-addEventListener('pageshow', (e) => { if (e.persisted) { document.body.classList.remove('is-leaving'); $('#hero-media').classList.remove('is-diving'); } });
 
 // ---------- 1. portada ----------
-const c2 = m.cameras.find((c) => c.id === 'c2');
 const heroImg = $('#hero-img');
 heroImg.src = ROOT + webStill(c2.base);
 heroImg.alt = t(c2.name);
-const start = () => requestAnimationFrame(() => document.body.classList.remove('is-intro'));
-heroImg.decode().then(start, start);
+
+function renderHeroTitle() {
+  // «Angel Way» en recta y la última palabra en cursiva, en dos líneas
+  const words = copy('hero.title').split(' ');
+  split($('#hero-h'), words.join(' '), { italicFrom: words.length > 1 ? words.length - 1 : -1 });
+  if (document.body.classList.contains('is-ready')) $('#hero-h').classList.add('play');
+}
 
 let openSpot = null;
 const panel = $('#panel');
@@ -136,53 +190,71 @@ function closePanel() {
   heroPins?.clear();
 }
 $('#panel-close').addEventListener('click', closePanel);
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePanel(); closeCard(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+// «Verlo en el recorrido»: vuela hasta la parada de la fachada a la calle
+$('#panel-tour').addEventListener('click', (e) => {
+  e.preventDefault();
+  closePanel();
+  scrollToY(flight.jumpTo(+e.currentTarget.dataset.stop), { duration: 2.2 });
+});
 const heroPins = mountPins({ box: $('#hero-media'), img: heroImg, spots: m.hotspots.filter((h) => h.camera === 'c2'), t, onOpen: openPanel });
 
+// ---------- 2. manifiesto ----------
+function renderManifesto() {
+  const el = $('#manifesto-text');
+  const text = copy(el.dataset.copyWords) || copy('hero.lead');
+  el.textContent = '';
+  const sr = document.createElement('span');
+  sr.className = 'sr';
+  sr.textContent = text;
+  el.append(sr);
+  text.split(' ').forEach((word, i) => {
+    if (i) el.append(' ');
+    const w = document.createElement('span');
+    w.className = 'mw';
+    w.setAttribute('aria-hidden', 'true');
+    w.textContent = word;
+    el.append(w);
+  });
+  el.classList.toggle('is-pending', isPending(text));
+}
 // ficha de datos (hechos del PDF de Baena, docs/01)
 const FACTS = [1, 2, 3].filter((n) => m.copy[`facts.${n}.v`]);
-let fact = 0, factTimer = 0;
 function renderFacts() {
-  const n = FACTS[fact];
-  const body = $('#facts-body');
-  body.innerHTML = `<p class="facts__k"></p><p class="facts__v"></p><p class="facts__d"></p><p class="facts__n">${String(fact + 1).padStart(2, '0')} / ${String(FACTS.length).padStart(2, '0')}</p>`;
-  body.querySelector('.facts__k').textContent = copy(`facts.${n}.k`);
-  body.querySelector('.facts__v').textContent = copy(`facts.${n}.v`);
-  body.querySelector('.facts__d').textContent = copy(`facts.${n}.d`);
-  replay(body);
+  $('#facts').replaceChildren(...FACTS.map((n, i) => {
+    const li = document.createElement('li');
+    li.className = 'fact';
+    li.style.setProperty('--d', `${i * 0.12}s`);
+    li.innerHTML = '<span class="fact__n"></span><span class="fact__v"></span><span class="fact__k"></span><span class="fact__d"></span>';
+    li.querySelector('.fact__n').textContent = pad(i + 1);
+    li.querySelector('.fact__v').textContent = copy(`facts.${n}.v`);
+    li.querySelector('.fact__k').textContent = copy(`facts.${n}.k`);
+    li.querySelector('.fact__d').textContent = copy(`facts.${n}.d`);
+    return li;
+  }));
+  observeReveals();
 }
-function stepFact(d) {
-  fact = (fact + d + FACTS.length) % FACTS.length;
-  renderFacts();
-  clearInterval(factTimer);
-  if (!reduced) factTimer = setInterval(() => stepFact(1), 6500);
-}
-$('#facts-prev').addEventListener('click', () => stepFact(-1));
-$('#facts-next').addEventListener('click', () => stepFact(1));
-if (!reduced) factTimer = setInterval(() => stepFact(1), 6500);
 
-// la barra superior pasa a sólida cuando la portada sale de pantalla
-new IntersectionObserver(([e]) => $('.bar').classList.toggle('bar--solid', !e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' })
-  .observe($('#portada'));
-
-// ---------- 2. secuencia ----------
+// ---------- 3. secuencia ----------
 const section = $('#secuencia');
-const stagesC1 = m.stages.filter((s) => s.camera === 'c1');
+const OPEN = 0.12; // primera parte del tramo: la ventana se abre hasta pantalla completa
 let seq = null;
 let currentStage = stagesC1[0]?.id;
 
 function renderStages() {
-  $('#seq-stages').replaceChildren(...stagesC1.map((s) => {
+  $('#seq-stages').replaceChildren(...stagesC1.map((s, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = t(s.label);
+    b.innerHTML = `<span>${pad(i + 1)}</span>`;
+    b.append(t(s.label));
     b.dataset.stage = s.id;
     if (s.id === currentStage) b.setAttribute('aria-current', 'step');
     b.addEventListener('click', () => jumpTo(s.id));
     li.append(b);
     return li;
   }));
+  $('#seq-total').textContent = `/ ${pad(stagesC1.length)}`;
   setStage(currentStage, false);
   if (reduced) renderStill();
 }
@@ -196,15 +268,11 @@ function setStage(id, animate = true) {
   const el = $('#seq-stage');
   split(el, i >= 0 ? t(stagesC1[i].label) : '');
   if (animate) replay(el); else el.classList.add('play');
-  $('#seq-count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(stagesC1.length).padStart(2, '0')}`;
-}
-function progress() {
-  const r = section.getBoundingClientRect();
-  return clamp(-r.top / (r.height - innerHeight));
+  $('#seq-count').textContent = pad(i + 1);
 }
 function jumpTo(id) {
-  const top = section.offsetTop + seq.progressOf(id) * (section.offsetHeight - innerHeight);
-  scrollTo({ top: Math.ceil(top) + 1, behavior: reduced ? 'auto' : 'smooth' });
+  const q = OPEN + seq.progressOf(id) * (1 - OPEN);
+  scrollToY(section.offsetTop + q * (section.offsetHeight - innerHeight) + 2);
 }
 function renderStill() {
   $('#seq-still').replaceChildren(...stagesC1.map((s) => {
@@ -219,116 +287,122 @@ function renderStill() {
     return fig;
   }));
 }
-
-// ---------- bucle de animación: secuencia con inercia y vuelo que se abre ----------
-const fly = $('#vuelo'), flyFrame = $('#fly-frame');
-let seqNow = 0;
-function frame() {
-  if (seq) {
-    const target = progress();
-    seqNow += (target - seqNow) * 0.14;
-    if (Math.abs(target - seqNow) < 0.0005) seqNow = target;
-    seq.setProgress(seqNow);
-    $('#seq-rail').style.transform = `scaleX(${seqNow.toFixed(4)})`;
-    // cámara: leve acercamiento continuo mientras se construye el edificio
-    $('#seq-canvas').style.transform = `scale(${(1.1 - 0.1 * seqNow).toFixed(4)})`;
-  }
-  const r = fly.getBoundingClientRect();
-  const p = clamp((innerHeight - r.top) / (innerHeight * 1.2));
-  const inset = (1 - p) * 9, round = (1 - p) * 28;
-  flyFrame.style.clipPath = `inset(${inset}% ${inset * 1.2}% round ${round}px)`;
-  flyFrame.style.setProperty('--z', (1.18 - 0.18 * p).toFixed(4));
-  fly.classList.toggle('is-open', p > 0.85);
-  requestAnimationFrame(frame);
-}
-
 if (reduced) {
   section.classList.add('seq--still');
   $('#seq-still').hidden = false;
 } else {
   seq = new Sequence($('#seq-canvas'), m, { root: ROOT, camera: 'c1', onStage: (id) => setStage(id) });
-  seqNow = progress();
 }
-requestAnimationFrame(frame);
+// lente de la secuencia: vista aérea de una obra, el caso clásico del efecto maqueta
+let seqLens = null, seqGl = null;
+if (seq) {
+  seqGl = document.createElement('canvas');
+  seqGl.id = 'seq-gl';
+  seqGl.setAttribute('aria-hidden', 'true');
+  $('#seq-canvas').after(seqGl);
+  seqLens = createLens($('#seq-canvas'), seqGl);
+  if (seqLens) $('#seq-canvas').style.visibility = 'hidden'; else seqGl.remove();
+}
+// el plano (k0) va sin lente; de noche (k4) las ventanas brillan
+const SEQ_LOOK = { k0: { tilt: 0, bloom: 0, vig: .2, sat: 1, con: 1, warm: 0, ca: 0 }, k1: { tilt: 1 }, k2: { tilt: 1 }, k3: { tilt: .95, bloom: .25 }, k4: { tilt: .9, bloom: .62 } };
 
-// ---------- 3. día y noche ----------
-const dn = $('#dn');
-const k3 = m.stages.find((s) => s.id === 'k3'), k4 = m.stages.find((s) => s.id === 'k4');
-$('#dn-dayimg').src = ROOT + webStill(k3.still);
-$('#dn-nightimg').src = ROOT + webStill(k4.still);
-function setMode(mode) {
-  dn.dataset.mode = mode;
-  $('#dn-day').setAttribute('aria-pressed', String(mode === 'day'));
-  $('#dn-night').setAttribute('aria-pressed', String(mode === 'night'));
-}
-$('#dn-day').addEventListener('click', () => setMode('day'));
-$('#dn-night').addEventListener('click', () => setMode('night'));
-let dnSpot = null;
-function openCard(spot) {
-  dnSpot = spot;
-  $('#dn-title').textContent = t(spot.title);
-  $('#dn-body').textContent = t(spot.body);
-  const card = $('#dn-card');
-  card.hidden = false;
-  replay(card);
-}
-function closeCard() { dnSpot = null; $('#dn-card').hidden = true; dnPins?.clear(); }
-$('#dn-close').addEventListener('click', closeCard);
-const dnPins = mountPins({ box: dn, img: $('#dn-dayimg'), spots: m.hotspots.filter((h) => h.camera === 'c1'), t, onOpen: openCard });
-// al entrar en pantalla, el conjunto pasa del día a la noche una vez
-new IntersectionObserver(([e], o) => {
-  if (!e.isIntersecting) return;
-  o.disconnect();
-  if (reduced) return;
-  setMode('day');
-  setTimeout(() => setMode('night'), 1600);
-}, { threshold: 0.55 }).observe(dn);
+// ---------- 4. recorrido ----------
+const flight = mountFlight({
+  section: $('#recorrido'), root: ROOT, copy, isPending, split,
+  onStop: (id) => { stopNow = id; updateWhere(true); },
+});
 
-// ---------- 4. vuelo ----------
-const video = $('#flight');
-const drone = (m.videos || [])[0];
-if (drone) {
-  video.poster = ROOT + webStill(drone.poster);
-  video.src = ROOT + drone.src;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !reduced) video.play().catch(() => {});
-    else video.pause();
-  }, { threshold: 0.25 }).observe(video);
+// ---------- capítulos: número en cada sección y lugar actual en la barra ----------
+const CHAPTERS = [
+  { id: 'portada', key: 'hero.title' },
+  { id: 'manifiesto', key: 'manifesto.eyebrow' },
+  { id: 'secuencia', key: 'nav.sequence' },
+  { id: 'recorrido', key: 'tour.tag' },
+  { id: 'detalles', key: 'details.eyebrow' },
+  { id: 'galeria', key: 'gallery.eyebrow' },
+  { id: 'contacto', key: 'nav.contact' },
+].map((c) => ({ ...c, el: document.getElementById(c.id) }));
+let chapNow = 0, stopNow = null;
+function renderChapters() {
+  CHAPTERS.forEach((c, i) => {
+    const eb = c.el?.querySelector('.eyebrow');
+    if (!eb || i === 0) return;
+    let n = eb.querySelector('.chap');
+    if (!n) { n = document.createElement('span'); n.className = 'chap'; eb.prepend(n); }
+    n.textContent = pad(i + 1);
+  });
+  updateWhere(true);
 }
-new IntersectionObserver(([e]) => { if (e.isIntersecting) replay($('.fly__text .display')); }, { threshold: 0.6 }).observe(flyFrame);
+function updateWhere(force) {
+  const c = CHAPTERS[chapNow];
+  const inFlight = c.id === 'recorrido' && $('#recorrido').classList.contains('is-open');
+  const sub = inFlight && stopNow ? copy(`tour.${stopNow}.n`) : '';
+  const key = `${chapNow}|${sub}`;
+  if (!force && key === updateWhere.last) return;
+  updateWhere.last = key;
+  $('#where-n').textContent = pad(chapNow + 1);
+  $('#where-t').textContent = copy(c.key);
+  $('#where-s').textContent = sub;
+  $('#where').classList.toggle('has-sub', !!sub);
+  document.querySelectorAll('.bar .nav a').forEach((a) => {
+    if (a.getAttribute('href') === `#${c.id}`) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+  });
+}
 
-// ---------- 5. detalles ----------
+// ---------- 6. detalles ----------
 const DETAILS = ['ojo', 'balcon', 'ventanal', 'piscina', 'paisaje', 'aplique'];
 function renderDetails() {
-  $('#details-grid').replaceChildren(...DETAILS.map((id, i) => {
+  const cols = [0, 1, 2].map((k) => {
+    const c = document.createElement('div');
+    c.className = 'details__col';
+    c.dataset.speed = ['-.06', '.1', '-.02'][k];
+    return c;
+  });
+  DETAILS.forEach((id, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'detail';
     b.dataset.reveal = '';
-    b.style.setProperty('--d', `${(i % 3) * 0.08}s`);
     b.innerHTML = `<span class="detail__img"><img src="${ROOT}media/detalles/${id}.webp" alt="" loading="lazy" decoding="async"></span>
-      <span class="detail__n">${String(i + 1).padStart(2, '0')}</span><strong></strong><span class="detail__d"></span>`;
+      <span class="detail__meta"><span class="detail__n">${pad(i + 1)}</span><strong></strong></span><span class="detail__d"></span>`;
     b.querySelector('strong').textContent = copy(`details.${id}.n`);
     b.querySelector('.detail__d').textContent = copy(`details.${id}.d`);
     b.querySelector('img').alt = copy(`details.${id}.n`);
     b.addEventListener('click', () => showImage(`${ROOT}media/detalles/${id}.webp`, copy(`details.${id}.n`)));
-    return b;
-  }));
+    cols[i % 3].append(b);
+  });
+  $('#details-grid').replaceChildren(...cols);
   observeReveals();
 }
 
-// ---------- 7. galería y reel ----------
+// ---------- 7. franja ----------
+function renderMarquee() {
+  const name = copy('hero.title');
+  const item = () => {
+    const s = document.createElement('span');
+    s.innerHTML = '<span></span><em></em><i aria-hidden="true"></i>';
+    const words = name.split(' ');
+    s.querySelector('span').textContent = words.slice(0, -1).join(' ') + ' ';
+    s.querySelector('em').textContent = words.at(-1);
+    return s;
+  };
+  $('#marquee').replaceChildren(...Array.from({ length: 6 }, item));
+}
+
+// ---------- 9. galería y reel ----------
+// C-12 · galería: fotos editoriales generadas a partir de los renders de Baena (A-12), alternando
+// horizontales y verticales, más dos fijas aprobadas. Las etiquetas van en copy: gallery.<id>.
 const galleryItems = [
-  ...['k3', 'k4', 'k2'].map((id) => m.stages.find((s) => s.id === id)).filter(Boolean).map((s) => ({ label: s.label, src: s.still })),
-  ...m.cameras.filter((c) => c.id === 'c3' || c.id === 'c2').map((c) => ({ label: c.name, src: c.base })),
+  ...['patio-lobby', 'esquina', 'cabana', 'cenital', 'calle-manana'].map((id) => ({ label: m.copy[`gallery.${id}`], src: `media/galeria/${id}.webp` })),
+  ...m.cameras.filter((c) => c.id === 'c2').map((c) => ({ label: c.name, src: c.base })),
 ];
 function renderGallery() {
   $('#gallery-strip').replaceChildren(...galleryItems.map((it, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'strip__item';
-    b.innerHTML = `<img src="${ROOT + webStill(it.src)}" alt="" loading="lazy" decoding="async"><span>${String(i + 1).padStart(2, '0')} · </span>`;
-    b.querySelector('span').append(t(it.label));
+    b.className = 'gitem';
+    b.innerHTML = `<span class="gitem__img"><img src="${ROOT + webStill(it.src)}" alt="" loading="lazy" decoding="async"></span><span class="gitem__cap"><span>${pad(i + 1)}</span></span>`;
+    b.querySelector('.gitem__cap').append(t(it.label));
     b.querySelector('img').alt = t(it.label);
     b.addEventListener('click', () => showImage(ROOT + webStill(it.src), t(it.label)));
     return b;
@@ -354,9 +428,126 @@ lightbox.addEventListener('close', () => $('#lightbox-body').replaceChildren());
 
 // ---------- entradas al hacer scroll ----------
 const revealer = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); } });
-}, { threshold: 0.18 });
-function observeReveals() { document.querySelectorAll('[data-reveal]:not(.in)').forEach((el) => revealer.observe(el)); }
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    if (e.target.matches('.split')) { e.target.dataset.played = '1'; e.target.classList.add('play'); }
+    revealer.unobserve(e.target);
+  });
+}, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+function observeReveals() {
+  document.querySelectorAll('[data-reveal]:not(.in), .fact:not(.in), [data-reveal-split]:not(.in)').forEach((el) => revealer.observe(el));
+}
+
+// ---------- un solo bucle para todo lo que depende del scroll ----------
+const bar = $('#bar');
+const tones = [...document.querySelectorAll('[data-tone="light"]')];
+const heroSec = $('#portada'), heroDrift = $('#hero-drift'), heroShade = $('#hero-shade');
+const heroTitle = $('.hero__title'), heroSide = $('.hero__side');
+const manifestoWords = () => document.querySelectorAll('#manifesto-text .mw');
+const seqFrame = $('#seq-frame'), seqCanvas = $('#seq-canvas');
+const gallery = $('#galeria'), track = $('#gallery-strip');
+const marquee = $('#marquee');
+let seqNow = 0, mqX = 0, barHidden = false, lastBarY = 0;
+const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -50 && r.top < innerHeight + 50; };
+
+onFrame(({ y, v }) => {
+  const vh = innerHeight;
+
+  // barra: tono según lo que tenga debajo; se esconde al bajar y vuelve al subir
+  const light = tones.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 36 && r.bottom >= 36; });
+  bar.classList.toggle('bar--dark', light);
+  // capítulo actual: el último cuya parte de arriba ya pasó por la mitad de la pantalla
+  let ch = 0;
+  CHAPTERS.forEach((c, i) => { if (c.el && c.el.getBoundingClientRect().top <= vh * 0.5) ch = i; });
+  if (ch !== chapNow) chapNow = ch;
+  updateWhere();
+  if (Math.abs(y - lastBarY) > 6) {
+    const hide = y > lastBarY && y > vh * 0.6;
+    if (hide !== barHidden) { barHidden = hide; bar.classList.toggle('bar--hidden', hide); }
+    lastBarY = y;
+  }
+
+  // 1. portada: la imagen baja más lento que la página y se oscurece cuando el manifiesto la cubre
+  if (y < vh * 1.6 && !reduced) {
+    const p = clamp(y / vh);
+    heroDrift.style.transform = `scale(${(1 + p * 0.12).toFixed(4)})`;
+    heroShade.style.opacity = (p * 0.85).toFixed(3);
+    heroTitle.style.transform = heroSide.style.transform = `translate3d(0, ${(-p * vh * 0.12).toFixed(1)}px, 0)`;
+    heroTitle.style.opacity = heroSide.style.opacity = (1 - p * 1.4).toFixed(3);
+  }
+
+  // 2. manifiesto: cada palabra se enciende al pasar
+  const words = manifestoWords();
+  if (words.length && !reduced && visible($('#manifiesto'))) {
+    const r = $('#manifesto-text').getBoundingClientRect();
+    const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
+    const lit = p * words.length;
+    words.forEach((w, i) => { w.style.opacity = (0.14 + 0.86 * clamp(lit - i)).toFixed(3); });
+  }
+
+  // 3. secuencia: la ventana se abre y luego el edificio se construye con inercia
+  if (seq && visible(section)) {
+    const p = stickyProgress(section);
+    const open = ease.outCubic(clamp(p / OPEN));
+    const inset = (1 - open);
+    seqFrame.style.clipPath = `inset(${(inset * 16).toFixed(2)}% ${(inset * 24).toFixed(2)}%)`;
+    section.style.setProperty('--open', open.toFixed(3));
+    const target = clamp((p - OPEN) / (1 - OPEN));
+    seqNow += (target - seqNow) * 0.12;
+    if (Math.abs(target - seqNow) < 0.0005) seqNow = target;
+    seq.setProgress(seqNow);
+    seqCanvas.style.transform = `scale(${(1.16 - 0.06 * open - 0.1 * seqNow).toFixed(4)})`;
+    if (seqLens) {
+      seqGl.style.transform = seqCanvas.style.transform;
+      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), motion: Math.min(12, Math.abs(target - seqNow) * 400) * (innerWidth / 1500) });
+    }
+  }
+
+  // 6. detalles: columnas a distinta velocidad y las fotos se doblan como papel con la velocidad
+  const grid = $('#details-grid');
+  if (visible(grid) && !reduced) {
+    const p = viewProgress(grid) - 0.5;
+    const bend = clamp(v * 0.06, -5, 5);
+    grid.querySelectorAll('.details__col').forEach((c) => {
+      c.style.transform = `translate3d(0, ${(p * +c.dataset.speed * vh * 2).toFixed(1)}px, 0)`;
+    });
+    grid.style.setProperty('--bend', `${bend.toFixed(2)}deg`);
+    grid.style.setProperty('--skew', `${(bend * 0.25).toFixed(2)}deg`);
+  }
+
+  // 7. franja: corre sola y acelera con el scroll
+  if (visible(marquee) && !reduced) {
+    const half = marquee.scrollWidth / 2;
+    mqX = (mqX - 0.6 - Math.abs(v) * 0.9) % half;
+    marquee.style.transform = `translate3d(${mqX.toFixed(1)}px, 0, 0) skewX(${clamp(-v * 0.12, -8, 8).toFixed(2)}deg)`;
+  }
+
+  // 9. galería: el scroll vertical la mueve en horizontal
+  if (visible(gallery) && !reduced) {
+    const p = stickyProgress(gallery);
+    const span = Math.max(0, track.scrollWidth - innerWidth);
+    track.style.transform = `translate3d(${(-p * span).toFixed(1)}px, 0, 0)`;
+    $('#gallery-rail').style.transform = `scaleX(${p.toFixed(4)})`;
+    track.querySelectorAll('.gitem__img img').forEach((img) => {
+      const r = img.parentElement.getBoundingClientRect();
+      const c = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
+      img.style.transform = `translate3d(${(-c * 8).toFixed(2)}%, 0, 0) scale(1.18)`;
+      img.style.setProperty('--dof', `${Math.min(6, Math.max(0, Math.abs(c) - 0.28) * 9).toFixed(2)}px`);
+    });
+  }
+});
+
+// la galería necesita tanto alto como ancho tenga su pista
+function sizeGallery() {
+  if (reduced) return;
+  const span = Math.max(0, track.scrollWidth - innerWidth);
+  gallery.style.height = `${innerHeight + span}px`;
+}
+addEventListener('resize', sizeGallery);
 
 applyCopy();
 observeReveals();
+requestAnimationFrame(sizeGallery);
+document.fonts?.ready.then(sizeGallery);
+intro();
