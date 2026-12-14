@@ -197,7 +197,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-03 | Derechos de uso | Camilo | — | — | Pendiente |
 | C-04 | Web | Camilo | S-01 | — | Hecho (sesión de Andrés); faltan textos C-07 |
 | C-05 | Scripts | Camilo | S-01 | — | Hecho (sesión de Andrés) |
-| C-06 | QA | Camilo | C-04, A-06 | — | Pendiente |
+| C-06 | QA | Camilo | C-04, A-06 | — | En curso: navegador hecho (docs/qa/navegador.md); faltan dispositivos reales |
 | C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
 | C-08 | Staging | Camilo | C-04 | — | Pendiente |
 | C-10 | Recorrido del exterior (docs/05) | Camilo | — | 0 | Hecho: recorrido fotorrealista en `web/recorrido/`; la maqueta three.js queda fuera de la navegación |
