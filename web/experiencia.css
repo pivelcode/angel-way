@@ -72,7 +72,7 @@ body.is-intro .hero__side, body.is-intro .facts { opacity: 0; transform: transla
 .facts__k { margin: 0; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
 .facts__v { margin: 2px 0 2px; font: 600 60px/1 var(--font-display); font-stretch: condensed; text-transform: uppercase; }
 .facts__d { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .72); max-width: 30ch; }
-.facts__n { margin: 8px 0 0; font-size: 10px; letter-spacing: .2em; color: rgba(255, 255, 255, .4); }
+.facts__n { margin: 8px 0 0; font-size: 10px; letter-spacing: .2em; color: rgba(255, 255, 255, .62); }
 .facts__nav { display: flex; gap: 6px; }
 .facts__nav button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: none; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, color .2s; }
 .facts__nav button:hover { background: #fff; color: #000; }
