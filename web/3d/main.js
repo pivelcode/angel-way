@@ -167,7 +167,7 @@ function flyTo(name, dur = 2600) {
 
 let touring = false;
 async function tour() {
-  touring = true; renderNav();
+  touring = true; renderNav(); closeCard();
   for (const name of TOUR) {
     if (!touring) break;
     await flyTo(name, 3400);
@@ -189,7 +189,7 @@ function renderNav() {
   for (const name of Object.keys(VIEWS)) {
     const b = Object.assign(document.createElement("button"), { type: "button", className: "pill", textContent: t().views[name] });
     b.dataset.view = name;
-    b.addEventListener("click", () => { stopTour(); flyTo(name); });
+    b.addEventListener("click", () => { stopTour(); closeCard(); flyTo(name); });
     nav.append(b);
   }
   const p = Object.assign(document.createElement("button"), { type: "button", className: "pill play", textContent: touring ? t().stop : t().tour });
@@ -216,8 +216,9 @@ function openCard(id) {
   document.getElementById("card-body").textContent = body;
   card.setAttribute("aria-hidden", "false");
 }
-card.querySelector(".close").addEventListener("click", () => card.setAttribute("aria-hidden", "true"));
-addEventListener("keydown", (e) => { if (e.key === "Escape") card.setAttribute("aria-hidden", "true"); });
+function closeCard() { card.setAttribute("aria-hidden", "true"); }  // también al cambiar de vista (C-06)
+card.querySelector(".close").addEventListener("click", closeCard);
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(); });
 
 function applyText() {
   document.documentElement.lang = lang;
