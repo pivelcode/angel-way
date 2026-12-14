@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Angel Way Apartments</title>
+  <meta name="description" content="Angel Way Apartments · Baena Architecture">
+  <link rel="preload" href="../media/manifest.json" as="fetch" crossorigin>
+  <link rel="preload" href="../media/c2/noche.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="#portada" data-copy="hero.title">Angel Way Apartments</a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
+      <a href="#vuelo" data-copy="nav.flight">Vuelo</a>
+      <a href="#galeria" data-copy="nav.gallery">Galería</a>
+      <a href="#contacto" data-copy="nav.contact">Contacto</a>
+    </nav>
+    <button class="pill pill--ghost lang" type="button" id="lang" aria-label="Cambiar idioma">EN</button>
+  </header>
+
+  <main>
+    <!-- 1. Portada: C2 de noche con puntos clicables -->
+    <section class="hero" id="portada">
+      <div class="hero__media" id="hero-media">
+        <img id="hero-img" alt="" decoding="async" fetchpriority="high">
+        <svg id="hero-spots" class="spots" aria-label="Puntos de interés"></svg>
+      </div>
+      <div class="hero__text">
+        <p class="eyebrow" data-copy="hero.eyebrow">Baena Architecture</p>
+        <h1 class="display" data-copy="hero.title">Angel Way Apartments</h1>
+        <p class="lead" data-copy="hero.lead"></p>
+        <a class="pill" href="#secuencia" data-copy="hero.cta"></a>
+      </div>
+      <p class="legal" data-legal></p>
+      <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title" tabindex="-1">
+        <button class="panel__close" type="button" id="panel-close" data-copy-label="ui.close" aria-label="Cerrar">×</button>
+        <h2 class="panel__title" id="panel-title"></h2>
+        <p class="panel__body" id="panel-body"></p>
+        <a class="pill" href="#contacto" id="panel-cta" data-copy="ui.contact">Contactar</a>
+      </aside>
+    </section>
+
+    <!-- 2. De plano a realidad: C1 por scroll -->
+    <section class="seq" id="secuencia" aria-label="Del plano a la realidad">
+      <div class="seq__sticky">
+        <canvas id="seq-canvas" aria-hidden="true"></canvas>
+        <div class="seq__overlay">
+          <p class="eyebrow" data-copy="seq.eyebrow">Del plano a la realidad</p>
+          <p class="display display--stage" id="seq-stage" aria-live="polite"></p>
+        </div>
+        <ol class="stages" id="seq-stages" aria-label="Etapas"></ol>
+        <p class="legal legal--on-image" data-legal></p>
+      </div>
+      <div class="seq__still" id="seq-still" hidden></div>
+    </section>
+
+    <!-- 3. Vuelo: C3 -->
+    <section class="block" id="vuelo">
+      <header class="block__head">
+        <p class="eyebrow" data-copy="flight.eyebrow">Vuelo</p>
+        <h2 class="display display--md" data-copy="flight.title"></h2>
+      </header>
+      <figure class="frame">
+        <video id="flight" muted playsinline loop preload="none" disablepictureinpicture></video>
+        <figcaption class="legal" data-legal></figcaption>
+      </figure>
+    </section>
+
+    <!-- 4. Galería -->
+    <section class="block" id="galeria">
+      <header class="block__head">
+        <p class="eyebrow" data-copy="gallery.eyebrow">Galería</p>
+        <div class="pills" id="gallery-pills" role="tablist"></div>
+      </header>
+      <figure class="frame">
+        <img id="gallery-img" alt="" loading="lazy" decoding="async">
+        <figcaption class="legal" data-legal></figcaption>
+      </figure>
+    </section>
+
+    <!-- 5. Contacto -->
+    <section class="block block--contact" id="contacto">
+      <p class="eyebrow" data-copy="contact.eyebrow">Contacto</p>
+      <h2 class="display display--md" data-copy="contact.title"></h2>
+      <p class="lead" data-copy="contact.body"></p>
+      <a class="pill" id="contact-cta" data-copy="contact.cta"></a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-legal></p>
+    <p data-copy="footer.credits">Baena Architecture</p>
+  </footer>
+  <noscript><p class="noscript">Esta página necesita JavaScript.</p></noscript>
+</body>
+</html>

@@ -243,12 +243,80 @@
       "es": "Angel Way Apartments"
     },
     "hero.cta": {
-      "en": "PENDING",
-      "es": "PENDIENTE"
+      "en": "From blueprint to reality",
+      "es": "Del plano a la realidad"
     },
-    "hotspots.note": {
-      "en": "Hotspots marked on media/c2/noche.jpg (A-04). The lobby faces the courtyard and is not visible from the street.",
-      "es": "Puntos marcados sobre media/c2/noche.jpg (A-04). El lobby da al patio y no se ve desde la calle."
+    "hero.eyebrow": {
+      "en": "Baena Architecture",
+      "es": "Baena Architecture"
+    },
+    "hero.lead": {
+      "en": "PENDING (C-07)",
+      "es": "PENDIENTE (C-07)"
+    },
+    "nav.sequence": {
+      "en": "Blueprint to reality",
+      "es": "Del plano a la realidad"
+    },
+    "nav.flight": {
+      "en": "Flight",
+      "es": "Vuelo"
+    },
+    "nav.gallery": {
+      "en": "Gallery",
+      "es": "Galería"
+    },
+    "nav.contact": {
+      "en": "Contact",
+      "es": "Contacto"
+    },
+    "seq.eyebrow": {
+      "en": "From blueprint to reality",
+      "es": "Del plano a la realidad"
+    },
+    "flight.eyebrow": {
+      "en": "Flight",
+      "es": "Vuelo"
+    },
+    "flight.title": {
+      "en": "PENDING (C-07)",
+      "es": "PENDIENTE (C-07)"
+    },
+    "gallery.eyebrow": {
+      "en": "Gallery",
+      "es": "Galería"
+    },
+    "contact.eyebrow": {
+      "en": "Contact",
+      "es": "Contacto"
+    },
+    "contact.title": {
+      "en": "PENDING (C-07)",
+      "es": "PENDIENTE (C-07)"
+    },
+    "contact.body": {
+      "en": "PENDING (C-07)",
+      "es": "PENDIENTE (C-07)"
+    },
+    "contact.cta": {
+      "en": "Contact us",
+      "es": "Contactar"
+    },
+    "contact.href": {
+      "en": "PENDING (C-01)",
+      "es": "PENDIENTE (C-01)"
+    },
+    "ui.close": {
+      "en": "Close",
+      "es": "Cerrar"
+    },
+    "ui.contact": {
+      "en": "Contact",
+      "es": "Contactar"
+    },
+    "footer.credits": {
+      "en": "Design: Baena Architecture",
+      "es": "Diseño: Baena Architecture"
     }
   }
 }

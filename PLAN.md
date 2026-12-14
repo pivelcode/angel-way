@@ -195,7 +195,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-01 | Brief | Camilo | — | — | Pendiente |
 | C-02 | Material de Baena | Camilo | — | — | Pendiente |
 | C-03 | Derechos de uso | Camilo | — | — | Pendiente |
-| C-04 | Web | Camilo | S-01 | — | Pendiente |
+| C-04 | Web | Camilo | S-01 | — | Hecho (sesión de Andrés); faltan textos C-07 |
 | C-05 | Scripts | Camilo | S-01 | — | Hecho (sesión de Andrés) |
 | C-06 | QA | Camilo | C-04, A-06 | — | Pendiente |
 | C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
