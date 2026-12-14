@@ -29,12 +29,12 @@ No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan m
 
 ## Ahorro de tokens
 - Trabaja por tarea, no por proyecto: abre una sesión por tarea y ciérrala al hacer el PR.
-- Para mirar media usa miniaturas (`ffmpeg -i x.mp4 -vf "select=eq(n\,0)" -frames:v 1 -s 480x270 thumb.jpg`), no los originales en 2K.
+- Para mirar media usa miniaturas (`ffmpeg -i x.mp4 -vf "select=eq(n\,0)" -frames:v 1 -s 480x270 thumb.jpg`), no los originales.
 - Los scripts imprimen resúmenes cortos (cuántos frames y cuántos MB), no listas de archivos.
 - Si algo bloquea tu tarea, abre un issue con la etiqueta `bloqueado` y sigue con otra. No intentes resolver la tarea del otro.
 
 ## Comandos
 - Servir la web: `python3 -m http.server 8080` desde la raíz y abrir `http://localhost:8080/web/`.
-- Extraer frames: `scripts/extract_frames.sh media/c1/t1/clip-2k.mp4 media/c1/t1` (C-05a).
+- Extraer frames: `scripts/extract_frames.sh media/c1/t1/clip-768.mp4 media/c1/t1` (C-05a).
 - Actualizar el manifiesto: `python3 scripts/build_manifest.py` (C-05c).
 - Revisar peso: `python3 scripts/check_budget.py` (C-05d).
