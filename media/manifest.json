@@ -49,7 +49,7 @@
         "es": "Plano"
       },
       "still": "media/c1/k0.png",
-      "status": "placeholder"
+      "status": "draft"
     },
     {
       "id": "k1",
@@ -114,13 +114,17 @@
       "to": "k2",
       "transition": "frames",
       "fps": 12,
-      "count": 0,
+      "count": 54,
       "pattern": {
         "desktop": "media/c1/t1/d/%03d.webp",
         "mobile": "media/c1/t1/m/%03d.webp"
       },
       "clip": "media/c1/t1/clip-768.mp4",
-      "status": "placeholder"
+      "status": "draft",
+      "bytes": {
+        "desktop": 7363796,
+        "mobile": 2764742
+      }
     },
     {
       "id": "t2",
@@ -129,13 +133,17 @@
       "to": "k3",
       "transition": "frames",
       "fps": 12,
-      "count": 0,
+      "count": 54,
       "pattern": {
         "desktop": "media/c1/t2/d/%03d.webp",
         "mobile": "media/c1/t2/m/%03d.webp"
       },
       "clip": "media/c1/t2/clip-768.mp4",
-      "status": "placeholder"
+      "status": "draft",
+      "bytes": {
+        "desktop": 7020846,
+        "mobile": 2580290
+      }
     },
     {
       "id": "t3",
@@ -144,13 +152,17 @@
       "to": "k4",
       "transition": "frames",
       "fps": 12,
-      "count": 0,
+      "count": 54,
       "pattern": {
         "desktop": "media/c1/t3/d/%03d.webp",
         "mobile": "media/c1/t3/m/%03d.webp"
       },
       "clip": "media/c1/t3/clip-768.mp4",
-      "status": "placeholder"
+      "status": "draft",
+      "bytes": {
+        "desktop": 6303696,
+        "mobile": 2322928
+      }
     }
   ],
   "videos": [
@@ -237,6 +249,66 @@
     "hotspots.note": {
       "en": "Hotspots marked on media/c2/noche.jpg (A-04). The lobby faces the courtyard and is not visible from the street.",
       "es": "Puntos marcados sobre media/c2/noche.jpg (A-04). El lobby da al patio y no se ve desde la calle."
+    },
+    "nav.process": {
+      "en": "From plan to reality",
+      "es": "Del plano a la realidad"
+    },
+    "nav.flight": {
+      "en": "Flight",
+      "es": "Vuelo"
+    },
+    "nav.gallery": {
+      "en": "Gallery",
+      "es": "Galería"
+    },
+    "nav.contact": {
+      "en": "Contact",
+      "es": "Contacto"
+    },
+    "hero.kicker": {
+      "en": "Residences · PENDING (C-01)",
+      "es": "Residencias · PENDIENTE (C-01)"
+    },
+    "hero.hint": {
+      "en": "Tap the highlighted areas to explore",
+      "es": "Toca las zonas resaltadas para explorar"
+    },
+    "process.title": {
+      "en": "From plan to reality",
+      "es": "Del plano a la realidad"
+    },
+    "process.lead": {
+      "en": "Scroll to watch the building rise, from the architect's drawing to its first night.",
+      "es": "Desliza para ver cómo se levanta el edificio, del plano del arquitecto a su primera noche."
+    },
+    "flight.title": {
+      "en": "Flight over the entrance",
+      "es": "Vuelo sobre el acceso"
+    },
+    "flight.pending": {
+      "en": "Video in production.",
+      "es": "Video en producción."
+    },
+    "gallery.title": {
+      "en": "Gallery",
+      "es": "Galería"
+    },
+    "contact.title": {
+      "en": "Contact",
+      "es": "Contacto"
+    },
+    "contact.body": {
+      "en": "PENDING (C-01): main action and contact channel.",
+      "es": "PENDIENTE (C-01): acción principal y canal de contacto."
+    },
+    "panel.cta": {
+      "en": "Contact",
+      "es": "Contactar"
+    },
+    "panel.close": {
+      "en": "Close",
+      "es": "Cerrar"
     }
   }
 }

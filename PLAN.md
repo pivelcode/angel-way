@@ -192,15 +192,15 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | A-08 | Música | Andrés | G1 | 25 | Hecho |
 | A-09 | Fidelidad | Andrés | A-06 | 0 | Hecho (ver docs/qa) |
 | A-10 | Blender (condicional) | Andrés | C-02 | 0 | Esperando `.skp` |
-| C-01 | Brief | Camilo | — | — | Pendiente |
+| C-01 | Brief | Camilo | — | — | En curso |
 | C-02 | Material de Baena | Camilo | — | — | Pendiente |
 | C-03 | Derechos de uso | Camilo | — | — | Pendiente |
-| C-04 | Web | Camilo | S-01 | — | Pendiente |
-| C-05 | Scripts | Camilo | S-01 | — | Pendiente |
+| C-04 | Web | Camilo | S-01 | — | En revisión (con la media real) |
+| C-05 | Scripts | Camilo | S-01 | — | En revisión (frames de T1–T3 extraídos; peso pasado, ver docs/02) |
 | C-06 | QA | Camilo | C-04, A-06 | — | Pendiente |
 | C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
 | C-08 | Staging | Camilo | C-04 | — | Pendiente |
-| C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | Pendiente |
+| C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | En revisión (falta escuchar la música) |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 
 ## Orden sugerido (días hábiles)

@@ -1,0 +1,152 @@
+/* Angel Way · fase 1. Tokens en variables: se ajustan a C-01 sin tocar componentes. */
+:root {
+  --paper: #f4f1ea;
+  --ink: #141414;
+  --muted: #6b675f;
+  --accent: #c8a46a;      /* madera de los aleros */
+  --night: #0b1424;
+  --line: rgba(20, 20, 20, .14);
+  --line-night: rgba(244, 241, 234, .18);
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pad: clamp(16px, 4vw, 48px);
+  --top-h: 64px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased;
+}
+h1, h2 {
+  font-family: var(--display); font-weight: 500; text-transform: uppercase;
+  letter-spacing: .01em; line-height: .92; margin: 0;
+}
+h1 { font-size: clamp(56px, 11vw, 168px); }
+h2 { font-size: clamp(40px, 7vw, 96px); }
+img, video, canvas { display: block; }
+main > section { scroll-margin-top: var(--top-h); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Píldoras */
+.pill {
+  display: inline-flex; align-items: center; gap: .4em; padding: .5em 1.1em;
+  border: 1px solid currentColor; border-radius: 999px; background: transparent;
+  color: inherit; font: 500 14px/1 var(--body); letter-spacing: .04em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.pill:hover, .pill[aria-selected="true"], .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pill-solid { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.pill-solid:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+
+/* Barra superior: clara sobre la noche, oscura sobre el papel */
+.top {
+  position: fixed; inset: 0 0 auto; z-index: 20; height: var(--top-h);
+  display: flex; align-items: center; gap: 16px; padding: 0 var(--pad);
+  color: var(--paper); mix-blend-mode: difference;
+}
+.brand { font: 600 20px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; margin-right: auto; }
+.nav { display: flex; gap: 8px; }
+.lang { display: flex; gap: 4px; }
+.lang .pill { padding: .45em .8em; }
+@media (max-width: 900px) { .nav { display: none; } }
+
+/* 1 · Portada */
+.hero { position: relative; height: 100svh; min-height: 560px; background: var(--night); color: var(--paper); overflow: hidden; }
+.hero-media, .hero-media img, .hotspots { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-media img { object-fit: cover; }
+.hero-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(11,20,36,.55) 0%, rgba(11,20,36,0) 30%, rgba(11,20,36,0) 55%, rgba(11,20,36,.8) 100%);
+}
+.hotspots { z-index: 2; }
+.hotspot { cursor: pointer; }
+.hotspot polygon { fill: rgba(200, 164, 106, .0); stroke: rgba(244, 241, 234, .0); transition: fill .2s, stroke .2s; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+.hotspot:hover polygon, .hotspot:focus polygon, .hotspot.active polygon { fill: rgba(200, 164, 106, .22); stroke: var(--paper); }
+.hotspot circle { fill: var(--paper); }
+.hotspot .ring { fill: none; stroke: var(--paper); vector-effect: non-scaling-stroke; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ping 2.2s ease-out infinite; }
+.hotspot:focus { outline: none; }
+@keyframes ping { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(2.2); } }
+@media (prefers-reduced-motion: reduce) { .hotspot .ring { animation: none; opacity: .6; } }
+.hero-text {
+  position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + 28px);
+  display: grid; gap: 14px; justify-items: start; pointer-events: none;
+}
+.hero-text > * { pointer-events: auto; }
+.kicker { margin: 0; font: 500 13px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
+.hint { margin: 0; opacity: .8; }
+
+.legal { margin: 0; font-size: 11px; letter-spacing: .03em; opacity: .7; }
+.hero > .legal, .process-sticky > .legal { position: absolute; z-index: 3; right: var(--pad); bottom: 12px; }
+
+/* Ficha lateral */
+.panel {
+  position: fixed; z-index: 30; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+  padding: calc(var(--top-h) + 24px) 32px 32px; background: var(--paper); color: var(--ink);
+  display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
+  transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.7,.2,1);
+  box-shadow: -20px 0 60px rgba(0,0,0,.25);
+}
+.panel[aria-hidden="false"] { transform: none; }
+.panel h2 { font-size: 48px; }
+.panel p { margin: 0; color: var(--muted); }
+.panel-close { position: absolute; top: 20px; right: 24px; }
+
+/* 2 · Secuencia */
+.process { position: relative; height: 400vh; background: var(--ink); color: var(--paper); }
+.process-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+#seq { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* velo arriba y abajo para que el texto se lea sobre el plano blanco o el cielo */
+.process-sticky::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(11,20,36,.72) 0%, rgba(11,20,36,0) 34%, rgba(11,20,36,0) 70%, rgba(11,20,36,.78) 100%);
+}
+.process-head, .stages { z-index: 2; }
+.process-head {
+  position: absolute; left: var(--pad); top: calc(var(--top-h) + 16px); max-width: 560px;
+  text-shadow: 0 1px 24px rgba(0,0,0,.45);
+}
+.process-head p { margin: 12px 0 0; max-width: 40ch; }
+.stages {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: 40px; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); border-top: 1px solid var(--line-night);
+}
+.stages button {
+  width: 100%; padding: 12px 0 0; border: 0; background: none; color: var(--paper); text-align: left; cursor: pointer;
+  font: 500 clamp(14px, 1.6vw, 20px)/1 var(--display); text-transform: uppercase; letter-spacing: .06em; opacity: .45;
+  position: relative; transition: opacity .2s;
+}
+.stages button::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.stages button[aria-current="step"] { opacity: 1; }
+.stages button[aria-current="step"]::before { transform: none; }
+@media (max-width: 600px) { .stages button:not([aria-current]) .lbl { display: none; } .stages button[aria-current] { white-space: nowrap; overflow: visible; } }
+.stages small { display: block; font: 400 11px/1 var(--body); letter-spacing: .1em; margin-bottom: 6px; opacity: .7; }
+
+/* Sin movimiento: etapas fijas apiladas */
+.process.static { height: auto; padding: calc(var(--top-h) + 32px) var(--pad) var(--pad); }
+.process.static .process-sticky { display: none; }
+.process-static { display: grid; gap: 32px; }
+.process-static[hidden] { display: none; }
+.process-static figure { margin: 0; }
+.process-static img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+.process-static figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 8px; font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; }
+
+/* 3 · Vuelo y 4 · Galería */
+.flight, .gallery, .contact { padding: calc(var(--pad) * 2) var(--pad); border-top: 1px solid var(--line); }
+.flight h2, .gallery h2, .contact h2 { margin-bottom: 28px; }
+.frame { position: relative; margin: 0 0 10px; aspect-ratio: 16/9; background: #ddd8cc; overflow: hidden; }
+.frame video, .frame img { width: 100%; height: 100%; object-fit: cover; }
+.note { position: absolute; left: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px; background: rgba(11,20,36,.75); color: var(--paper); font-size: 13px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.gallery img { transition: opacity .3s; }
+
+/* 5 · Contacto */
+.contact { background: var(--night); color: var(--paper); border: 0; min-height: 60vh; }
+.contact p { max-width: 52ch; font-size: 20px; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 20px var(--pad); background: var(--night); color: var(--paper); border-top: 1px solid var(--line-night); font-size: 13px; }
+.foot p { margin: 0; opacity: .7; }

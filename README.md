@@ -30,3 +30,10 @@ scripts/  procesamiento de frames y manifiesto (Camilo)
 git clone https://github.com/pivelcode/angel-way && cd angel-way
 python3 -m http.server 8080   # luego abrir http://localhost:8080/web/
 ```
+
+Scripts (C-05), con un entorno local de Python:
+```bash
+python3 -m venv .venv && .venv/bin/pip install numpy jsonschema pillow
+.venv/bin/python scripts/placeholder_sequence.py   # media de prueba (no se sube; --clean la borra)
+.venv/bin/python scripts/build_manifest.py         # cuenta frames y valida el manifiesto
+```

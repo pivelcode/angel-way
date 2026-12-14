@@ -7,3 +7,7 @@ node_modules/
 *.mov
 media/**/clip-raw*.mp4
 thumb*.jpg
+
+# entorno local de Python y lista de archivos de prueba (C-05b)
+.venv/
+media/.placeholders

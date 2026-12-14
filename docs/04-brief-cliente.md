@@ -3,9 +3,9 @@
 Los campos con **(obligatorio)** bloquean la puerta G0. Lo que no se sepa se deja como `PENDIENTE: <a quién se le preguntó y cuándo>`. No guardes aquí teléfonos, correos ni documentos personales del cliente.
 
 ## Proyecto
-- Nombre comercial **(obligatorio):**
-- Desarrollador o promotor (empresa) **(obligatorio):**
-- Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar:
+- Nombre comercial **(obligatorio):** Angel Way Apartments
+- Desarrollador o promotor (empresa) **(obligatorio):** Inversiones Palmaria (Colombia). PENDIENTE: confirmar la razón social que firma en EE. UU.
+- Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar: Orlando, Florida (dato de Camilo, 14-dic-2026). PENDIENTE: dirección y si se puede publicar.
 - Mercado y público (quién compra o arrienda: familias, retirados, inversionistas, renta…) **(obligatorio):**
 - ¿Venta o arriendo?
 - Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.):

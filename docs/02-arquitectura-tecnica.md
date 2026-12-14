@@ -60,6 +60,12 @@ ffmpeg -y -i clip-768.mp4 -vf "fps=12,crop=ih*9/16:ih,scale=720:1280:flags=lancz
 - La numeración empieza en `001`. Si el recorte centrado de móvil corta el edificio en C1, se agrega `crop_x` (de 0 a 1) al tramo en el manifiesto y el script lo usa. Ese cambio de esquema va en su propio PR.
 - Si ffmpeg no trae libwebp (`ffmpeg -encoders | grep webp`): `apt-get install -y ffmpeg` o `brew install ffmpeg`.
 
+**Medido el 14-dic-2026 con los clips reales** (1344×768, 24 fps, 4,46 s): a 12 fps salen 54 frames por tramo, 162 en total. Las aéreas tienen mucho follaje y no comprimen como se esperaba: a calidad 80, cada frame de escritorio pesa ~180 KB, contra los 80 KB del presupuesto. `extract_frames.sh` quedó así:
+- calidad 60 por defecto (`QD` y `QM` la cambian);
+- el móvil sale con el recorte 9:16 **nativo** (432×768) en vez de agrandarlo a 720×1280, porque agrandar no suma detalle y casi duplica el peso.
+
+Resultado: escritorio ~20,7 MB y móvil ~7,7 MB. **Sigue por encima del presupuesto** (12 y 6 MB). La carga progresiva hace la secuencia usable antes de bajarlo todo. Opciones si hay que cumplirlo: bajar a 8 fps (~36 frames por tramo, −33 %) o calidad 50 (−10 %). Es una decisión de los dos.
+
 ## Reel 9:16 (C-09)
 
 ```bash
@@ -68,7 +74,8 @@ for f in t1 t2 t3; do ffmpeg -y -i media/c1/$f/clip-768.mp4 \
   -vf "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,fps=30" -an /tmp/$f.mp4; done
 ffmpeg -y -i media/c3/dron-768.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,fps=30" -an /tmp/dron.mp4
 # 2) unir con fundidos de 0,3 s, agregar la música y la leyenda
-#    (xfade + afade; el comando completo queda en scripts/make_reel.sh)
+#    (xfade + afade; el comando completo está en scripts/make_reel.sh)
+# Hecho: scripts/make_reel.sh  →  media/reel/angel-way-reel.mp4 (20 s, ~20 MB)
 ```
 Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la leyenda «Artist's rendering» en la parte inferior.
 
