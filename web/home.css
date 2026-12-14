@@ -5,51 +5,37 @@
 html.is-locked, html.is-locked body { overflow: hidden; }
 main { position: relative; }
 
-/* ---------- 0. pantalla de carga ---------- */
+/* ---------- 0. pantalla de carga: la planta que se dibuja ---------- */
 .intro {
-  position: fixed; inset: 0; z-index: 100; color: var(--ink);
-  background: var(--paper); transition: background-color 1.2s var(--ease-io);
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--night); color: var(--night-ink);
 }
+html.is-repeat .intro, html.is-reduced .intro { display: none; }
 .intro__brand {
-  position: absolute; left: 0; right: 0; top: 28px; margin: 0; text-align: center;
-  font: 400 12px/1 var(--font-text); letter-spacing: .42em; text-transform: uppercase;
-  animation: fade-up 1.2s var(--ease-out) .1s both;
+  position: absolute; left: 0; right: 0; top: calc(28px + env(safe-area-inset-top)); margin: 0; text-align: center;
+  font: 400 11px/1 var(--font-text); letter-spacing: .42em; text-transform: uppercase; opacity: .8;
+  animation: intro-in 1.4s var(--ease-out) .2s both;
 }
-.intro { --wx: max(calc(50% - 15vw), 9vw); --wy: max(calc(50% - 10vw), 24vh); }
-.intro__frame {
-  position: absolute; inset: 0; overflow: hidden;
-  clip-path: inset(var(--wy) var(--wx)); transition: clip-path 1.5s var(--ease-io);
-  animation: frame-in 1.2s var(--ease-out) both;
-}
-@keyframes frame-in { from { clip-path: inset(50% var(--wx) 50% var(--wx)); } }
-.intro__frame img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
-  clip-path: inset(100% 0 0 0); transform: scale(1.22);
-  transition: clip-path .9s var(--ease-io), transform 1.8s var(--ease-out);
-}
-.intro__frame img.on { clip-path: inset(0); transform: scale(1.06); }
-.intro__frame img:last-child.on { transform: scale(1.1); }
+.intro__plan { width: min(46vw, 360px); height: auto; overflow: visible; transform-origin: 50% 58.7%; transition: transform 1.5s var(--ease-io), opacity .9s var(--ease-io); }
+.intro__plan path, .intro__plan rect { stroke: var(--night-ink); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: miter; }
+.intro__plan .intro__axis { stroke-dasharray: .01 .015; stroke-dashoffset: 0; stroke-width: .5; opacity: 0; transition: opacity 1s; }
+.intro.is-axis .intro__axis { opacity: .28; }
+.intro__pool { fill: rgba(150, 205, 225, 0); transition: fill .7s var(--ease-out), filter .7s; }
+.intro.is-lit .intro__pool { fill: rgba(170, 220, 235, .85); filter: drop-shadow(0 0 10px rgba(150, 215, 235, .65)); }
 .intro__foot {
-  position: absolute; left: var(--wx); right: var(--wx); bottom: calc(var(--wy) - 46px);
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px;
-  font: 400 11px/1 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: var(--muted);
-  animation: fade-up 1.2s var(--ease-out) .3s both;
+  position: absolute; left: var(--gap); right: var(--gap); bottom: calc(30px + env(safe-area-inset-bottom));
+  display: flex; justify-content: space-between; align-items: baseline;
+  font: 400 10.5px/1 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: rgba(242, 237, 228, .55);
+  animation: intro-in 1.4s var(--ease-out) .4s both;
 }
-.intro__label { justify-self: start; min-width: 10ch; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s var(--ease-out); }
-.intro__label.on { opacity: 1; transform: none; }
-.intro__line { width: clamp(120px, 14vw, 220px); height: 1px; background: var(--line); }
-.intro__line b { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
-.intro__pct { justify-self: end; font: 300 22px/1 var(--font-display); letter-spacing: .04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-body.is-opening .intro { background-color: transparent; }
-body.is-opening .intro__frame { clip-path: inset(0 0); }
-body.is-opening .intro__frame img:last-child { transform: scale(1); transition-duration: 1.5s; transition-timing-function: var(--ease-io); }
-body.is-opening .intro__brand, body.is-opening .intro__foot { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
-body.is-opening .intro__brand { transform: translateY(-12px); }
-body.is-ready .intro { opacity: 0; pointer-events: none; transition: opacity .4s; }
-html.is-reduced .intro__frame, html.is-reduced .intro__frame img { transition: none; animation: none; }
-@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
-.intro__foot { animation-name: fade-up-c; }
-@keyframes fade-up-c { from { opacity: 0; transform: translateY(14px); } }
+.intro__pct { font: 300 28px/1 var(--font-display); letter-spacing: .02em; color: var(--night-ink); font-variant-numeric: tabular-nums; }
+/* la ventana: la foto de la portada, recortada al rectángulo de la piscina, se abre a pantalla completa */
+.intro__portal { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: saturate(1.08) contrast(1.05); will-change: clip-path; }
+.intro.is-opening .intro__portal { opacity: 1; }
+.intro.is-opening .intro__brand, .intro.is-opening .intro__foot { opacity: 0; transition: opacity .6s; }
+.intro.is-opening .intro__plan { opacity: 0; }
+body.is-ready .intro { opacity: 0; pointer-events: none; transition: opacity .6s var(--ease-io); }
+@keyframes intro-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- barra ---------- */
 .bar {
@@ -317,9 +303,6 @@ body.is-leaving .veil { opacity: 1; }
 /* ---------- móvil ---------- */
 @media (max-width: 760px) {
   :root { --bar-h: 60px; }
-  .intro { --wx: 8vw; --wy: 32vh; }
-  .intro__foot { gap: 12px; }
-  .intro__line { width: 70px; }
   .hero__title { bottom: auto; top: calc(var(--bar-h) + 30px); }
   .hero__h { font-size: clamp(54px, 16vw, 92px); }
   .hero__side { left: var(--gap); justify-items: start; text-align: left; }
@@ -365,3 +348,19 @@ body.is-leaving .veil { opacity: 1; }
 }
 .hero__drift > img { filter: saturate(1.08) contrast(1.05); }
 html.is-reduced .detail__img img { filter: none; }
+
+/* ---------- C-12 · teléfono: lo mismo, más liviano ----------
+   is-touch lo pone el <head> (pantalla angosta o táctil). Se quita lo que más le cuesta a un teléfono:
+   filtros de desenfoque en imágenes grandes, el grano animado a pantalla completa, los backdrop-filter
+   y la animación continua de la portada. */
+html.is-touch .grain { display: none; }
+html.is-touch .gitem__img img { filter: none; }
+html.is-touch .detail__img img { filter: none; transition: transform 1.6s var(--ease-out); }
+html.is-touch body.is-ready .hero__drift > img { animation: none; }
+html.is-touch .bar--dark::after { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(244, 240, 233, .97); }
+html.is-touch .tour__mini, html.is-touch .pill--glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.is-touch .hero__media, html.is-touch .flight__win, html.is-touch .seq__frame { will-change: auto; }
+@media (max-width: 760px) {
+  .intro__plan { width: min(72vw, 320px); }
+  .intro__foot { left: 24px; right: 24px; }
+}

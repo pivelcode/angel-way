@@ -85,7 +85,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     const all = [];
     SHOTS.forEach((s, si) => {
       if (s.still) { all.push({ p: s.still, w: Math.abs(si - around) }); return; }
-      [8, 4, 2, 1].forEach((st, pass) => {
+      (touch ? [8, 4, 2] : [8, 4, 2, 1]).forEach((st, pass) => {
         for (let i = 0; i < s.frames.n; i += st) all.push({ p: framePath(s, i), w: pass * 10 + Math.abs(si - around) });
       });
     });
@@ -107,10 +107,15 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   load(framePath(SHOTS[0], 0));
 
   // ---------- geometría ----------
-  let W = 0, H = 0, DPR = 1;
+  // en teléfonos: menos resolución de lienzo (la lente es por pixel) y la mitad de los frames
+  const touch = document.documentElement.classList.contains('is-touch');
+  let W = 0, H = 0, DPR = 1, lastW = 0;
   const totalW = SHOTS.reduce((a, s) => a + s.w, 0);
   function resize() {
-    DPR = Math.min(devicePixelRatio || 1, 2);
+    // la barra del navegador del teléfono cambia el alto al hacer scroll: eso no debe redibujar ni mover nada
+    if (touch && innerWidth === lastW) return;
+    lastW = innerWidth;
+    DPR = Math.min(devicePixelRatio || 1, touch ? 1.25 : 2);
     W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     section.style.height = `${(OPEN + totalW + TAIL + 1) * 100}vh`;

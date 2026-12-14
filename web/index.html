@@ -16,23 +16,33 @@
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="flight.css">
   <script>
-    // la pantalla de carga larga solo en la primera visita de la sesión
-    try { if (sessionStorage.getItem('aw-seen')) document.documentElement.classList.add('is-repeat'); } catch {}
+    // la pantalla de carga solo en la primera visita de la sesión; después la portada entra sin pantalla
+    // (la clase va antes del primer pintado, así no hay parpadeo de la pantalla de carga)
+    // ?intro la fuerza siempre (para revisarla)
+    try { if (sessionStorage.getItem('aw-seen') && !/[?&]intro\b/.test(location.search)) document.documentElement.classList.add('is-repeat'); } catch {}
+    if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) document.documentElement.classList.add('is-touch');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('is-reduced');
     addEventListener('pagereveal', (e) => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } });
   </script>
   <script type="module" src="app.js"></script>
 </head>
 <body class="is-loading">
-  <!-- 0. Pantalla de carga: del plano a la noche en una ventana que luego se abre a la portada -->
+  <!-- 0. Pantalla de carga: la planta en U se dibuja con la carga; la piscina se enciende y es la ventana a la portada -->
   <div class="intro" id="intro" aria-hidden="true">
     <p class="intro__brand" data-copy="hero.title">Angel Way Apartments</p>
-    <div class="intro__frame" id="intro-frame"></div>
+    <svg class="intro__plan" id="intro-plan" viewBox="0 0 200 150" fill="none">
+      <path class="intro__axis" data-draw="0,.35" pathLength="1" d="M100 4V146"/>
+      <path data-draw=".05,.55" pathLength="1" d="M20 20h50v110H20z"/>
+      <path data-draw=".15,.65" pathLength="1" d="M180 20h-50v110h50z"/>
+      <path data-draw=".3,.75" pathLength="1" d="M70 20h60v30H70z"/>
+      <path data-draw=".5,.88" pathLength="1" d="M84 121h10v10H84zM116 121h-10v10h10zM94 124h12"/>
+      <rect class="intro__pool" id="intro-pool" data-draw=".6,1" pathLength="1" x="86" y="66" width="28" height="44"/>
+    </svg>
     <div class="intro__foot">
-      <span class="intro__label" id="intro-label"></span>
-      <span class="intro__line"><b id="intro-bar"></b></span>
+      <span class="intro__label" data-copy="intro.label">Planta en U · Patio y piscina</span>
       <span class="intro__pct" id="intro-pct">000</span>
     </div>
+    <img class="intro__portal" id="intro-portal" alt="" decoding="async">
   </div>
 
   <header class="bar" id="bar">

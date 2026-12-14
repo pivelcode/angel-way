@@ -73,8 +73,10 @@ export class Sequence {
   }
 
   #resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const touch = document.documentElement.classList.contains('is-touch');
+    const dpr = Math.min(devicePixelRatio || 1, touch ? 1.25 : 2);
     const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (touch && this.canvas.width === Math.round(w * dpr)) return; // solo cambió la barra del navegador
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
   }
