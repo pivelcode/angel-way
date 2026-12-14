@@ -40,6 +40,27 @@ let lang = m.languages.includes(saved) ? saved
 const t = (o) => (o ? o[lang] ?? o[m.languages[0]] ?? Object.values(o)[0] : '');
 const copy = (k) => t(m.copy[k]);
 
+// nombre de la parada letra por letra (C-11)
+function split(el, text) {
+  el.textContent = '';
+  el.setAttribute('aria-label', text);
+  let i = 0;
+  text.split(' ').forEach((word, wi) => {
+    if (wi) el.append(' ');
+    const w = document.createElement('span');
+    w.className = 'w';
+    w.setAttribute('aria-hidden', 'true');
+    for (const ch of word) {
+      const c = document.createElement('span');
+      c.className = 'c';
+      c.style.setProperty('--i', i++);
+      c.textContent = ch;
+      w.append(c);
+    }
+    el.append(w);
+  });
+}
+
 function applyCopy() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-copy]').forEach((el) => {
@@ -159,7 +180,7 @@ function imageFor(s, k) {
 }
 
 // ---------- estado ----------
-let dirty = true, current = -1, progress = 0;
+let dirty = true, current = -1, progress = 0, target = 0;
 const par = { x: 0, y: 0, tx: 0, ty: 0 };
 function locate(p) {
   let acc = 0;
@@ -182,15 +203,20 @@ function draw() {
   ctx.fillStyle = '#0d1726';
   ctx.fillRect(0, 0, W, H);
 
-  const layers = [{ s, k, a: 1, si: i }];
-  if (fade > 0) layers.push({ s: next, k: 0, a: ease(fade), si: i + 1 });
+  const f = ease(fade);
+  const layers = [{ s, k, a: 1, si: i, z: 1 + 0.22 * f, blur: reduced ? 0 : 4 * f }];
+  if (fade > 0) layers.push({ s: next, k: 0, a: f, si: i + 1, z: 1 + 0.12 * (1 - f), blur: 0 });
   const placed = {};
   for (const L of layers) {
     const im = imageFor(L.s, L.k);
     if (!im) continue;
-    const r = place(im, camAt(L.s, L.k), par);
+    const cam = camAt(L.s, L.k);
+    cam.s *= L.z;
+    const r = place(im, cam, par);
     ctx.globalAlpha = L.a;
+    ctx.filter = L.blur > 0.2 ? `blur(${L.blur.toFixed(1)}px)` : 'none';
     ctx.drawImage(im, r.dx, r.dy, r.dw, r.dh);
+    ctx.filter = 'none';
     placed[L.si] = { r, a: L.a, k: L.k };
   }
   ctx.globalAlpha = 1;
@@ -218,7 +244,7 @@ function draw() {
     setTimeout(() => {
       const id = SHOTS[shown].id;
       $('#box-k').textContent = `${String(shown + 1).padStart(2, '0')} / ${String(SHOTS.length).padStart(2, '0')} · ${copy(`tour.${id}.k`)}`;
-      $('#box-n').textContent = copy(`tour.${id}.n`);
+      split($('#box-n'), copy(`tour.${id}.n`));
       $('#box-d').textContent = copy(`tour.${id}.d`);
       $('#box-n').classList.toggle('is-pending', isPending(copy(`tour.${id}.n`)));
       $('#box-d').classList.toggle('is-pending', isPending(copy(`tour.${id}.d`)));
@@ -236,7 +262,8 @@ function draw() {
 
 function onScroll() {
   const p = (scrollY - trackTop) / trackLen;
-  progress = Math.min(1, Math.max(0, p));
+  target = Math.min(1, Math.max(0, p));
+  if (reduced) progress = target;
   dirty = true;
 }
 function loop() {
@@ -244,6 +271,7 @@ function loop() {
     par.x += (par.tx - par.x) * 0.08; par.y += (par.ty - par.y) * 0.08;
     if (Math.abs(par.tx - par.x) > 0.1 || Math.abs(par.ty - par.y) > 0.1) dirty = true;
   }
+  if (Math.abs(target - progress) > 0.00005) { progress += (target - progress) * 0.1; dirty = true; } else if (progress !== target) { progress = target; dirty = true; }
   if (dirty) { dirty = false; draw(); }
   requestAnimationFrame(loop);
 }
@@ -271,6 +299,13 @@ const first = [...SHOTS.filter((s) => s.still).map((s) => s.still),
   ...SHOTS.filter((s) => s.frames).flatMap((s) => [framePath(s, 0), framePath(s, s.frames.n - 1)])];
 let done = 0;
 await Promise.all(first.map((p) => load(p).then(() => { done++; $('#pct').textContent = `${Math.round(done / first.length * 100)}%`; })));
+const deep = +new URLSearchParams(location.search).get('p');
+if (deep > 0 && deep < SHOTS.length) {
+  const y = trackTop + (shotStart(deep) + 0.12 * SHOTS[deep].w / totalW) * trackLen;
+  scrollTo({ top: y, behavior: 'instant' });
+  onScroll(); progress = target;
+}
 $('#load').classList.add('done');
+document.body.classList.add('is-in');
 buildQueue(0); pump();
 requestAnimationFrame(loop);
