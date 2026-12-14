@@ -1,0 +1,31 @@
+# Angel Way Apartments · sala de ventas 3D
+
+Proyecto de NORVIK TECH. Arquitectura: Baena Architecture.
+
+**Fase 1:** exterior animado. Es una secuencia de scroll que pasa del plano al lote, la estructura, el volumen, la fachada, el atardecer y la noche. Incluye una portada de noche con puntos clicables, un video de dron y un reel 9:16.
+
+| Para | Lee |
+|---|---|
+| Plan, tareas, responsables y estado | [PLAN.md](PLAN.md) |
+| Lo que sabemos del proyecto y la lista de fidelidad | [docs/01-brief-proyecto.md](docs/01-brief-proyecto.md) |
+| Flujo técnico, web, frames, peso y QA | [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md) |
+| Prompts de vidIQ | [docs/03-prompts-vidiq.md](docs/03-prompts-vidiq.md) |
+| Brief del cliente (lo llena Camilo) | [docs/04-brief-cliente.md](docs/04-brief-cliente.md) |
+| Contrato de datos | [docs/contratos/](docs/contratos/) y [media/manifest.json](media/manifest.json) |
+| Reglas para Claude | [CLAUDE.md](CLAUDE.md) |
+
+## Estructura
+
+```
+source/   PDF de Baena y vistas recortadas (solo lectura)
+docs/     plan técnico, prompts, brief, contratos y QA
+media/    keyframes, clips y frames (salida) + manifest.json
+web/      sitio estático (Camilo)
+scripts/  procesamiento de frames y manifiesto (Camilo)
+```
+
+## Arranque rápido
+```bash
+git clone <este repo> && cd angel-way-3d
+python3 -m http.server 8080   # luego abrir http://localhost:8080/web/
+```

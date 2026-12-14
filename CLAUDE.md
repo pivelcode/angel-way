@@ -1,0 +1,39 @@
+# CLAUDE.md · Angel Way Apartments (NORVIK TECH)
+
+Lo leen todas las sesiones de Claude que trabajen en este repo: la de Andrés y la de Camilo.
+
+## Qué es
+Sala de ventas web del proyecto **Angel Way Apartments**, diseñado por Baena Architecture. La **fase 1** es solo el exterior animado: secuencia de scroll del plano a la noche, portada con puntos clicables, video de dron y reel. Los interiores no entran.
+
+## Antes de trabajar, lee solo esto
+1. `PLAN.md`, solo tu tarea (A-xx, C-xx o S-xx) y la tabla de estado.
+2. El documento que tu tarea cite (docs/01, 02, 03 o 04).
+3. `media/manifest.json` si tocas la web o la media.
+
+No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan mucho y gastan tokens. Lo que dicen ya está resumido en `docs/01-brief-proyecto.md`.
+
+## Quién hace qué
+- **Andrés:** genera imágenes y videos (vidIQ, Blender). **Solo él gasta créditos de vidIQ.** Si eres la sesión de Camilo, no llames herramientas de vidIQ que generen o reescalen: pide el resultado por un issue.
+- **Camilo:** cliente, brief, textos, web (`web/`), scripts (`scripts/`), QA y despliegue.
+- Ninguno edita las carpetas del otro sin avisar: `media/c*/k*.jpg` y `clip-*.mp4` son de Andrés; `web/` y `scripts/` son de Camilo. `media/manifest.json` es compartido y lo explica docs/02 §Contrato.
+
+## Reglas de trabajo
+- Una rama por tarea: `andres/A-03-keyframes`, `camilo/C-04-web`. PR hacia `main` y en el mismo PR la fila de la tarea en la tabla de estado de `PLAN.md`.
+- Commits en español, en imperativo y cortos: «Agregar extractor de frames».
+- `media/manifest.json` siempre tiene que validar:
+  `python3 -c "import json,jsonschema;jsonschema.validate(json.load(open('media/manifest.json')),json.load(open('docs/contratos/manifest.schema.json')))"`
+- Un cambio al esquema (`docs/contratos/`) va en un PR solo para eso, aprobado por los dos.
+- No subir: clips de más de 50 MB (usar un release de GitHub o almacenamiento externo y poner el enlace en el PR), datos personales del cliente ni credenciales.
+- Toda imagen generada lleva la leyenda legal en la web. No inventar datos del proyecto (unidades, precios, áreas, ubicación): si falta, `PENDIENTE` y se anota en `docs/04-brief-cliente.md`.
+
+## Ahorro de tokens
+- Trabaja por tarea, no por proyecto: abre una sesión por tarea y ciérrala al hacer el PR.
+- Para mirar media usa miniaturas (`ffmpeg -i x.mp4 -vf "select=eq(n\,0)" -frames:v 1 -s 480x270 thumb.jpg`), no los originales en 2K.
+- Los scripts imprimen resúmenes cortos (cuántos frames y cuántos MB), no listas de archivos.
+- Si algo bloquea tu tarea, abre un issue con la etiqueta `bloqueado` y sigue con otra. No intentes resolver la tarea del otro.
+
+## Comandos
+- Servir la web: `python3 -m http.server 8080` desde la raíz y abrir `http://localhost:8080/web/`.
+- Extraer frames: `scripts/extract_frames.sh media/c1/t1/clip-2k.mp4 media/c1/t1` (C-05a).
+- Actualizar el manifiesto: `python3 scripts/build_manifest.py` (C-05c).
+- Revisar peso: `python3 scripts/check_budget.py` (C-05d).

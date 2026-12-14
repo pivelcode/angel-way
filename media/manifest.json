@@ -1,0 +1,288 @@
+{
+  "project": "angel-way",
+  "version": "0.1",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "legal": {
+    "disclaimer": {
+      "en": "Artist's rendering. For illustrative purposes only.",
+      "es": "Imagen ilustrativa."
+    }
+  },
+  "cameras": [
+    {
+      "id": "c1",
+      "name": {
+        "en": "Courtyard aerial",
+        "es": "Aérea patio y piscina"
+      },
+      "base": "media/c1/base.jpg",
+      "aspect": "16:9"
+    },
+    {
+      "id": "c2",
+      "name": {
+        "en": "Street, west facade",
+        "es": "Calle, fachada oeste"
+      },
+      "base": "media/c2/base.jpg",
+      "aspect": "16:9"
+    },
+    {
+      "id": "c3",
+      "name": {
+        "en": "Entrance aerial, golden hour",
+        "es": "Aérea del acceso al atardecer"
+      },
+      "base": "media/c3/base.jpg",
+      "aspect": "16:9"
+    }
+  ],
+  "stages": [
+    {
+      "id": "k0",
+      "camera": "c1",
+      "label": {
+        "en": "Blueprint",
+        "es": "Plano"
+      },
+      "still": "media/c1/k0.png",
+      "status": "placeholder"
+    },
+    {
+      "id": "k1",
+      "camera": "c1",
+      "label": {
+        "en": "Site",
+        "es": "Lote"
+      },
+      "still": "media/c1/k1.jpg",
+      "status": "placeholder"
+    },
+    {
+      "id": "k2",
+      "camera": "c1",
+      "label": {
+        "en": "Structure",
+        "es": "Estructura"
+      },
+      "still": "media/c1/k2.jpg",
+      "status": "placeholder"
+    },
+    {
+      "id": "k3",
+      "camera": "c1",
+      "label": {
+        "en": "Massing",
+        "es": "Volumen"
+      },
+      "still": "media/c1/k3.jpg",
+      "status": "placeholder"
+    },
+    {
+      "id": "k4",
+      "camera": "c1",
+      "label": {
+        "en": "Facade",
+        "es": "Fachada"
+      },
+      "still": "media/c1/k4.jpg",
+      "status": "placeholder"
+    },
+    {
+      "id": "k5",
+      "camera": "c1",
+      "label": {
+        "en": "Golden hour",
+        "es": "Atardecer"
+      },
+      "still": "media/c1/k5.jpg",
+      "status": "placeholder"
+    },
+    {
+      "id": "k6",
+      "camera": "c1",
+      "label": {
+        "en": "Night",
+        "es": "Noche"
+      },
+      "still": "media/c1/k6.jpg",
+      "status": "placeholder"
+    }
+  ],
+  "sequences": [
+    {
+      "id": "t0",
+      "camera": "c1",
+      "from": "k0",
+      "to": "k1",
+      "transition": "crossfade",
+      "fps": 12,
+      "count": 0,
+      "pattern": {
+        "desktop": "media/c1/t0/d/%03d.webp",
+        "mobile": "media/c1/t0/m/%03d.webp"
+      },
+      "status": "placeholder"
+    },
+    {
+      "id": "t1",
+      "camera": "c1",
+      "from": "k1",
+      "to": "k2",
+      "transition": "frames",
+      "fps": 12,
+      "count": 0,
+      "pattern": {
+        "desktop": "media/c1/t1/d/%03d.webp",
+        "mobile": "media/c1/t1/m/%03d.webp"
+      },
+      "clip": "media/c1/t1/clip-2k.mp4",
+      "status": "placeholder"
+    },
+    {
+      "id": "t2",
+      "camera": "c1",
+      "from": "k2",
+      "to": "k3",
+      "transition": "frames",
+      "fps": 12,
+      "count": 0,
+      "pattern": {
+        "desktop": "media/c1/t2/d/%03d.webp",
+        "mobile": "media/c1/t2/m/%03d.webp"
+      },
+      "clip": "media/c1/t2/clip-2k.mp4",
+      "status": "placeholder"
+    },
+    {
+      "id": "t3",
+      "camera": "c1",
+      "from": "k3",
+      "to": "k4",
+      "transition": "frames",
+      "fps": 12,
+      "count": 0,
+      "pattern": {
+        "desktop": "media/c1/t3/d/%03d.webp",
+        "mobile": "media/c1/t3/m/%03d.webp"
+      },
+      "clip": "media/c1/t3/clip-2k.mp4",
+      "status": "placeholder"
+    },
+    {
+      "id": "t4",
+      "camera": "c1",
+      "from": "k4",
+      "to": "k5",
+      "transition": "frames",
+      "fps": 12,
+      "count": 0,
+      "pattern": {
+        "desktop": "media/c1/t4/d/%03d.webp",
+        "mobile": "media/c1/t4/m/%03d.webp"
+      },
+      "clip": "media/c1/t4/clip-2k.mp4",
+      "status": "placeholder"
+    },
+    {
+      "id": "t5",
+      "camera": "c1",
+      "from": "k5",
+      "to": "k6",
+      "transition": "frames",
+      "fps": 12,
+      "count": 0,
+      "pattern": {
+        "desktop": "media/c1/t5/d/%03d.webp",
+        "mobile": "media/c1/t5/m/%03d.webp"
+      },
+      "clip": "media/c1/t5/clip-2k.mp4",
+      "status": "placeholder"
+    }
+  ],
+  "videos": [
+    {
+      "id": "drone",
+      "camera": "c3",
+      "src": "media/c3/dron-2k.mp4",
+      "poster": "media/c3/base.jpg"
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "lobby",
+      "camera": "c2",
+      "image": "media/c2/noche.jpg",
+      "points": [
+        [
+          0.38,
+          0.62
+        ],
+        [
+          0.53,
+          0.6
+        ],
+        [
+          0.53,
+          0.92
+        ],
+        [
+          0.38,
+          0.93
+        ]
+      ],
+      "title": {
+        "en": "PENDING (C-07)",
+        "es": "PENDIENTE (C-07)"
+      },
+      "body": {
+        "en": "PENDING",
+        "es": "PENDIENTE"
+      }
+    },
+    {
+      "id": "corner-terraces",
+      "camera": "c2",
+      "image": "media/c2/noche.jpg",
+      "points": [
+        [
+          0.36,
+          0.2
+        ],
+        [
+          0.55,
+          0.17
+        ],
+        [
+          0.55,
+          0.62
+        ],
+        [
+          0.36,
+          0.64
+        ]
+      ],
+      "title": {
+        "en": "PENDING (C-07)",
+        "es": "PENDIENTE (C-07)"
+      },
+      "body": {
+        "en": "PENDING",
+        "es": "PENDIENTE"
+      }
+    }
+  ],
+  "copy": {
+    "hero.title": {
+      "en": "Angel Way Apartments",
+      "es": "Angel Way Apartments"
+    },
+    "hero.cta": {
+      "en": "PENDING",
+      "es": "PENDIENTE"
+    }
+  }
+}
