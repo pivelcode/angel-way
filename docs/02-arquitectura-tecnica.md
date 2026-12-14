@@ -82,7 +82,7 @@ Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la ley
 
 **Pila:** HTML, CSS y JS (módulos ES) sin framework ni compilación. Se sirve estático. Para desarrollo local: `python3 -m http.server -d . 8080` desde la raíz del repo y abrir `http://localhost:8080/web/`. La web pide `../media/manifest.json`.
 
-**Archivos:** `web/index.html`, `web/styles.css`, `web/app.js`, `web/sequence.js` (motor de secuencia), `web/pins.js` (puntos sobre imágenes con cover) y `web/experiencia.css` (capa de experiencia, C-11).
+**Archivos:** `web/index.html`, `web/styles.css`, `web/app.js`, `web/sequence.js` (motor de secuencia), `web/pins.js` (puntos sobre imágenes con cover), `web/motion.js` (scroll con inercia y bucle de animación, C-12), `web/home.css` (dirección de arte de la portada, C-12; reemplaza a `experiencia.css`) y `web/flight.js` + `web/flight.css` (el recorrido en vuelo continuo, ahora un capítulo de la portada en `#recorrido`; C-12). `web/lens.js` es la postproducción en vivo (WebGL, un pase): efecto maqueta (tilt-shift), bloom, aberración cromática, viñeta, color y desenfoque por velocidad; se aplica al vuelo y a la secuencia, con un look por toma, y sin WebGL o con movimiento reducido se ve el lienzo 2D. `web/recorrido/` solo redirige a `../#recorrido` y `?p=N` lleva a la parada N+1 (`#recorrido-N`).
 
 **Secciones en orden:**
 1. **Portada (C2, noche).** Imagen a pantalla completa con `object-fit: cover`. Los puntos clicables son un SVG superpuesto con `viewBox="0 0 1 1"` y `preserveAspectRatio` igual que la imagen. Al tocar un punto se abre una ficha lateral (título, texto y botón «Contactar»). En móvil la imagen se recorta al centro y los puntos se recalculan con la misma transformación de `cover`.

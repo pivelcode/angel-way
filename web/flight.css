@@ -1,0 +1,110 @@
+/* C-12 · Recorrido integrado en la portada (flight.js). Viene del recorrido aparte (C-10/C-11) con la voz de home.css. */
+.flight { position: relative; z-index: 2; height: 900vh; background: var(--night); color: var(--night-ink); } /* el alto lo fija flight.js */
+.flight__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* ventana: empieza pequeña en el centro y se abre a pantalla completa */
+.flight__win { position: absolute; inset: 0; clip-path: inset(14% 22%); will-change: clip-path; }
+.flight__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flight__shade {
+  position: absolute; inset: 0; pointer-events: none; opacity: var(--open, 0);
+  background:
+    linear-gradient(180deg, rgba(7, 10, 16, .5) 0, rgba(7, 10, 16, 0) 22%),
+    linear-gradient(0deg, rgba(7, 10, 16, .78) 0, rgba(7, 10, 16, 0) 46%),
+    radial-gradient(70% 60% at 0% 100%, rgba(7, 10, 16, .5), rgba(7, 10, 16, 0) 70%);
+}
+.flight__pins { position: absolute; inset: 0; pointer-events: none; }
+
+/* portadilla del capítulo: se lee sobre la noche, antes de que la ventana se abra */
+.flight__plate {
+  position: absolute; z-index: 3; left: var(--gap); right: var(--gap); bottom: 0; height: 14%;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; pointer-events: none;
+}
+.flight__plate .eyebrow { margin: 0; color: rgba(242, 237, 228, .7); }
+.flight__title { margin: 0; font-size: clamp(30px, 3.4vw, 54px); line-height: 1; text-align: center; }
+.flight__title em { font-style: italic; }
+.flight__plate .lead { margin: 0; justify-self: end; max-width: 32ch; text-align: right; font-size: 14px; color: rgba(242, 237, 228, .7); }
+
+/* la interfaz del recorrido aparece cuando la ventana ya ocupa la pantalla */
+.flight__ui { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease-out); }
+.flight.is-open .flight__ui { opacity: 1; }
+.flight.is-open .flight__ui > * { pointer-events: auto; }
+.flight__ui .flight__legal { position: absolute; right: var(--gap); top: calc(var(--bar-h) + 8px); margin: 0; pointer-events: none; }
+.flight__rail { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(242, 237, 228, .14); }
+.flight__rail b { display: block; height: 100%; background: var(--night-ink); transform-origin: left; transform: scaleX(0); }
+
+/* ficha de la parada */
+.tour__box { position: absolute; left: var(--gap); bottom: calc(var(--gap) + 74px); max-width: min(720px, 86vw); transition: opacity .5s var(--ease-out), transform .7s var(--ease-out); }
+.tour__box.is-out { opacity: 0; transform: translateY(16px); }
+.tour__k { margin: 0 0 18px; font: 400 10.5px/1 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: rgba(242, 237, 228, .7); }
+.tour__n { margin: 0; font-style: italic; font-size: clamp(52px, 7.4vw, 124px); line-height: .92; }
+.tour__n .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .12em; margin: 0 -.04em -.12em; }
+.tour__n .c { display: inline-block; animation: tour-rise .9s var(--ease-out) both; animation-delay: calc(var(--i) * 24ms + .12s); }
+@keyframes tour-rise { from { transform: translateY(110%); } }
+.tour__d { margin: 20px 0 0; max-width: 40ch; font-weight: 300; font-size: clamp(15px, 1.3vw, 18px); color: rgba(242, 237, 228, .82); }
+.tour__k, .tour__d { transition: opacity .5s ease .25s, transform .6s var(--ease-out) .25s; }
+.tour__box.is-out .tour__k, .tour__box.is-out .tour__d { opacity: 0; transform: translateY(12px); transition-delay: 0s; }
+.tour__d.is-pending, .tour__n.is-pending { outline: 1px dashed var(--accent); outline-offset: 4px; }
+
+/* paradas: una línea por parada */
+.tour__stops { position: absolute; left: var(--gap); right: var(--gap); bottom: var(--gap); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.tour__stops button {
+  position: relative; padding: 14px 0 0; border: 0; background: none; cursor: pointer; text-align: left;
+  color: rgba(242, 237, 228, .55); font: 400 10.5px/1.2 var(--font-text); letter-spacing: .2em; text-transform: uppercase; transition: color .5s;
+}
+.tour__stops button::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(242, 237, 228, .25); }
+.tour__stops button::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--night-ink); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-out); }
+.tour__stops button[aria-current="step"], .tour__stops button:hover { color: var(--night-ink); }
+.tour__stops button[aria-current="step"]::after { transform: none; }
+
+/* minimapa: dónde está el dron en la U */
+.tour__mini {
+  position: absolute; right: var(--gap); bottom: calc(var(--gap) + 74px); width: 150px; height: auto; padding: 10px;
+  border: 1px solid rgba(242, 237, 228, .18); background: rgba(7, 10, 16, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.mini__bld { fill: rgba(242, 237, 228, .08); stroke: rgba(242, 237, 228, .55); stroke-width: .8; }
+.mini__pool { fill: rgba(150, 205, 225, .45); }
+.mini__dot { fill: rgba(242, 237, 228, .45); transition: r .25s ease, fill .25s ease; }
+.mini__dot.on { fill: var(--night-ink); }
+
+/* puntos sobre la imagen */
+.tour__pin-l {
+  position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font: 500 10.5px/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; transition: opacity .3s ease;
+}
+.tour__pin-l span { padding: 9px 13px; background: rgba(244, 240, 233, .94); color: var(--ink); }
+.tour__pin-l i { width: 1px; height: 26px; background: linear-gradient(rgba(244, 240, 233, .9), transparent); }
+.tour__pin-l i::after { content: ""; display: block; width: 7px; height: 7px; margin: 26px 0 0 -3px; border-radius: 50%; background: #fff; animation: tour-pulse 2.4s ease-out infinite; }
+@keyframes tour-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); } 70%, 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); } }
+
+/* barra: capítulo actual y, dentro del recorrido, la parada */
+.bar__where { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 400 10.5px/1 var(--font-text); letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
+.bar__where b { font: 300 15px/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.bar__where #where-s { display: none; opacity: .65; }
+.bar__where.has-sub #where-s { display: inline; }
+.bar__where.has-sub #where-s::before { content: "—"; margin-right: 12px; opacity: .6; }
+.bar .nav a[aria-current="location"] { opacity: 1; }
+.bar .nav a[aria-current="location"]::after { transform: none; }
+
+/* número de capítulo delante de cada eyebrow */
+.chap { margin-right: 14px; font-variant-numeric: tabular-nums; opacity: .55; }
+.chap::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: currentColor; opacity: .7; }
+.chap:empty { display: none; }
+
+@media (max-width: 760px) {
+  .flight__plate { grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 10px; }
+  .flight__plate .lead { display: none; }
+  .tour__mini { display: none; }
+  .tour__stops { gap: 6px; }
+  .tour__stops button { font-size: 10px; padding-top: 12px; }
+  .tour__stops button span { display: none; }
+  .tour__box { bottom: calc(var(--gap) + 60px); }
+  .tour__n { font-size: clamp(42px, 12vw, 64px); }
+  .bar__where #where-t { display: none; }
+  .bar__where.has-sub #where-s::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour__box, .tour__k, .tour__d, .flight__ui { transition: none; }
+  .tour__n .c, .tour__pin-l i::after { animation: none; }
+}
+.bar__where { margin-left: 28px; padding-left: 28px; border-left: 1px solid rgba(127, 127, 127, .4); }
+.flight__gl { position: absolute; inset: 0; width: 100%; height: 100%; }

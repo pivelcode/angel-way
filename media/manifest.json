@@ -468,6 +468,50 @@
       "en": "The project from the air",
       "es": "El conjunto desde el aire"
     },
+    "gallery.patio-lobby": {
+      "es": "El patio hacia el lobby",
+      "en": "The courtyard toward the lobby"
+    },
+    "gallery.esquina": {
+      "es": "Esquina con ojos de buey",
+      "en": "Corner with portholes"
+    },
+    "gallery.cabana": {
+      "es": "La cabana sobre la piscina",
+      "en": "The cabana by the pool"
+    },
+    "gallery.cenital": {
+      "es": "La U desde arriba",
+      "en": "The U from above"
+    },
+    "gallery.calle-manana": {
+      "es": "Fachada oeste en la mañana",
+      "en": "West facade in the morning"
+    },
+    "tour.plate.title": {
+      "es": "Vuela sobre el conjunto",
+      "en": "Fly over the property"
+    },
+    "tour.plate.body": {
+      "es": "Cinco paradas, del aire al lobby. Desliza para avanzar.",
+      "en": "Five stops, from the air to the lobby. Scroll to move."
+    },
+    "tour.lobby.k": {
+      "es": "Llegada al lobby",
+      "en": "Arriving at the lobby"
+    },
+    "tour.lobby.n": {
+      "es": "El lobby",
+      "en": "The lobby"
+    },
+    "tour.lobby.d": {
+      "es": "Ventanales de piso a techo al fondo del patio, en el primer nivel.",
+      "en": "Floor-to-ceiling glazing at the end of the courtyard, on the first level."
+    },
+    "tour.pin.lobby": {
+      "es": "Lobby",
+      "en": "Lobby"
+    },
     "gallery.eyebrow": {
       "en": "Gallery",
       "es": "Galería"
@@ -755,6 +799,14 @@
     "reel.cta": {
       "en": "Watch the reel",
       "es": "Ver el reel"
+    },
+    "manifesto.eyebrow": {
+      "en": "The project",
+      "es": "El proyecto"
+    },
+    "manifesto.text": {
+      "en": "Three levels in a U shape embrace a courtyard with a pool. White stucco, portholes on the corners and warm light at dusk.",
+      "es": "Tres niveles en U abrazan un patio con piscina. Estuco blanco, ojos de buey en las esquinas y luz cálida al caer la tarde."
     }
   }
 }
