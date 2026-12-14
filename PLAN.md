@@ -202,6 +202,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-08 | Staging | Camilo | C-04 | — | Pendiente |
 | C-10 | Recorrido del exterior (docs/05) | Camilo | — | 0 | Hecho: recorrido fotorrealista en `web/recorrido/`; la maqueta three.js queda fuera de la navegación |
 | C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | Hecho (sesión de Andrés); falta escuchar la música |
+| C-11 | Experiencia inmersiva de la web (portada, día y noche, vuelo, detalles, recorrido) | Andrés | C-04, C-10 | 0 | Hecho; contacto espera C-01 |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 
 ## Orden sugerido (días hábiles)

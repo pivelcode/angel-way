@@ -42,3 +42,11 @@ Los campos con **(obligatorio)** bloquean la puerta G0. Lo que no se sepa se dej
 ## Derechos (C-03)
 - Autorización del cliente para usar renders y nombre: sí o no, fecha:
 - Autorización de Baena Architecture: sí o no, fecha:
+
+## Textos escritos a partir del PDF (C-11, para revisar en C-07)
+La web ya no muestra PENDIENTE en estos textos. Todos describen lo que dice el PDF de Baena (docs/01) y no traen cifras de venta. Camilo o el cliente pueden reemplazarlos en `media/manifest.json`.
+- `hero.lead`, `flight.title`, `facts.*` (3 niveles, planta en U, ojo de buey).
+- Los 2 puntos de la portada (terrazas de esquina, ventanales) y los 6 del conjunto (piscina, cabana, lobby, ojos de buey, balcones, paisajismo).
+- `details.*`: los 6 detalles de arquitectura.
+
+Siguen en PENDIENTE porque necesitan datos del cliente (C-01): `contact.title`, `contact.body` y `contact.href`.
