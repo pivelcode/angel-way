@@ -31,3 +31,6 @@ scripts/  procesamiento de frames y manifiesto (Camilo)
 git clone https://github.com/pivelcode/angel-way && cd angel-way
 scripts/serve.sh   # abre http://localhost:8080/web/ en el navegador
 ```
+
+### Contacto para presentaciones
+Para mostrar la web al cliente con su contacto real sin subirlo al repo, crea `media/manifest.local.json` (está en `.gitignore`) con las claves de `copy` que quieras reemplazar, por ejemplo `contact.title`, `contact.body` y `contact.href` (`tel:+1...`). Solo se lee en `localhost`.
