@@ -163,8 +163,8 @@ function entry(f, s0, s1, rand) {
   f.box("lamp", mid - 2.0, mid + 2.0, 3.58, 3.6, 0.6, 2.0); // luz bajo la marquesina
 }
 
-// ---------- caras del edificio
-const FACES = [
+// ---------- caras del edificio (en orden, recorren el contorno de la U)
+export const FACES = [
   { a: [-R, R], b: [-R, -R], o: { start: true, end: true, entry: true } },        // oeste, calle
   { a: [-R, -R], b: [R, -R], o: { start: true, end: true } },                      // norte exterior
   { a: [R, -R], b: [R, IN_N], o: { endFace: true } },                              // remate ala norte
@@ -175,6 +175,9 @@ const FACES = [
   { a: [R, IN_S], b: [R, R], o: { endFace: true } },                               // remate ala sur
   { a: [R, R], b: [-R, R], o: { start: true, end: true } },                        // sur exterior
 ];
+
+// núcleos de escaleras y equipos: en la obra suben desde el suelo, terminados asoman en la cubierta
+export const CORES = [[-20, -22, 5, 4], [12, -23, 4, 4], [-20, 22, 5, 4], [12, 23, 4, 4], [-25, 0, 4, 6]];
 
 export function buildBuilding(bag) {
   const rand = rng(11);
@@ -188,7 +191,7 @@ export function buildBuilding(bag) {
   bag.aabb("roof", -R + 0.2, P.roof, IN_S + 0.2, R - 0.2, P.roof + 0.03, R - 0.2);
   bag.aabb("roof", -R + 0.2, P.roof, IN_N - 0.3, IN_W - 0.2, P.roof + 0.03, IN_S + 0.3);
   // volúmenes técnicos y de escaleras en cubierta
-  for (const [x, z, w, d] of [[-20, -22, 5, 4], [12, -23, 4, 4], [-20, 22, 5, 4], [12, 23, 4, 4], [-25, 0, 4, 6]]) {
+  for (const [x, z, w, d] of CORES) {
     bag.aabb("stucco", x - w / 2, P.roof, z - d / 2, x + w / 2, P.roof + 2.6, z + d / 2);
     bag.aabb("dark", x - w / 2 - 0.05, P.roof + 2.6, z - d / 2 - 0.05, x + w / 2 + 0.05, P.roof + 2.7, z + d / 2 + 0.05);
   }

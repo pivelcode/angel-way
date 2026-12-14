@@ -58,10 +58,17 @@ Cuando llegue el `.skp` o las elevaciones vectoriales, se corrigen los números 
 - Enlace directo a una vista: `web/3d/?view=courtyard&mode=night`.
 - Etiquetas (Lobby, Piscina, Cabana, Terrazas de esquina): abren una ficha con texto PENDIENTE (C-07). Se ocultan cuando un edificio las tapa.
 - Leyenda fija: «Modelo ilustrativo con medidas aproximadas».
+- **Obra:** cinco etapas (Lote, Cimientos, Estructura, Fachada, Terminado) y ▶ Ver la obra, que las recorre con los tres niveles subiendo uno tras otro. Enlace directo: `web/3d/?stage=2`. Cada etapa dice que el proceso es ilustrativo: el real lo define la constructora.
+  - Lote: cerramiento, caseta, acopios y replanteo con estacas e hilos.
+  - Cimientos: placa, arranques de columnas y excavación de la piscina.
+  - Estructura: columnas cada ~6,5 m, losas, núcleos de escaleras, barandas de seguridad y grúa torre que gira despacio.
+  - Fachada: el edificio cerrado con los vanos en gris, andamios por las fachadas exteriores y el vaso de la piscina.
+  - Código: `construction.js`; las texturas procedurales están en `textures.js`.
+- **Realismo:** cielo con atmósfera (`Sky` de three.js) que también da los reflejos del vidrio y del agua, texturas procedurales con UV en metros (estuco, adoquín, césped, tierra, concreto, asfalto, grava y madera) y oclusión ambiental (GTAO) en computador. En celular no hay oclusión, por rendimiento.
 
 ## Pendiente
 - Confirmar la orientación y las medidas con material de Baena (C-02).
 - Textos de las fichas (C-07).
-- Pulido visual: materiales con textura, rejilla de las barandas de cubierta y árboles con más forma.
-- Posible animación de obra (pisos que suben), como alternativa al tramo T2 de la secuencia.
+- Pulido visual: rejilla de las barandas de cubierta y árboles con más forma.
+- Decidir si la página 3D vuelve a la navegación de la web; la animación de obra puede reemplazar el tramo T2 de la secuencia.
 - QA en móviles (C-06): peso, cuadros por segundo y gestos.

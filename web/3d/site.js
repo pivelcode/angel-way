@@ -6,9 +6,8 @@ import { LAYOUT } from "./building.js";
 import { rng } from "./kit.js";
 
 const { R, IN_N, IN_S, IN_W } = LAYOUT;
-const m4 = new THREE.Matrix4();
 
-function palm(bag, x, z, h, rand) {
+export function palm(bag, x, z, h, rand) {
   const lean = (rand() - 0.5) * 0.25, dir = rand() * Math.PI * 2;
   const trunk = new THREE.CylinderGeometry(0.16, 0.24, h, 8, 4);
   trunk.translate(0, h / 2, 0);
@@ -30,7 +29,7 @@ function palm(bag, x, z, h, rand) {
   }
 }
 
-function tree(bag, x, z, r, rand) {
+export function tree(bag, x, z, r, rand) {
   const h = r * 1.3;
   bag.box("trunk", [0.25, h, 0.25], [x, h / 2, z]);
   const g = new THREE.IcosahedronGeometry(r, 1);
@@ -39,7 +38,7 @@ function tree(bag, x, z, r, rand) {
   bag.put(rand() < 0.5 ? "leaf" : "leaf2", g);
 }
 
-function shrub(bag, x, y, z, r, key = "hedge") {
+export function shrub(bag, x, y, z, r, key = "hedge") {
   const g = new THREE.IcosahedronGeometry(r, 1);
   g.scale(1, 0.8, 1);
   g.translate(x, y + r * 0.7, z);
@@ -68,17 +67,36 @@ function umbrella(bag, x, z) {
   bag.put("canvas", c);
 }
 
-export function buildSite(bag) {
-  const rand = rng(23);
-
-  // suelo general, anden perimetral y calle al oeste
+/** Lo que está antes y después de la obra: suelo general, calle, andén y vegetación de fondo. */
+export function buildSurroundings(bag) {
+  const rand = rng(29);
   bag.aabb("grass", -160, -0.06, -160, 160, -0.01, 160);
-  bag.aabb("paver", -R - 3.2, -0.01, -R - 3.2, R + 3.2, 0.02, R + 3.2);
-  bag.aabb("lawn", -R - 2.6, 0.02, -R - 2.6, R + 2.6, 0.04, R + 2.6);
   bag.aabb("asphalt", -58, -0.01, -160, -44, 0.01, 160);
   bag.aabb("concrete", -44, 0, -160, -40, 0.15, 160);         // anden de la calle
-  bag.aabb("paver", -40, 0, -3.5, -R, 0.05, 3.5);             // acceso desde la calle
   for (let z = -150; z <= 150; z += 6) bag.aabb("white", -51.1, 0.011, z, -50.9, 0.015, z + 3); // línea de la vía
+
+  // árboles de la calle
+  for (let z = -80; z <= 80; z += 11) tree(bag, -42, z + rand() * 2, 2.0 + rand() * 0.6, rand);
+
+  // vegetación tropical alrededor del lote (fondo)
+  for (let i = 0; i < 150; i++) {
+    const a = rand() * Math.PI * 2, d = 50 + rand() * 70;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (x < -36 && x > -62) continue;                      // la calle queda libre
+    if (x > 34 && Math.abs(z) < 55 && d < 110) continue;   // frente abierto al este: no tapa las vistas
+    if (x > 34 && z < -34 && d < 95) continue;             // ni la vista de la esquina noreste
+    if (rand() < 0.45) palm(bag, x, z, 8 + rand() * 5, rand);
+    else tree(bag, x, z, 2.5 + rand() * 2.5, rand);
+  }
+}
+
+/** El paisajismo del proyecto terminado: deck, patio, piscina, cabana, palmeras y setos. */
+export function buildLandscape(bag) {
+  const rand = rng(23);
+
+  bag.aabb("paver", -R - 3.2, -0.01, -R - 3.2, R + 3.2, 0.02, R + 3.2);
+  bag.aabb("lawn", -R - 2.6, 0.02, -R - 2.6, R + 2.6, 0.04, R + 2.6);
+  bag.aabb("paver", -40, 0, -3.5, -R, 0.05, 3.5);             // acceso desde la calle
 
   // patio: deck en adoquín claro con franjas de césped junto a las alas
   bag.aabb("paver", IN_W, 0.02, IN_N, R + 3.2, 0.06, IN_S);
@@ -136,23 +154,9 @@ export function buildSite(bag) {
   }
   for (let z = -26; z <= 26; z += 13) if (Math.abs(z) > 4) palm(bag, -R - 5, z, 8 + rand() * 2, rand);
 
-  // árboles de la calle
-  for (let z = -80; z <= 80; z += 11) tree(bag, -42, z + rand() * 2, 2.0 + rand() * 0.6, rand);
-
-  // vegetación tropical alrededor del lote (fondo)
-  for (let i = 0; i < 150; i++) {
-    const a = rand() * Math.PI * 2, d = 50 + rand() * 70;
-    const x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (x < -36 && x > -62) continue;                      // la calle queda libre
-    if (x > 34 && Math.abs(z) < 55 && d < 110) continue;   // frente abierto al este: no tapa las vistas
-    if (x > 34 && z < -34 && d < 95) continue;             // ni la vista de la esquina noreste
-    if (rand() < 0.45) palm(bag, x, z, 8 + rand() * 5, rand);
-    else tree(bag, x, z, 2.5 + rand() * 2.5, rand);
-  }
   // setos bajos y flores en el borde del lote
   for (let i = -R; i <= R; i += 2.2) {
     shrub(bag, i, 0, -R - 2.2, 0.7, rand() < 0.3 ? "flower" : "hedge");
     shrub(bag, i, 0, R + 2.2, 0.7, rand() < 0.3 ? "flower" : "hedge");
   }
-  m4.identity();
 }

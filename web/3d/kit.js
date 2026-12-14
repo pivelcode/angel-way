@@ -30,6 +30,16 @@ export class Bag {
     this.box(key, [x1 - x0, y1 - y0, z1 - z0], [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]);
   }
 
+  /** barra (tubo de 6 caras) entre dos puntos: andamios y celosías de la grúa */
+  rod(key, p1, p2, r = 0.03) {
+    const a = new THREE.Vector3(...p1), b = new THREE.Vector3(...p2);
+    const d = b.clone().sub(a);
+    const g = new THREE.CylinderGeometry(r, r, d.length(), 6);
+    q.setFromUnitVectors(up, d.normalize());
+    m4.compose(a.add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1));
+    this.geo(key, g, m4);
+  }
+
   geo(key, g, matrix) {
     if (matrix) g.applyMatrix4(matrix);
     this.put(key, g);
@@ -40,7 +50,9 @@ export class Bag {
     for (const [key, list] of this.parts) {
       const mat = materials[key];
       if (!mat) throw new Error(`falta el material «${key}»`);
-      const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
+      const geo = mergeGeometries(list, false);
+      if (mat.map?.userData.tile) worldUV(geo, mat.map.userData.tile);
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.name = key;
       mesh.castShadow = shadows && !mat.transparent;
       mesh.receiveShadow = shadows;
@@ -94,6 +106,25 @@ export class Face {
     m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
     this.bag.geo(key, g, m4);
   }
+}
+
+/**
+ * UV desde la posición en el mundo (proyección por caja): cada cara toma las dos
+ * coordenadas del plano en que mira, divididas por el tamaño del mosaico en metros.
+ * Así una textura se ve a la misma escala en una caja de 1 m y en una de 60 m.
+ */
+export function worldUV(geo, tile) {
+  const p = geo.attributes.position, n = geo.attributes.normal;
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    let u, v;
+    if (ay >= ax && ay >= az) { u = p.getX(i); v = p.getZ(i); }
+    else if (ax >= az) { u = p.getZ(i); v = p.getY(i); }
+    else { u = p.getX(i); v = p.getY(i); }
+    uv[i * 2] = u / tile; uv[i * 2 + 1] = v / tile;
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 }
 
 /** generador pseudoaleatorio con semilla: el modelo sale igual siempre */
