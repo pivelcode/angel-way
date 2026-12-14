@@ -24,6 +24,7 @@ Saldo de la cuenta al iniciar (14-dic-2026): 1.490 (1.390 renovables y 100 adici
 ## Bitácora
 
 G1: Andrés aprobó las 5 imágenes y fusionó el PR 2 el 14-dic-2026, y dio la orden de seguir con los clips. Falta la revisión del cliente.
+Camilo aprobó la calidad de las imágenes y los clips después de A-09, así que G1 queda cerrada por el equipo. Falta la revisión del cliente.
 
 | Fecha | Tarea | Llamada (herramienta, modelo, parámetros) | Créditos | Acumulado | Resultado (aprobada, repetir o descartada) |
 |---|---|---|---:|---:|---|
