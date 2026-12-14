@@ -2,20 +2,22 @@
 
 Los campos con **(obligatorio)** bloquean la puerta G0. Lo que no se sepa se deja como `PENDIENTE: <a quién se le preguntó y cuándo>`. No guardes aquí teléfonos, correos ni documentos personales del cliente.
 
+Para la reunión con el cliente hay un guion con estas preguntas en `docs/plantillas/presentacion-cliente.md`.
+
 ## Proyecto
-- Nombre comercial **(obligatorio):**
-- Desarrollador o promotor (empresa) **(obligatorio):**
-- Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar:
+- Nombre comercial **(obligatorio):** Angel Way Apartments, según el PDF de Baena. Falta que el cliente lo confirme.
+- Desarrollador o promotor (empresa) **(obligatorio):** Inversiones Palmaria (Colombia), de Eduardo Miranda. PENDIENTE: la empresa que figura en EE. UU. (Camilo, 2026-12-14).
+- Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar: Orlando, Florida (lo dijo el cliente). PENDIENTE: si se publica la dirección.
 - Mercado y público (quién compra o arrienda: familias, retirados, inversionistas, renta…) **(obligatorio):**
 - ¿Venta o arriendo?
 - Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.):
-- Amenidades confirmadas (piscina, cabana, gimnasio, parqueadero, etc.) **(obligatorio):**
+- Amenidades confirmadas (piscina, cabana, gimnasio, parqueadero, etc.) **(obligatorio):** en los planos salen piscina, cabana de baños, lobby y patio. PENDIENTE: que el cliente confirme y diga si hay más.
 - Fecha de lanzamiento o de la presentación **(obligatorio):**
 
 ## Web
 - Idioma: EN, ES o ambos **(obligatorio):**
 - Unidades: ft² o m²:
-- Acción principal (agendar visita, lista de espera, WhatsApp, formulario) **(obligatorio):**
+- Acción principal (agendar visita, lista de espera, WhatsApp, formulario) **(obligatorio):** para la presentación, llamada directa a Eduardo; el número está solo en `media/manifest.local.json`, que no se sube. PENDIENTE: el canal para el sitio publicado.
 - ¿Dominio propio? ¿Cuál?
 - Leyenda legal exigida por el cliente, si tiene una:
 
