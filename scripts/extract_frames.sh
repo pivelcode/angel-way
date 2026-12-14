@@ -4,6 +4,8 @@
 #   móvil:      <carpeta>/m/%03d.webp, recorte centrado 9:16 a tamaño nativo
 #               (432x768 desde un clip 768p: agrandar a 720x1280 solo suma peso)
 # Calidad WebP: QD (escritorio) y QM (móvil), 60 por defecto. Ver docs/02 §Frames.
+# Recorte: END_FRAME=N usa solo los primeros N frames del clip original
+# (antes de bajar a 12 fps). Los recortes acordados están en scripts/extract_c1.sh.
 # Si ffmpeg no trae libwebp, saca PNG temporales y los convierte con Pillow.
 set -euo pipefail
 
@@ -30,8 +32,9 @@ command -v ffmpeg >/dev/null || { echo "error: falta ffmpeg (brew install ffmpeg
 here="$(cd "$(dirname "$0")" && pwd)"
 py="$here/../.venv/bin/python"; [[ -x "$py" ]] || py="python3"
 
-vf_d="fps=${fps},scale='min(1366,iw)':-2:flags=lanczos"  # nativo, sin agrandar
-vf_m="fps=${fps},crop=trunc(ih*9/16/2)*2:ih"
+trim=""; [[ -n "${END_FRAME:-}" ]] && trim="trim=end_frame=${END_FRAME},setpts=PTS-STARTPTS,"
+vf_d="${trim}fps=${fps},scale='min(1366,iw)':-2:flags=lanczos"  # nativo, sin agrandar
+vf_m="${trim}fps=${fps},crop=trunc(ih*9/16/2)*2:ih"
 qd="${QD:-60}"; qm="${QM:-60}"
 
 rm -rf "$out/d" "$out/m"

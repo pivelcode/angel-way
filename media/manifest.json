@@ -114,7 +114,7 @@
       "to": "k2",
       "transition": "frames",
       "fps": 12,
-      "count": 54,
+      "count": 37,
       "pattern": {
         "desktop": "media/c1/t1/d/%03d.webp",
         "mobile": "media/c1/t1/m/%03d.webp"
@@ -122,8 +122,8 @@
       "clip": "media/c1/t1/clip-768.mp4",
       "status": "draft",
       "bytes": {
-        "desktop": 7363796,
-        "mobile": 2764742
+        "desktop": 4954768,
+        "mobile": 1833098
       }
     },
     {
@@ -133,7 +133,7 @@
       "to": "k3",
       "transition": "frames",
       "fps": 12,
-      "count": 54,
+      "count": 43,
       "pattern": {
         "desktop": "media/c1/t2/d/%03d.webp",
         "mobile": "media/c1/t2/m/%03d.webp"
@@ -141,8 +141,8 @@
       "clip": "media/c1/t2/clip-768.mp4",
       "status": "draft",
       "bytes": {
-        "desktop": 7020846,
-        "mobile": 2580290
+        "desktop": 5548442,
+        "mobile": 2040736
       }
     },
     {
@@ -169,7 +169,7 @@
     {
       "id": "drone",
       "camera": "c3",
-      "src": "media/c3/dron-768.mp4",
+      "src": "media/c3/dron-web.mp4",
       "poster": "media/c3/base.jpg"
     }
   ],

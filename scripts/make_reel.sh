@@ -2,13 +2,16 @@
 # C-09 · Reel 9:16 con ffmpeg, sin créditos de vidIQ.
 # Une T1, T2 y T3 con el dron, recortados al centro a 1080x1920 y a 30 fps,
 # con fundidos de 0,3 s, la música de A-08 y la leyenda legal abajo.
+# Usa los mismos recortes que la web (A-09, docs/qa/fidelidad.md):
+# T1 frames 0–73, T2 0–84, T3 completo y dron 0–155 (6,5 s).
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Uso: scripts/make_reel.sh [salida.mp4] [segundos=20]
+Uso: scripts/make_reel.sh [salida.mp4] [segundos]
 
-Por defecto escribe media/reel/angel-way-reel.mp4 de 20 s (H.264, CRF 20,
+Por defecto escribe media/reel/angel-way-reel.mp4 con el largo de los clips
+recortados (unos 16,7 s), o menos si se pasan segundos (H.264, CRF 20,
 AAC). Lee media/c1/t1..t3/clip-768.mp4, media/c3/dron-768.mp4 y
 media/reel/musica.mp3. Sin música, sale en silencio. La leyenda se toma de
 LEGEND (por defecto «Artist's rendering. For illustrative purposes only.»).
@@ -18,7 +21,7 @@ EOF
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="${1:-$root/media/reel/angel-way-reel.mp4}"
-total="${2:-20}"
+max="${2:-}"
 default_legend="Artist's rendering. For illustrative purposes only."
 legend="${LEGEND:-$default_legend}"
 fade=0.3
@@ -27,6 +30,7 @@ py="$root/.venv/bin/python"; [[ -x "$py" ]] || py="python3"
 clips=("$root/media/c1/t1/clip-768.mp4" "$root/media/c1/t2/clip-768.mp4"
        "$root/media/c1/t3/clip-768.mp4" "$root/media/c3/dron-768.mp4")
 for c in "${clips[@]}"; do [[ -f "$c" ]] || { echo "error: falta $c" >&2; exit 1; }; done
+ends=(74 85 "" 156)   # frames a usar de cada clip (24 fps); vacío = completo
 music="$root/media/reel/musica.mp3"
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -57,8 +61,13 @@ PY
 # Filtro: cada clip a 1080x1920/30 fps y fundidos encadenados
 filter=""; prev=""; offset=0
 for i in "${!clips[@]}"; do
-  filter+="[$i:v]crop=trunc(ih*9/16/2)*2:ih,scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1[v$i];"
-  d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "${clips[$i]}")
+  cut=""; d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "${clips[$i]}")
+  if [[ -n "${ends[$i]}" ]]; then
+    cut="trim=end_frame=${ends[$i]},setpts=PTS-STARTPTS,"
+    r=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "${clips[$i]}")
+    d=$(echo "${ends[$i]} / ($r)" | bc -l)
+  fi
+  filter+="[$i:v]${cut}crop=trunc(ih*9/16/2)*2:ih,scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1[v$i];"
   if [[ $i -eq 0 ]]; then prev="v0"; offset=$(echo "$d - $fade" | bc -l)
   else
     filter+="[$prev][v$i]xfade=transition=fade:duration=$fade:offset=$offset[x$i];"
@@ -66,6 +75,8 @@ for i in "${!clips[@]}"; do
   fi
 done
 n=${#clips[@]}
+total=$(echo "$offset + $fade" | bc -l)
+if [[ -n "$max" ]] && (( $(echo "$max < $total" | bc -l) )); then total="$max"; fi
 filter+="[$prev][$n:v]overlay=0:0,trim=0:$total,setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.4,fade=t=out:st=$(echo "$total - 0.6" | bc -l):d=0.6[v]"
 
 inputs=(); for c in "${clips[@]}"; do inputs+=(-i "$c"); done

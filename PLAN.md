@@ -196,7 +196,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-02 | Material de Baena | Camilo | — | — | Pendiente |
 | C-03 | Derechos de uso | Camilo | — | — | Pendiente |
 | C-04 | Web | Camilo | S-01 | — | En revisión (con la media real) |
-| C-05 | Scripts | Camilo | S-01 | — | En revisión (frames de T1–T3 extraídos; peso pasado, ver docs/02) |
+| C-05 | Scripts | Camilo | S-01 | — | En revisión (frames de T1–T3 con los recortes de A-09; peso pasado, ver docs/02) |
 | C-06 | QA | Camilo | C-04, A-06 | — | Pendiente |
 | C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
 | C-08 | Staging | Camilo | C-04 | — | Pendiente |
