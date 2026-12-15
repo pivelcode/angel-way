@@ -14,7 +14,7 @@ export class Sequence {
    * @param {object} manifest
    * @param {{root: string, camera: string, onStage?: (id: string) => void}} opts
    */
-  constructor(canvas, manifest, { root, camera, onStage }) {
+  constructor(canvas, manifest, { root, camera, onStage, hold }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.frac = 0;
@@ -47,6 +47,7 @@ export class Sequence {
     const last = manifest.sequences.filter((s) => s.camera === camera).at(-1);
     this.stageAt.push({ id: last.to, step: this.steps.length - 1 });
 
+    this.hold = !!hold;
     this.images = new Map();  // src → HTMLImageElement cargada
     this.pending = new Set();
     this.queue = [];
@@ -98,7 +99,11 @@ export class Sequence {
     this.#pump();
   }
 
+  // hold: no carga frames hasta release() (así la pantalla de carga no compite con la foto de portada)
+  release() { this.hold = false; this.#pump(); }
+
   #pump() {
+    if (this.hold) return;
     while (this.pending.size < MAX_PARALLEL && this.queue.length) {
       const src = this.queue.shift();
       if (this.images.has(src) || this.pending.has(src)) continue;

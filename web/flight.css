@@ -77,13 +77,6 @@
 @keyframes tour-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); } 70%, 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); } }
 
 /* barra: capítulo actual y, dentro del recorrido, la parada */
-.bar__where { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 400 10.5px/1 var(--font-text); letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
-.bar__where b { font: 300 15px/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-.bar__where #where-s { display: none; opacity: .65; }
-.bar__where.has-sub #where-s { display: inline; }
-.bar__where.has-sub #where-s::before { content: "—"; margin-right: 12px; opacity: .6; }
-.bar .nav a[aria-current="location"] { opacity: 1; }
-.bar .nav a[aria-current="location"]::after { transform: none; }
 
 /* número de capítulo delante de cada eyebrow */
 .chap { margin-right: 14px; font-variant-numeric: tabular-nums; opacity: .55; }
@@ -101,12 +94,9 @@
   .tour__stops button span { display: none; }
   .tour__box { bottom: calc(var(--gap) + 60px); }
   .tour__n { font-size: clamp(42px, 12vw, 64px); }
-  .bar__where #where-t { display: none; }
-  .bar__where.has-sub #where-s::before { display: none; }
-}
+  }
 @media (prefers-reduced-motion: reduce) {
   .tour__box, .tour__k, .tour__d, .flight__ui { transition: none; }
   .tour__n .c, .tour__pin-l i::after { animation: none; }
 }
-.bar__where { margin-left: 28px; padding-left: 28px; border-left: 1px solid rgba(127, 127, 127, .4); }
 .flight__gl { position: absolute; inset: 0; width: 100%; height: 100%; }

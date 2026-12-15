@@ -54,3 +54,9 @@ La web ya no muestra PENDIENTE en estos textos. Todos describen lo que dice el P
 `contact.title` y `contact.body` ya están escritos, sin datos inventados («Agenda una presentación privada»).
 
 Sigue en PENDIENTE `contact.href`, el canal público de ventas (correo, teléfono o WhatsApp), que debe dar el cliente (C-01). Mientras falte, la web oculta la sección de contacto y su enlace del menú, y cierra con la marca: el visitante nunca ve un texto pendiente. Para las presentaciones se pone en `media/manifest.local.json` (no se sube a git). Cuando el cliente lo apruebe, va en `media/manifest.json` y la sección aparece sola.
+
+Excepción pedida por Andrés en C-12: para que el cierre no se vea a medio terminar, `contact.href` lleva por ahora un correo **de ejemplo** (`ventas@angelwayapartments.com`), junto con el horario «Lunes a sábado · 9:00 a 18:00» y «Con cita previa». No están confirmados por el cliente ni se verificó que el dominio sea suyo. Hay que reemplazarlos por el canal real (o volver a `PENDIENTE`, y la sección se oculta sola) antes de mostrar el sitio a compradores.
+
+## Marca (C-12)
+- Angel Way no tiene logotipo propio en el PDF de Baena: en la portada el nombre va en Montserrat Light, en mayúsculas. La barra de la web usa esa misma tipografía. PENDIENTE: preguntar al cliente si hay logotipo del proyecto o de Inversiones Palmaria.
+- El logotipo de Baena Architecture (`media/marca/baena-architecture.png`) sale de la página 1 del PDF y se usa como crédito en la portada y el pie. Entra en la autorización de Baena de C-03.
