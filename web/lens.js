@@ -13,6 +13,8 @@ const FRAG = `
 precision highp float;
 varying vec2 v;
 uniform sampler2D tex;
+uniform sampler2D half_;   // el mismo lienzo a 1/2 y a 1/8: desenfocar desde copias ya suavizadas no deja grano
+uniform sampler2D eighth;
 uniform vec2 res;        // tamaño del lienzo en px
 uniform float tilt;      // 0–1, fuerza del efecto maqueta
 uniform float focus;     // y del centro de la franja nítida (0 abajo, 1 arriba)
@@ -27,30 +29,27 @@ uniform float warm;      // tono: luces cálidas, sombras frías
 uniform float motion;    // desenfoque vertical por velocidad de scroll, en px
 uniform float sharp;     // C-13: enfoque (máscara de desenfoque), 0 = apagado
 uniform float sharpR;    // radio del enfoque en px del lienzo: lo que mide un pixel de la imagen original
-uniform float seed;
-
-float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
 
 void main() {
   vec2 px = 1.0 / res;
   vec2 c = v - 0.5;
-  float rot = hash(gl_FragCoord.xy) * 6.2831;   // gira el patrón de muestras en cada pixel: sin bandas
 
   // 1. tilt-shift: el radio crece al alejarse de la franja de foco (arriba y abajo)
   float d = max(0.0, abs(v.y - focus) - band) / max(0.001, 1.0 - band);
   float r = tilt * smoothstep(0.0, 0.85, d) * 18.0 * (res.y / 1600.0);
   vec3 col = vec3(0.0);
+  vec3 crisp = texture2D(tex, v).rgb;
   if (r + motion < 0.6) {
-    col = texture2D(tex, v).rgb;
+    col = crisp;
   } else {
     for (int i = 0; i < 20; i++) {
       float fi = float(i);
-      float a = fi * 2.39996 + rot;
+      float a = fi * 2.39996;
       float rr = sqrt((fi + 0.5) / 20.0);
       vec2 o = vec2(cos(a), sin(a)) * rr * r + vec2(0.0, (fi / 19.0 - 0.5) * motion);
-      col += texture2D(tex, v + o * px).rgb;
+      col += texture2D(half_, v + o * px).rgb;
     }
-    col /= 20.0;
+    col = mix(crisp, col / 20.0, smoothstep(0.6, 3.0, r + motion));
   }
 
   // 1b. C-13: los frames (1344 px) se amplían en pantalla; un enfoque suave a la escala de un pixel
@@ -76,9 +75,9 @@ void main() {
     float R = 0.028 * res.y;
     for (int i = 0; i < 16; i++) {
       float fi = float(i);
-      float a = fi * 2.39996 + rot;
+      float a = fi * 2.39996;
       float rr = sqrt((fi + 0.5) / 16.0);
-      vec3 s = texture2D(tex, v + vec2(cos(a), sin(a)) * rr * R * px).rgb;
+      vec3 s = texture2D(eighth, v + vec2(cos(a), sin(a)) * rr * R * px).rgb;
       glow += max(s - thresh, 0.0);
     }
     glow = glow / 16.0 / max(0.001, 1.0 - thresh);
@@ -126,16 +125,35 @@ export function createLens(source, target) {
   const loc = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const textures = [0, 1, 2].map((unit) => {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  });
+  const upload = (unit, cv) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cv);
+  };
+  // copias a 1/2, 1/4 y 1/8: cada una promedia la anterior
+  const chain = [2, 4, 8].map((div) => { const cv = document.createElement('canvas'); return { div, cv, cx: cv.getContext('2d') }; });
+  const shrink = () => {
+    let from = source;
+    for (const { div, cv, cx } of chain) {
+      const w = Math.ceil(source.width / div), h = Math.ceil(source.height / div);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      cx.drawImage(from, 0, 0, w, h);
+      from = cv;
+    }
+  };
   const u = {};
-  ['tex', 'res', 'seed', ...Object.keys(LOOK)].forEach((k) => { u[k] = gl.getUniformLocation(prog, k); });
-  let seed = 0;
+  ['tex', 'half_', 'eighth', 'res', ...Object.keys(LOOK)].forEach((k) => { u[k] = gl.getUniformLocation(prog, k); });
 
   return {
     /** Procesa el lienzo fuente con los parámetros dados (los que falten salen de LOOK). */
@@ -145,13 +163,15 @@ export function createLens(source, target) {
         target.width = source.width; target.height = source.height;
       }
       gl.viewport(0, 0, target.width, target.height);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
-      gl.uniform1i(u.tex, 0);
+      shrink();
+      upload(0, source); upload(1, chain[0].cv); upload(2, chain[2].cv);
+      gl.uniform1i(u.tex, 0); gl.uniform1i(u.half_, 1); gl.uniform1i(u.eighth, 2);
       gl.uniform2f(u.res, target.width, target.height);
-      gl.uniform1f(u.seed, (seed = (seed + 0.37) % 10));
       const p = { ...LOOK, ...look };
       // radio = lo que mide en el lienzo un pixel de la imagen; sin dato, se asume un frame de 1344 px
       p.sharpR = Math.max(1, p.sharpR || target.width / 1344);
+      // los frames de 2304 px ya vienen nítidos: solo un toque, sin halos en los bordes
+      if (p.sharpR < 1.6) p.sharp *= 0.4;
       Object.keys(LOOK).forEach((k) => gl.uniform1f(u[k], p[k]));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
