@@ -25,6 +25,8 @@ uniform float sat;       // saturación (1 = igual)
 uniform float con;       // contraste (1 = igual)
 uniform float warm;      // tono: luces cálidas, sombras frías
 uniform float motion;    // desenfoque vertical por velocidad de scroll, en px
+uniform float sharp;     // C-13: enfoque (máscara de desenfoque), 0 = apagado
+uniform float sharpR;    // radio del enfoque en px del lienzo: lo que mide un pixel de la imagen original
 uniform float seed;
 
 float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
@@ -49,6 +51,18 @@ void main() {
       col += texture2D(tex, v + o * px).rgb;
     }
     col /= 20.0;
+  }
+
+  // 1b. C-13: los frames (1344 px) se amplían en pantalla; un enfoque suave a la escala de un pixel
+  // de origen devuelve el borde a ventanas, barandas y palmeras. Se apaga donde la maqueta o la
+  // velocidad desenfocan a propósito, y el tope evita realzar el ruido del AVIF.
+  float sk = sharp * (1.0 - smoothstep(0.0, 4.0, r + motion));
+  if (sk > 0.0) {
+    vec2 s = px * sharpR;
+    vec3 m0 = texture2D(tex, v).rgb;
+    vec3 b = texture2D(tex, v + vec2(s.x, 0.0)).rgb + texture2D(tex, v - vec2(s.x, 0.0)).rgb
+           + texture2D(tex, v + vec2(0.0, s.y)).rgb + texture2D(tex, v - vec2(0.0, s.y)).rgb;
+    col += clamp(m0 - b * 0.25, -0.12, 0.12) * sk;
   }
 
   // 2. aberración cromática: rojo y azul se separan un poco hacia los bordes
@@ -87,7 +101,7 @@ void main() {
 
 export const LOOK = {
   // valores de partida, cerca de un render «crudo» pasado por postproducción
-  tilt: 0, focus: 0.45, band: 0.14, bloom: 0.35, thresh: 0.62, vig: 0.42, ca: 1, sat: 1.08, con: 1.06, warm: 1, motion: 0,
+  tilt: 0, focus: 0.45, band: 0.14, bloom: 0.35, thresh: 0.62, vig: 0.42, ca: 0, sat: 1.08, con: 1.06, warm: 1, motion: 0, sharp: 0.7, sharpR: 0,
 };
 
 export function createLens(source, target) {
@@ -136,6 +150,8 @@ export function createLens(source, target) {
       gl.uniform2f(u.res, target.width, target.height);
       gl.uniform1f(u.seed, (seed = (seed + 0.37) % 10));
       const p = { ...LOOK, ...look };
+      // radio = lo que mide en el lienzo un pixel de la imagen; sin dato, se asume un frame de 1344 px
+      p.sharpR = Math.max(1, p.sharpR || target.width / 1344);
       Object.keys(LOOK).forEach((k) => gl.uniform1f(u[k], p[k]));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },

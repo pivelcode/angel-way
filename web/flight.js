@@ -3,7 +3,7 @@
 // scroll mueve un solo dron sin cortes del aire al lobby; la última parada es una fija que entra con
 // cortina. Al empezar, una ventana se abre hasta pantalla completa (mismo gesto que la secuencia).
 // Textos en media/manifest.json: tour.<id>.k/n/d y tour.pin.<id> (C-07 los revisa).
-import { reduced, clamp, scrollToY } from './motion.js';
+import { reduced, clamp, damp, scrollToY } from './motion.js';
 import { createLens } from './lens.js';
 
 const STILL = { s: 1, x: .5, y: .5 };
@@ -39,7 +39,8 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   glc.className = 'flight__gl';
   glc.setAttribute('aria-hidden', 'true');
   canvas.after(glc);
-  const lens = reduced ? null : createLens(canvas, glc);
+  // C-13: sin lente en pantallas táctiles: es lo que más le cuesta a un teléfono
+  const lens = reduced || document.documentElement.classList.contains('is-touch') ? null : createLens(canvas, glc);
   if (lens) canvas.style.visibility = 'hidden'; else glc.remove();
   const win = q('.flight__win');
   const pinsEl = q('.flight__pins');
@@ -147,6 +148,15 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     if (s.still) return ready(s.still);
     return frameImg(s, Math.round(playK(s, k) * (s.frames.n - 1)));
   }
+  // C-13: frame de encima para mezclar entre dos frames vecinos según la fracción del avance
+  function blendFor(s, k) {
+    if (s.still) return null;
+    const f = playK(s, k) * (s.frames.n - 1);
+    const a = Math.floor(f), t = f - a;
+    if (t < 0.02 || a + 1 >= s.frames.n) return null;
+    const A = ready(framePath(s, a)), B = ready(framePath(s, a + 1));
+    return A && B ? { A, B, t } : null;
+  }
   function locate(p) {
     let acc = 0;
     const tg = p * totalW;
@@ -162,7 +172,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   const yFor = (p) => section.getBoundingClientRect().top + scrollY + ((OPEN + p * totalW) / total()) * (section.offsetHeight - H);
 
   // ---------- dibujo ----------
-  let current = -1, progress = 0, target = 0, open = 0;
+  let current = -1, progress = 0, target = 0, open = 0, pxScale = 0;
   const par = { x: 0, y: 0, tx: 0, ty: 0 };
   function draw() {
     const { i, k } = locate(progress);
@@ -170,7 +180,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     const next = SHOTS[i + 1];
     const fade = next && !next.join && k > 1 - FADE ? (k - (1 - FADE)) / FADE : 0;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'low';   // C-13: «high» cuesta mucho al ampliar; las imágenes siempre se agrandan
     ctx.fillStyle = '#0b0f16';
     ctx.fillRect(0, 0, W, H);
     const f = ease(fade);
@@ -181,7 +191,14 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       const cam = camAt(L.s, L.k);
       cam.s *= L.z;
       const r = place(im, cam, par);
-      ctx.drawImage(im, r.dx, r.dy + offY, r.dw, r.dh);
+      pxScale = (r.dw / im.naturalWidth) * DPR;   // radio de enfoque de la lente (C-13)
+      const bl = blendFor(L.s, L.k);
+      if (bl) {
+        ctx.drawImage(bl.A, r.dx, r.dy + offY, r.dw, r.dh);
+        ctx.globalAlpha = bl.t;
+        ctx.drawImage(bl.B, r.dx, r.dy + offY, r.dw, r.dh);
+        ctx.globalAlpha = 1;
+      } else ctx.drawImage(im, r.dx, r.dy + offY, r.dw, r.dh);
       return { ...r, dy: r.dy + offY };
     };
     // al abrir, la imagen llega un poco acercada y se asienta
@@ -243,9 +260,10 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       const b = next && fade > 0 ? L(next, 0) : a;
       const speed = Math.abs(target - progress) * totalW;          // pantallas que faltan por recorrer
       lens.render({
-        tilt: lerp(a.tilt, b.tilt, f) * (0.35 + 0.65 * open),
+        tilt: lerp(a.tilt, b.tilt, f) * (0.35 + 0.65 * open) * 0.5,   // C-13: maqueta más suave
         bloom: lerp(a.bloom, b.bloom, f),
-        motion: Math.min(14, speed * 60) * (W / 1500),
+        motion: Math.min(5, speed * 25) * (W / 1500),
+        sharpR: pxScale,
         vig: 0.42 + 0.25 * (1 - open),
         // la maqueta se ve más «de juguete» con algo más de color y contraste
         sat: 1.04 + 0.1 * lerp(a.tilt, b.tilt, f), con: 1.04 + 0.05 * lerp(a.tilt, b.tilt, f),
@@ -270,7 +288,10 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     section.classList.toggle('is-open', open > 0.98);
     dirty = true;
   }
-  function loop() {
+  let lastT = 0;
+  function loop(t = performance.now()) {
+    const dt = lastT ? t - lastT : 1000 / 60;
+    lastT = t;
     // visibilidad medida en cada cuadro: no depende de un IntersectionObserver
     const rr = section.getBoundingClientRect();
     inView = rr.bottom > -100 && rr.top < innerHeight + 100;
@@ -278,10 +299,10 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     if (inView) {
       update();
       if (!reduced) {
-        par.x += (par.tx - par.x) * 0.08; par.y += (par.ty - par.y) * 0.08;
+        const kp = damp(0.08, dt); par.x += (par.tx - par.x) * kp; par.y += (par.ty - par.y) * kp;
         if (Math.abs(par.tx - par.x) > 0.1 || Math.abs(par.ty - par.y) > 0.1) dirty = true;
       }
-      if (Math.abs(target - progress) > 0.00005) progress += (target - progress) * 0.14; else progress = target;
+      if (Math.abs(target - progress) > 0.00005) progress += (target - progress) * damp(0.16, dt); else progress = target;
       if (dirty) { dirty = false; draw(); }
     }
     requestAnimationFrame(loop);
