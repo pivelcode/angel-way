@@ -320,7 +320,8 @@ if (seq) {
   seqGl.id = 'seq-gl';
   seqGl.setAttribute('aria-hidden', 'true');
   $('#seq-canvas').after(seqGl);
-  seqLens = createLens($('#seq-canvas'), seqGl);
+  // C-13: en el teléfono la lente (hasta 40 muestras por pixel en cada cuadro) hace que el scroll se trabe; va sin ella
+  seqLens = touch ? null : createLens($('#seq-canvas'), seqGl);
   if (seqLens) $('#seq-canvas').style.visibility = 'hidden'; else seqGl.remove();
 }
 // el plano (k0) va sin lente; de noche (k4) las ventanas brillan
@@ -524,7 +525,7 @@ onFrame(({ y, v, dt }) => {
     seqCanvas.style.transform = `scale(${(1.16 - 0.06 * open - 0.1 * seqNow).toFixed(4)})`;
     if (seqLens) {
       seqGl.style.transform = seqCanvas.style.transform;
-      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), motion: Math.min(4, Math.abs(target - seqNow) * 150) * (innerWidth / 1500) });
+      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), sharpR: seq.pxScale || 0, motion: Math.min(4, Math.abs(target - seqNow) * 150) * (innerWidth / 1500) });
     }
   }
 

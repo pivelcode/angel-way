@@ -39,7 +39,8 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   glc.className = 'flight__gl';
   glc.setAttribute('aria-hidden', 'true');
   canvas.after(glc);
-  const lens = reduced ? null : createLens(canvas, glc);
+  // C-13: sin lente en pantallas táctiles: es lo que más le cuesta a un teléfono
+  const lens = reduced || document.documentElement.classList.contains('is-touch') ? null : createLens(canvas, glc);
   if (lens) canvas.style.visibility = 'hidden'; else glc.remove();
   const win = q('.flight__win');
   const pinsEl = q('.flight__pins');
@@ -171,7 +172,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   const yFor = (p) => section.getBoundingClientRect().top + scrollY + ((OPEN + p * totalW) / total()) * (section.offsetHeight - H);
 
   // ---------- dibujo ----------
-  let current = -1, progress = 0, target = 0, open = 0;
+  let current = -1, progress = 0, target = 0, open = 0, pxScale = 0;
   const par = { x: 0, y: 0, tx: 0, ty: 0 };
   function draw() {
     const { i, k } = locate(progress);
@@ -190,6 +191,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       const cam = camAt(L.s, L.k);
       cam.s *= L.z;
       const r = place(im, cam, par);
+      pxScale = (r.dw / im.naturalWidth) * DPR;   // radio de enfoque de la lente (C-13)
       const bl = blendFor(L.s, L.k);
       if (bl) {
         ctx.drawImage(bl.A, r.dx, r.dy + offY, r.dw, r.dh);
@@ -261,6 +263,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
         tilt: lerp(a.tilt, b.tilt, f) * (0.35 + 0.65 * open) * 0.5,   // C-13: maqueta más suave
         bloom: lerp(a.bloom, b.bloom, f),
         motion: Math.min(5, speed * 25) * (W / 1500),
+        sharpR: pxScale,
         vig: 0.42 + 0.25 * (1 - open),
         // la maqueta se ve más «de juguete» con algo más de color y contraste
         sat: 1.04 + 0.1 * lerp(a.tilt, b.tilt, f), con: 1.04 + 0.05 * lerp(a.tilt, b.tilt, f),

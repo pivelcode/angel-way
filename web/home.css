@@ -369,3 +369,11 @@ html.is-touch .hero__media, html.is-touch .flight__win, html.is-touch .seq__fram
 .seq__build { position: absolute; z-index: 3; right: var(--gap); bottom: calc(var(--gap) + 64px); display: none; opacity: var(--open, 0); }
 .seq[data-stage="k2"] .seq__build { display: inline-flex; }
 @media (max-width: 720px) { .seq__build { bottom: calc(var(--gap) + 120px); left: var(--gap); right: auto; } }
+
+/* C-13 · teléfono: textos que se montaban unos sobre otros */
+@media (max-width: 760px) {
+  /* secuencia: el título del capítulo y el contador van en dos líneas; la leyenda baja junto a la etapa */
+  .seq__overlay { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .seq .legal--on-image { top: auto; bottom: calc(var(--gap) + 34px); right: var(--gap); left: auto; }
+  .seq__stage { bottom: calc(var(--gap) + 58px); }
+}

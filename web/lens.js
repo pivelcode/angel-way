@@ -150,8 +150,8 @@ export function createLens(source, target) {
       gl.uniform2f(u.res, target.width, target.height);
       gl.uniform1f(u.seed, (seed = (seed + 0.37) % 10));
       const p = { ...LOOK, ...look };
-      // sin radio explícito: un pixel de un frame de 1344 px de ancho, como mínimo un pixel del lienzo
-      if (!p.sharpR) p.sharpR = Math.max(1, target.width / 1344);
+      // radio = lo que mide en el lienzo un pixel de la imagen; sin dato, se asume un frame de 1344 px
+      p.sharpR = Math.max(1, p.sharpR || target.width / 1344);
       Object.keys(LOOK).forEach((k) => gl.uniform1f(u[k], p[k]));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },

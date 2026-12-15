@@ -160,6 +160,7 @@ export class Sequence {
   #cover(img) {
     const { canvas: c, ctx } = this;
     const scale = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+    this.pxScale = scale;   // px del lienzo por px de la imagen: radio de enfoque de la lente (C-13)
     const w = img.naturalWidth * scale;
     const h = img.naturalHeight * scale;
     ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
