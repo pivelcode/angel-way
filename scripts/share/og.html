@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8">
+<!-- Plantilla de las imágenes para compartir (1200×630). La arma scripts/share/build.py -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=block">
+<style>
+  *{margin:0;box-sizing:border-box} html,body{width:1200px;height:630px;overflow:hidden;background:#0b0f16}
+  .l{position:absolute;inset:0;width:1200px;height:630px}
+  h1{position:absolute;left:0;right:0;top:var(--ty,44px);text-align:center;color:#f6f0e4;font:300 var(--fs,212px)/1 "Cormorant Garamond";letter-spacing:-.035em;white-space:nowrap;text-shadow:0 0 60px rgba(255,214,150,.22)}
+  h1 em{font-style:italic;margin-left:.02em}
+  .shade{background:radial-gradient(34% 13% at 50% 90.5%,rgba(7,10,16,.72),transparent),linear-gradient(0deg,rgba(7,10,16,.94),rgba(7,10,16,.5) 16%,rgba(7,10,16,0) 36%),radial-gradient(75% 85% at 50% 48%,transparent 55%,rgba(5,7,11,.55))}
+  .frame{position:absolute;inset:22px;border:1px solid rgba(246,240,228,.34)}
+  .k{position:absolute;left:0;right:0;bottom:52px;text-align:center;color:#f6f0e4;font:400 19px/1 Montserrat;letter-spacing:.5em;text-indent:.5em;text-transform:uppercase}
+  .d{position:absolute;right:38px;bottom:34px;color:rgba(246,240,228,.62);font:400 10.5px/1 Montserrat}
+</style>
+<img class="l" src="bg.png"><h1 id="t"></h1><img class="l" src="fg.png"><div class="l shade"></div>
+<div class="frame"></div><p class="k" id="k"></p><p class="d">Imagen ilustrativa</p>
+<script>
+  const q=new URLSearchParams(location.search);t.innerHTML=q.get('t');k.textContent=q.get('k');
+  if(q.get('fs'))t.style.setProperty('--fs',q.get('fs')+'px'); if(q.get('ty'))t.style.setProperty('--ty',q.get('ty')+'px');
+</script>
