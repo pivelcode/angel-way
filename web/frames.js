@@ -2,7 +2,7 @@
 // Guarda los archivos comprimidos y solo tiene descomprimidos los que están cerca del punto del scroll:
 // un frame de 2304 px ocupa 12 MB abierto, y los 500 juntos no caben en memoria.
 
-/** 'm' vertical (720 px), 'h' alta (2304 px) o 'd' (1344 px, pantallas pequeñas o conexión lenta). */
+/** 'm' vertical (720 px), 'h' alta (2304 px) o 'd' (1920 px, pantallas pequeñas, tabletas o conexión lenta). */
 export function frameTier() {
   if (innerWidth / innerHeight < 0.8) return 'm';
   const net = navigator.connection;
@@ -29,7 +29,7 @@ export class FrameStore {
 
   load(url) {
     if (!this.loading.has(url)) {
-      this.loading.set(url, fetch(url).then((r) => (r.ok ? r.blob() : null), () => null).then((b) => {
+      this.loading.set(url, fetchBlob(url).then((b) => {
         this.blobs.set(url, b);
         this.#pump();
         return !!b;
@@ -64,6 +64,19 @@ export class FrameStore {
         .finally(() => { this.opening.delete(url); this.#pump(); });
     }
   }
+}
+
+// C-13: un corte de red no debe dejar el frame perdido hasta recargar; se reintenta dos veces
+async function fetchBlob(url) {
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 400 * i));
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.blob();
+      if (r.status < 500) return null;
+    } catch { /* sin red: se reintenta */ }
+  }
+  return null;
 }
 
 async function decode(blob) {

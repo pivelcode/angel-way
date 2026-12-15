@@ -3,7 +3,7 @@
 # Uso: scripts/upscale_frames.sh [tramo...]    (sin argumentos: todos)
 #   h/%03d.avif  pantallas grandes, 2304x1316 (la web los pide solo si la pantalla los aprovecha)
 #   m/%03d.avif  teléfono, 720x1280
-# d/ (1344x768) no se toca: es la versión para pantallas pequeñas o conexiones lentas.
+# d/ no se toca: es la versión para pantallas pequeñas o conexiones lentas (1920x1098, ampliada aparte con Real-ESRGAN en C-13).
 # Requiere macOS 26 con su modelo de superresolución ya descargado, ffmpeg y Pillow con AVIF.
 set -euo pipefail
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0; fi

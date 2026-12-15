@@ -116,7 +116,7 @@ Salida: `media/reel/angel-way-reel.mp4`, H.264, CRF 20, de 15 a 20 s, con la ley
 | Carpeta | Tamaño | Quién la usa |
 |---|---|---|
 | `h/` | 2304×1316 | pantallas que muestran más de 1500 px reales, sin ahorro de datos |
-| `d/` | 1344×768 | pantallas más pequeñas, tabletas o conexión lenta |
+| `d/` | 1920×1098, ampliada con Real-ESRGAN (C-13) | pantallas más pequeñas, tabletas o conexión lenta |
 | `m/` | 720×1280 | teléfono vertical |
 
 `h/` pesa unos 66 MB en total y queda fuera del presupuesto de abajo, que mide `d/`. Los frames se piden al acercarse a cada sección, y `web/frames.js` solo mantiene abiertos los que están cerca del scroll. `scripts/extract_all.sh` vuelve a escribir `m/` en baja: después de usarlo hay que correr `upscale_frames.sh`.
