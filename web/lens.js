@@ -87,7 +87,7 @@ void main() {
 
 export const LOOK = {
   // valores de partida, cerca de un render «crudo» pasado por postproducción
-  tilt: 0, focus: 0.45, band: 0.14, bloom: 0.35, thresh: 0.62, vig: 0.42, ca: 1, sat: 1.08, con: 1.06, warm: 1, motion: 0,
+  tilt: 0, focus: 0.45, band: 0.14, bloom: 0.35, thresh: 0.62, vig: 0.42, ca: 0, sat: 1.08, con: 1.06, warm: 1, motion: 0,
 };
 
 export function createLens(source, target) {

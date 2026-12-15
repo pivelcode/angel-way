@@ -6,7 +6,7 @@ import { Sequence, webStill } from './sequence.js';
 import { mountPins } from './pins.js';
 import { mountFlight } from './flight.js';
 import { createLens } from './lens.js';
-import { reduced, clamp, lerp, ease, onFrame, scrollToY, lockScroll, stickyProgress, viewProgress } from './motion.js';
+import { reduced, clamp, lerp, ease, damp, onFrame, scrollToY, lockScroll, stickyProgress, viewProgress } from './motion.js';
 
 const ROOT = '../';
 const $ = (sel) => document.querySelector(sel);
@@ -324,7 +324,8 @@ if (seq) {
   if (seqLens) $('#seq-canvas').style.visibility = 'hidden'; else seqGl.remove();
 }
 // el plano (k0) va sin lente; de noche (k4) las ventanas brillan
-const SEQ_LOOK = { k0: { tilt: 0, bloom: 0, vig: .2, sat: 1, con: 1, warm: 0, ca: 0 }, k1: { tilt: 1 }, k2: { tilt: 1 }, k3: { tilt: .95, bloom: .25 }, k4: { tilt: .9, bloom: .62 } };
+// C-13: efecto maqueta más suave; con imágenes de 1344 px un desenfoque fuerte se lee como pixelado
+const SEQ_LOOK = { k0: { tilt: 0, bloom: 0, vig: .2, sat: 1, con: 1, warm: 0, ca: 0 }, k1: { tilt: .5 }, k2: { tilt: .5 }, k3: { tilt: .45, bloom: .25 }, k4: { tilt: .4, bloom: .62 } };
 
 // ---------- 4. recorrido ----------
 const flight = mountFlight({
@@ -474,7 +475,7 @@ const marquee = $('#marquee');
 let seqNow = 0, mqX = 0, barHidden = false, lastBarY = 0;
 const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -50 && r.top < innerHeight + 50; };
 
-onFrame(({ y, v }) => {
+onFrame(({ y, v, dt }) => {
   const vh = innerHeight;
 
   // barra: tono según lo que tenga debajo; se esconde al bajar y vuelve al subir
@@ -517,13 +518,13 @@ onFrame(({ y, v }) => {
     seqFrame.style.clipPath = `inset(${(inset * 16).toFixed(2)}% ${(inset * 24).toFixed(2)}%)`;
     section.style.setProperty('--open', open.toFixed(3));
     const target = clamp((p - OPEN) / (1 - OPEN));
-    seqNow += (target - seqNow) * 0.12;
+    seqNow += (target - seqNow) * damp(0.16, dt);
     if (Math.abs(target - seqNow) < 0.0005) seqNow = target;
     seq.setProgress(seqNow);
     seqCanvas.style.transform = `scale(${(1.16 - 0.06 * open - 0.1 * seqNow).toFixed(4)})`;
     if (seqLens) {
       seqGl.style.transform = seqCanvas.style.transform;
-      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), motion: Math.min(12, Math.abs(target - seqNow) * 400) * (innerWidth / 1500) });
+      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), motion: Math.min(4, Math.abs(target - seqNow) * 150) * (innerWidth / 1500) });
     }
   }
 

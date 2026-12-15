@@ -17,6 +17,8 @@ export class Sequence {
   constructor(canvas, manifest, { root, camera, onStage }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.frac = 0;
+    this.drawnFrac = -1;
     this.root = root;
     this.onStage = onStage;
     const small = matchMedia('(max-width: 900px)').matches || navigator.connection?.saveData;
@@ -60,9 +62,11 @@ export class Sequence {
 
   get length() { return this.steps.length; }
 
-  /** Progreso de 0 a 1 → paso. */
+  /** Progreso de 0 a 1 → paso. Entre dos frames de video se mezcla el siguiente según la fracción (C-13). */
   setProgress(p) {
-    this.wanted = Math.round(Math.min(1, Math.max(0, p)) * (this.steps.length - 1));
+    const f = Math.min(1, Math.max(0, p)) * (this.steps.length - 1);
+    this.wanted = Math.floor(f);
+    this.frac = Math.round((f - this.wanted) * 32) / 32;   // 32 niveles bastan y evitan redibujar por décimas
     if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.#draw(); });
   }
 
@@ -132,13 +136,18 @@ export class Sequence {
     if (stage !== this.stage) { this.stage = stage; this.onStage?.(stage); }
 
     const i = this.#nearest(target);
-    if (i < 0 || (!force && i === this.index)) return;
-    this.index = i;
+    // mezcla con el frame siguiente solo si los dos son frames de video y ya están cargados
     const s = this.steps[i];
+    const n = i === target ? this.steps[i + 1] : null;
+    const mix = s?.src && n?.src && this.images.has(n.src) ? this.frac : 0;
+    if (i < 0 || (!force && i === this.index && mix === this.drawnFrac)) return;
+    this.index = i;
+    this.drawnFrac = mix;
     const { ctx, canvas } = this;
     ctx.globalAlpha = 1;
     if (s.src) {
       this.#cover(this.images.get(s.src));
+      if (mix > 0) { ctx.globalAlpha = mix; this.#cover(this.images.get(n.src)); ctx.globalAlpha = 1; }
     } else {
       this.#cover(this.images.get(s.a));
       ctx.globalAlpha = s.t;
