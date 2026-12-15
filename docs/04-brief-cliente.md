@@ -51,4 +51,6 @@ La web ya no muestra PENDIENTE en estos textos. Todos describen lo que dice el P
 - Los 2 puntos de la portada (terrazas de esquina, ventanales) y los 6 del conjunto (piscina, cabana, lobby, ojos de buey, balcones, paisajismo).
 - `details.*`: los 6 detalles de arquitectura.
 
-Siguen en PENDIENTE porque necesitan datos del cliente (C-01): `contact.title`, `contact.body` y `contact.href`.
+`contact.title` y `contact.body` ya están escritos, sin datos inventados («Agenda una presentación privada»).
+
+Sigue en PENDIENTE `contact.href`, el canal público de ventas (correo, teléfono o WhatsApp), que debe dar el cliente (C-01). Mientras falte, la web oculta la sección de contacto y su enlace del menú, y cierra con la marca: el visitante nunca ve un texto pendiente. Para las presentaciones se pone en `media/manifest.local.json` (no se sube a git). Cuando el cliente lo apruebe, va en `media/manifest.json` y la sección aparece sola.
