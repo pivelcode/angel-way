@@ -106,20 +106,25 @@
         </div>
       </div>
       <div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
-      <div class="hero__title">
-        <p class="eyebrow reveal-line hero__by"><span class="baena-logo" role="img" aria-label="Baena Architecture"></span></p>
-        <h1 class="display hero__h" id="hero-h"></h1>
-      </div>
-      <div class="hero__side reveal-line">
-        <p class="lead" data-copy="hero.lead"></p>
-        <div class="hero__acts">
-          <a class="pill pill--light" href="#secuencia" data-copy="hero.cta"></a>
-          <a class="pill pill--solid" href="#recorrido" data-copy="ui.enter">Entrar al recorrido</a>
-          <a class="pill pill--light" href="3d/" data-copy="hero.explore3d">Explorar en 3D</a>
+      <!-- rejilla de la portada: título y acción sobre una franja con la firma, el scroll y la leyenda -->
+      <div class="hero__content">
+        <div class="hero__title">
+          <h1 class="display hero__h" id="hero-h"></h1>
+        </div>
+        <div class="hero__side">
+          <p class="lead" data-copy="hero.lead"></p>
+          <a class="pill pill--solid hero__cta" href="#recorrido" data-copy="ui.enter">Entrar al recorrido</a>
+          <nav class="hero__links" aria-label="Más formas de ver el proyecto">
+            <a class="hero__link" href="#secuencia"><span data-copy="hero.cta"></span><i aria-hidden="true">→</i></a>
+            <a class="hero__link" href="3d/"><span data-copy="hero.explore3d">Explorar en 3D</span><i aria-hidden="true">→</i></a>
+          </nav>
+        </div>
+        <div class="hero__meta">
+          <span class="baena-logo" role="img" aria-label="Baena Architecture"></span>
+          <p class="hero__scroll" aria-hidden="true"><span data-copy="ui.scroll">Desliza</span><i></i></p>
+          <p class="legal hero__legal" data-legal></p>
         </div>
       </div>
-      <p class="hero__scroll" aria-hidden="true"><i></i><span data-copy="ui.scroll">Desliza</span></p>
-      <p class="legal legal--on-image" data-legal></p>
 
       <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title" tabindex="-1">
         <button class="panel__close" type="button" id="panel-close" data-copy-label="ui.close" aria-label="Cerrar"><span></span><span></span></button>
