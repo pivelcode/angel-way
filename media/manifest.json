@@ -580,6 +580,10 @@
       "en": "Close",
       "es": "Cerrar"
     },
+    "ui.menu": {
+      "es": "Menú",
+      "en": "Menu"
+    },
     "ui.contact": {
       "en": "Contact",
       "es": "Contactar"

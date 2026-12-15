@@ -68,6 +68,14 @@ function applyCopy() {
     else el.textContent = v;
     el.classList.toggle('is-pending', isPending(v));
   });
+  // enlaces de la barra: el texto va dos veces (data-label) para que ruede al pasar el cursor
+  document.querySelectorAll('.bar .nav a').forEach((a) => {
+    const span = document.createElement('span');
+    span.textContent = span.dataset.label = a.textContent.trim();
+    a.replaceChildren(span);
+  });
+  const mail0 = copy('contact.email');
+  if (mail0 && !isPending(mail0)) $('#menu-mail').href = `mailto:${mail0}`;
   document.querySelectorAll('[data-copy-label]').forEach((el) => el.setAttribute('aria-label', copy(el.dataset.copyLabel)));
   document.querySelectorAll('[data-legal]').forEach((el) => { el.textContent = t(m.legal.disclaimer); });
   const other = m.languages.find((l) => l !== lang) || lang;
@@ -369,14 +377,56 @@ function updateWhere(force) {
   const key = `${chapNow}|${sub}`;
   if (!force && key === updateWhere.last) return;
   updateWhere.last = key;
+  const w = $('#where');
+  w.classList.remove('is-swap'); void w.offsetWidth; w.classList.add('is-swap');
   $('#where-n').textContent = pad(chapNow + 1);
   $('#where-t').textContent = copy(c.key);
   $('#where-s').textContent = sub;
   $('#where').classList.toggle('has-sub', !!sub);
-  document.querySelectorAll('.bar .nav a').forEach((a) => {
+  $('#where').classList.toggle('is-home', chapNow === 0);
+  document.querySelectorAll('.bar .nav a, .menu__nav a').forEach((a) => {
     if (a.getAttribute('href') === `#${c.id}`) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
   });
+  moveNavLine();
 }
+// una sola línea bajo el enlace del capítulo actual, que se desliza de uno a otro
+function moveNavLine() {
+  const nav = $('.bar .nav'), line = $('.nav__line');
+  const cur = nav.querySelector('a[aria-current]');
+  nav.classList.toggle('has-line', !!cur && nav.offsetWidth > 0);
+  if (cur) line.style.transform = `translateX(${cur.offsetLeft}px) scaleX(${cur.offsetWidth})`;
+}
+addEventListener('resize', moveNavLine);
+document.fonts?.ready.then(moveNavLine);
+
+// ---------- menú a pantalla completa ----------
+const menu = $('#menu'), menuBtn = $('#menu-btn');
+menu.querySelectorAll('.menu__nav a').forEach((a, i) => a.style.setProperty('--i', i));
+function setMenu(open) {
+  if (open === !menu.hidden && menu.classList.contains('is-open') === open) return;
+  menuBtn.setAttribute('aria-expanded', String(open));
+  document.documentElement.classList.toggle('is-menu', open);
+  if (open) {
+    menu.hidden = false;
+    bar.classList.remove('bar--hidden'); barHidden = false;
+    lockScroll(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
+    setTimeout(() => menu.querySelector('a[aria-current]')?.focus({ preventScroll: true }) || menu.querySelector('a').focus({ preventScroll: true }), 400);
+  } else {
+    menu.classList.remove('is-open');
+    lockScroll(false);
+    setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 900);
+  }
+}
+menuBtn.addEventListener('click', () => setMenu(menu.hidden || !menu.classList.contains('is-open')));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+menu.querySelectorAll('.menu__nav a').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const el = document.querySelector(a.getAttribute('href'));
+  setMenu(false);
+  if (el) setTimeout(() => scrollToY(el.getBoundingClientRect().top + scrollY, { duration: 1.8 }), 350);
+}));
+addEventListener('resize', () => { if (innerWidth >= 1240 && !menu.hidden) setMenu(false); });
 
 // ---------- 6. detalles ----------
 const DETAILS = ['ojo', 'balcon', 'ventanal', 'piscina', 'paisaje', 'aplique'];
@@ -472,7 +522,7 @@ function observeReveals() {
 }
 
 // ---------- un solo bucle para todo lo que depende del scroll ----------
-const bar = $('#bar');
+const bar = $('#bar'), barProgress = $('#bar-progress');
 const tones = [...document.querySelectorAll('[data-tone="light"]')];
 const heroSec = $('#portada'), heroDrift = $('#hero-drift'), heroShade = $('#hero-shade');
 const heroTitle = $('.hero__title'), heroSide = $('.hero__side');
@@ -494,8 +544,10 @@ onFrame(({ y, v }) => {
   CHAPTERS.forEach((c, i) => { if (c.el && c.el.getBoundingClientRect().top <= vh * 0.5) ch = i; });
   if (ch !== chapNow) chapNow = ch;
   updateWhere();
+  bar.classList.toggle('bar--compact', y > 40);
+  barProgress.style.transform = `scaleX(${clamp(y / Math.max(1, document.documentElement.scrollHeight - vh)).toFixed(4)})`;
   if (Math.abs(y - lastBarY) > 6) {
-    const hide = y > lastBarY && y > vh * 0.6;
+    const hide = y > lastBarY && y > vh * 0.6 && menu.hidden;
     if (hide !== barHidden) { barHidden = hide; bar.classList.toggle('bar--hidden', hide); }
     lastBarY = y;
   }
