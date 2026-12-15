@@ -243,7 +243,8 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       const b = next && fade > 0 ? L(next, 0) : a;
       const speed = Math.abs(target - progress) * totalW;          // pantallas que faltan por recorrer
       lens.render({
-        tilt: lerp(a.tilt, b.tilt, f) * (0.35 + 0.65 * open),
+        // en pantalla vertical la franja nítida es angosta: maqueta más suave
+        tilt: lerp(a.tilt, b.tilt, f) * (0.35 + 0.65 * open) * (touch ? 0.6 : 1),
         bloom: lerp(a.bloom, b.bloom, f),
         motion: Math.min(14, speed * 60) * (W / 1500),
         vig: 0.42 + 0.25 * (1 - open),

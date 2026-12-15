@@ -525,20 +525,56 @@
       "es": "Contacto"
     },
     "contact.title": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "es": "Ven a conocer Angel Way",
+      "en": "Come and see Angel Way"
     },
     "contact.body": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "es": "Agenda una visita a la sala de ventas o pide el dossier del proyecto. Te respondemos en menos de 24 horas.",
+      "en": "Book a visit to the sales gallery or ask for the project dossier. We reply within 24 hours."
     },
     "contact.cta": {
-      "en": "Contact us",
-      "es": "Contactar"
+      "es": "Agendar una visita",
+      "en": "Book a visit"
     },
     "contact.href": {
-      "en": "PENDING (C-01)",
-      "es": "PENDIENTE (C-01)"
+      "es": "mailto:ventas@angelwayapartments.com?subject=Visita%20a%20Angel%20Way",
+      "en": "mailto:ventas@angelwayapartments.com?subject=Angel%20Way%20visit"
+    },
+    "contact.email": {
+      "es": "ventas@angelwayapartments.com",
+      "en": "ventas@angelwayapartments.com"
+    },
+    "contact.hours": {
+      "es": "Lunes a sábado · 9:00 a 18:00",
+      "en": "Monday to Saturday · 9 am to 6 pm"
+    },
+    "foot.sales.k": {
+      "es": "Sala de ventas",
+      "en": "Sales gallery"
+    },
+    "foot.sales": {
+      "es": "Con cita previa",
+      "en": "By appointment"
+    },
+    "foot.write.k": {
+      "es": "Escríbenos",
+      "en": "Write to us"
+    },
+    "foot.reply": {
+      "es": "Respuesta en menos de 24 horas",
+      "en": "Reply within 24 hours"
+    },
+    "foot.nav.k": {
+      "es": "El proyecto",
+      "en": "The project"
+    },
+    "foot.design.k": {
+      "es": "Arquitectura",
+      "en": "Architecture"
+    },
+    "foot.top": {
+      "es": "Volver arriba",
+      "en": "Back to top"
     },
     "ui.close": {
       "en": "Close",

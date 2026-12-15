@@ -21,6 +21,14 @@
     // ?intro la fuerza siempre (para revisarla)
     try { if (sessionStorage.getItem('aw-seen') && !/[?&]intro\b/.test(location.search)) document.documentElement.classList.add('is-repeat'); } catch {}
     if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) document.documentElement.classList.add('is-touch');
+    // seguro: si el módulo no arranca (navegador viejo, bloqueador, error de red), a los 9 s se quita la pantalla de carga
+    setTimeout(() => {
+      if (window.__awReady) return;
+      document.getElementById('intro')?.remove();
+      document.documentElement.classList.remove('is-locked');
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-ready');
+    }, 9000);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('is-reduced');
     addEventListener('pagereveal', (e) => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } });
   </script>
@@ -178,20 +186,58 @@
     </section>
 
     <!-- 10. Contacto -->
-    <section class="contact on-dark" id="contacto">
-      <div class="contact__inner">
-        <p class="eyebrow" data-copy="contact.eyebrow">Contacto</p>
-        <h2 class="display display--md" data-copy="contact.title"></h2>
-        <p class="lead" data-copy="contact.body"></p>
-        <a class="pill pill--solid" id="contact-cta" data-copy="contact.cta"></a>
+    <!-- 7. Cierre: la última vista del conjunto de noche, la invitación y el contacto -->
+    <section class="close on-dark" id="contacto" aria-labelledby="close-title">
+      <div class="close__media" id="close-media">
+        <img src="../media/galeria/patio-lobby.webp" srcset="../media/galeria/patio-lobby-1200.webp 1200w, ../media/galeria/patio-lobby.webp 2880w" sizes="100vw" alt="" loading="lazy" decoding="async">
       </div>
-      <p class="contact__mark" aria-hidden="true" data-copy="hero.title"></p>
+      <div class="close__shade" aria-hidden="true"></div>
+      <div class="close__inner">
+        <p class="eyebrow" data-reveal data-copy="contact.eyebrow">Contacto</p>
+        <h2 class="close__title split" id="close-title" data-reveal-split data-copy="contact.title"></h2>
+        <p class="close__lead" data-reveal data-copy="contact.body"></p>
+        <a class="close__cta" id="contact-cta" data-reveal>
+          <span class="close__cta-ring" aria-hidden="true"></span>
+          <span class="close__cta-t" data-copy="contact.cta"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </a>
+      </div>
+      <p class="legal legal--on-image" data-legal></p>
     </section>
   </main>
 
   <footer class="foot on-dark">
-    <p data-legal></p>
-    <p data-copy="footer.credits">Baena Architecture</p>
+    <div class="foot__grid">
+      <div class="foot__col" data-reveal>
+        <p class="foot__k" data-copy="foot.sales.k">Sala de ventas</p>
+        <p class="foot__v" data-copy="foot.sales">Con cita previa</p>
+        <p class="foot__v" data-copy="contact.hours"></p>
+      </div>
+      <div class="foot__col" data-reveal>
+        <p class="foot__k" data-copy="foot.write.k">Escríbenos</p>
+        <a class="foot__mail" id="foot-mail" data-copy="contact.email"></a>
+        <p class="foot__v" data-copy="foot.reply"></p>
+      </div>
+      <nav class="foot__col foot__nav" aria-label="Secciones" data-reveal>
+        <p class="foot__k" data-copy="foot.nav.k">El proyecto</p>
+        <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
+        <a href="#recorrido" data-copy="tour.tag">Recorrido</a>
+        <a href="#detalles" data-copy="details.eyebrow">Detalles</a>
+        <a href="#galeria" data-copy="gallery.eyebrow">Galería</a>
+      </nav>
+      <div class="foot__col" data-reveal>
+        <p class="foot__k" data-copy="foot.design.k">Arquitectura</p>
+        <p class="foot__v">Baena Architecture</p>
+        <button class="foot__top" id="to-top" type="button"><span data-copy="foot.top">Volver arriba</span> <span aria-hidden="true">↑</span></button>
+      </div>
+    </div>
+    <svg class="foot__mark" id="foot-mark" viewBox="0 0 1000 168" role="img" aria-label="Angel Way">
+      <text x="0" y="132">Angel Way</text>
+    </svg>
+    <div class="foot__base">
+      <p data-legal></p>
+      <p data-copy="footer.credits">Diseño: Baena Architecture</p>
+    </div>
   </footer>
 
   <div class="veil" aria-hidden="true"></div>

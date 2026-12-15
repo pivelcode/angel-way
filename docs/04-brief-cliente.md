@@ -52,3 +52,6 @@ La web ya no muestra PENDIENTE en estos textos. Todos describen lo que dice el P
 - `details.*`: los 6 detalles de arquitectura.
 
 Siguen en PENDIENTE porque necesitan datos del cliente (C-01): `contact.title`, `contact.body` y `contact.href`.
+
+## Contacto provisional (C-12, reemplazar en C-07)
+Para que la web no se vea a medio terminar, el cierre usa datos de contacto **de ejemplo**, no confirmados por el cliente: `ventas@angelwayapartments.com`, «Lunes a sábado · 9:00 a 18:00», «Con cita previa» y «Respuesta en menos de 24 horas». No se verificó que ese dominio sea del cliente. Antes de publicar fuera de staging hay que cambiarlos por los reales en `media/manifest.json` (`contact.*`, `foot.*`).

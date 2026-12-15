@@ -78,6 +78,8 @@ function applyCopy() {
   const cta = $('#contact-cta');
   if (href && !isPending(href)) { cta.href = href; cta.removeAttribute('aria-disabled'); }
   else { cta.removeAttribute('href'); cta.setAttribute('aria-disabled', 'true'); }
+  const mail = copy('contact.email');
+  if (mail && !isPending(mail)) $('#foot-mail').href = `mailto:${mail}`;
 
   renderHeroTitle();
   renderManifesto();
@@ -107,7 +109,9 @@ $('#lang').addEventListener('click', () => {
 const c2 = m.cameras.find((c) => c.id === 'c2');
 const stagesC1 = m.stages.filter((s) => s.camera === 'c1');
 const repeat = document.documentElement.classList.contains('is-repeat');
-const MIN_MS = 2600;
+const MIN_MS = touch ? 1800 : 2400;
+// la carga real espera como mucho esto: en una red lenta la portada entra igual y la foto termina de llegar después
+const MAX_WAIT = 3500;
 
 function landHash() {
   const stop = /^#recorrido-(\d)$/.exec(location.hash);
@@ -115,7 +119,12 @@ function landHash() {
   if (stop) scrollToY(flight.jumpTo(clamp(+stop[1] - 1, 0, flight.shots.length - 1)), { duration: 2 });
   else if (target) scrollToY(target.getBoundingClientRect().top + scrollY);
 }
+let isReady = false;
 function ready() {
+  if (isReady) return;
+  isReady = true;
+  window.__awReady = true;
+  seq?.release();
   document.body.classList.remove('is-loading');
   document.body.classList.add('is-ready');
   lockScroll(false);
@@ -142,7 +151,7 @@ async function intro() {
     $('#hero-img').decode?.().catch(() => {}),
     document.fonts?.ready.catch(() => {}),
   ];
-  waits.forEach((w) => Promise.resolve(w).then(() => { loaded++; }));
+  waits.forEach((w) => Promise.race([w, new Promise((r) => setTimeout(r, MAX_WAIT))]).then(() => { loaded++; }));
 
   const t0 = performance.now();
   let shown = 0;
@@ -163,7 +172,7 @@ async function intro() {
 
   // la piscina se enciende…
   el.classList.add('is-lit');
-  await new Promise((r) => setTimeout(r, 650));
+  await new Promise((r) => setTimeout(r, 450));
   // …y se abre: la foto parte del rectángulo de la piscina y llena la pantalla mientras la planta se acerca
   const p = $('#intro-pool').getBoundingClientRect();
   const W = innerWidth, H = innerHeight;
@@ -311,7 +320,7 @@ if (reduced) {
   section.classList.add('seq--still');
   $('#seq-still').hidden = false;
 } else {
-  seq = new Sequence($('#seq-canvas'), m, { root: ROOT, camera: 'c1', onStage: (id) => setStage(id) });
+  seq = new Sequence($('#seq-canvas'), m, { root: ROOT, camera: 'c1', onStage: (id) => setStage(id), hold: true });
 }
 // lente de la secuencia: vista aérea de una obra, el caso clásico del efecto maqueta
 let seqLens = null, seqGl = null;
@@ -523,7 +532,8 @@ onFrame(({ y, v }) => {
     seqCanvas.style.transform = `scale(${(1.16 - 0.06 * open - 0.1 * seqNow).toFixed(4)})`;
     if (seqLens) {
       seqGl.style.transform = seqCanvas.style.transform;
-      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), motion: Math.min(12, Math.abs(target - seqNow) * 400) * (innerWidth / 1500) });
+      const look = SEQ_LOOK[currentStage] || {};
+      seqLens.render({ ...look, tilt: (look.tilt ?? 0) * (touch ? 0.6 : 1), motion: Math.min(12, Math.abs(target - seqNow) * 400) * (innerWidth / 1500) });
     }
   }
 
@@ -579,4 +589,27 @@ applyCopy();
 observeReveals();
 requestAnimationFrame(sizeGallery);
 document.fonts?.ready.then(sizeGallery);
-intro();
+// si algo falla al arrancar, la página entra igual: nunca se queda en la pantalla de carga
+intro().catch((e) => { console.error(e); $('#intro')?.remove(); ready(); });
+
+// ---------- cierre: la foto se abre desde una ventana al entrar y se desplaza un poco más lento ----------
+const closeSec = $('#contacto'), closeMedia = $('#close-media');
+onFrame(() => {
+  const r = closeSec.getBoundingClientRect();
+  if (r.top > innerHeight || r.bottom < 0) return;
+  const k = clamp(1 - r.top / innerHeight);                 // 0 cuando asoma, 1 cuando llena la pantalla
+  const e = ease.outCubic ? ease.outCubic(k) : k;
+  closeMedia.style.setProperty('--ci', `${(12 * (1 - e)).toFixed(2)}%`);
+  closeMedia.style.setProperty('--cs', (1.12 - 0.08 * e).toFixed(4));
+  if (!touch) closeMedia.style.setProperty('--cy', `${(-r.top * 0.12).toFixed(1)}px`);
+});
+// el nombre del pie: el viewBox se ajusta a la caja del texto, así ocupa todo el ancho sin deformar las letras;
+// sube cuando asoma la línea de abajo (Chrome no avisa de un elemento recortado entero con clip-path)
+const footMark = $('#foot-mark');
+function fitMark() {
+  const bb = footMark.querySelector('text').getBBox();
+  if (bb.width) footMark.setAttribute('viewBox', `${bb.x.toFixed(1)} ${(bb.y + bb.height * 0.08).toFixed(1)} ${bb.width.toFixed(1)} ${(bb.height * 0.97).toFixed(1)}`);
+}
+document.fonts?.ready.then(fitMark); fitMark();
+new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { footMark.classList.add('in'); o.disconnect(); } }), { threshold: 0 }).observe($('.foot__base'));
+$('#to-top').addEventListener('click', () => scrollToY(0, { duration: 2.4 }));
