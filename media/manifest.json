@@ -525,12 +525,12 @@
       "es": "Contacto"
     },
     "contact.title": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "es": "Agenda una presentación privada",
+      "en": "Book a private presentation"
     },
     "contact.body": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "es": "Conoce Angel Way Apartments en detalle: el proyecto, sus espacios y su proceso, presentados por nuestro equipo.",
+      "en": "Discover Angel Way Apartments in detail: the project, its spaces and its process, presented by our team."
     },
     "contact.cta": {
       "en": "Contact us",

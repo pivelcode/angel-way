@@ -279,6 +279,9 @@ html.is-reduced .gallery__track { overflow-x: auto; width: auto; }
 .contact .eyebrow { color: rgba(242, 237, 228, .6); margin: 0; }
 .contact .lead { color: rgba(242, 237, 228, .78); }
 .contact .pill { margin-top: 12px; }
+.contact.is-closing .contact__inner, .bar .nav a[hidden] { display: none; }
+.contact.is-closing { padding-top: clamp(60px, 10vh, 120px); }
+.contact.is-closing .contact__mark { margin-top: 0; }
 .contact__mark {
   margin: clamp(100px, 18vh, 200px) 0 0; white-space: nowrap; text-align: center;
   font: italic 300 clamp(56px, 11.2vw, 220px)/.78 var(--font-display); letter-spacing: -.035em; color: rgba(242, 237, 228, .07);

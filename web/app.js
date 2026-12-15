@@ -22,7 +22,9 @@ const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
 // Textos solo locales (presentación): media/manifest.local.json no se sube a git.
 // Si existe, sus claves de copy reemplazan las del manifiesto. Solo se busca en local,
 // así el sitio publicado no pide un archivo que no tiene.
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try {
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let hasContact = false;
+if (LOCAL) try {
   const local = await fetch(ROOT + 'media/manifest.local.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
   if (local?.copy) Object.assign(m.copy, local.copy);
 } catch { /* sin archivo local */ }
@@ -74,10 +76,15 @@ function applyCopy() {
   $('#lang').textContent = other.toUpperCase();
   $('#lang').setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Cambiar a español');
 
+  // Contacto: solo se muestra con un canal real (mailto:, tel: o https://). Sin canal, la sección
+  // queda como cierre con la marca y sale del menú y de los capítulos: nunca un botón apagado.
   const href = copy('contact.href');
+  hasContact = !isPending(href) && /^(mailto:|tel:|https:\/\/)/i.test(href || '');
   const cta = $('#contact-cta');
-  if (href && !isPending(href)) { cta.href = href; cta.removeAttribute('aria-disabled'); }
-  else { cta.removeAttribute('href'); cta.setAttribute('aria-disabled', 'true'); }
+  if (hasContact) cta.href = href; else cta.removeAttribute('href');
+  $('#contacto').classList.toggle('is-closing', !hasContact);
+  $('#contacto .contact__inner').hidden = !hasContact;
+  $('.bar .nav a[href="#contacto"]').hidden = !hasContact;
 
   renderHeroTitle();
   renderManifesto();
@@ -91,7 +98,7 @@ function applyCopy() {
   renderChapters();
   if (openSpot) openPanel(openSpot);
   const pend = Object.entries(m.copy).filter(([, v]) => isPending(t(v))).map(([k]) => k);
-  if (pend.length) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
+  if (pend.length && LOCAL) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
 }
 $('#lang').addEventListener('click', () => {
   lang = m.languages[(m.languages.indexOf(lang) + 1) % m.languages.length];
@@ -335,7 +342,7 @@ const flight = mountFlight({
 });
 
 // ---------- capítulos: número en cada sección y lugar actual en la barra ----------
-const CHAPTERS = [
+const ALL_CHAPTERS = [
   { id: 'portada', key: 'hero.title' },
   { id: 'manifiesto', key: 'manifesto.eyebrow' },
   { id: 'secuencia', key: 'nav.sequence' },
@@ -344,8 +351,12 @@ const CHAPTERS = [
   { id: 'galeria', key: 'gallery.eyebrow' },
   { id: 'contacto', key: 'nav.contact' },
 ].map((c) => ({ ...c, el: document.getElementById(c.id) }));
+let CHAPTERS = ALL_CHAPTERS;
 let chapNow = 0, stopNow = null;
 function renderChapters() {
+  CHAPTERS = ALL_CHAPTERS.filter((c) => c.id !== 'contacto' || hasContact);
+  chapNow = Math.min(chapNow, CHAPTERS.length - 1);
+  if (!hasContact) $('#contacto .eyebrow .chap')?.remove();
   CHAPTERS.forEach((c, i) => {
     const eb = c.el?.querySelector('.eyebrow');
     if (!eb || i === 0) return;
