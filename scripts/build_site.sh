@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
 # Arma dist/ con solo lo que se publica: web/ y la media versionada (C-08).
-# Uso: scripts/build_site.sh   ·   en Cloudflare Pages: comando «bash scripts/build_site.sh», salida «dist».
+# Uso: scripts/build_site.sh   ·   en Vercel lo corre vercel.json; en Cloudflare Pages: comando «bash scripts/build_site.sh», salida «dist».
 # No copia source/ (PDF y renders de Baena), docs/ ni scripts/, ni archivos locales sin versionar
-# como media/manifest.local.json: toma los archivos de git ls-files.
+# como media/manifest.local.json: toma los archivos de git ls-files (sin git, los busca con find).
 set -euo pipefail
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0; fi
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir dist
 
 # web completa y la media que usa; los clips en bruto (clip-*.mp4) no los pide la web
-git ls-files -z web media | grep -zv -E '(^|/)\.gitkeep$|/clip-[^/]*\.mp4$' | while IFS= read -r -d '' f; do
+files() {
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git ls-files -z web media
+  else find web media -type f ! -name '.DS_Store' ! -name 'manifest.local.json' -print0; fi
+}
+files | grep -zv -E '(^|/)\.gitkeep$|/clip-[^/]*\.mp4$' | while IFS= read -r -d '' f; do
   mkdir -p "dist/$(dirname "$f")"; cp "$f" "dist/$f"
 done
 
-# la raíz lleva a la web; staging no se indexa; la media cambia poco
+# la raíz lleva a la web; staging no se indexa; la media cambia poco (Cloudflare lee _redirects y _headers; Vercel, vercel.json)
 cat > dist/_redirects <<'EOF'
 / /web/ 302
 EOF
+printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
 cat > dist/_headers <<'EOF'
 /*
   X-Robots-Tag: noindex, nofollow

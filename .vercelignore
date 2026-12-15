@@ -1,0 +1,4 @@
+# Lo que nunca sube a Vercel, aunque cambie la configuración del build (C-08).
+/source
+/docs
+/media/manifest.local.json
