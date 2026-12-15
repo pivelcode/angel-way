@@ -391,3 +391,8 @@ html.is-touch .hero__media, html.is-touch .flight__win, html.is-touch .seq__fram
 @media (max-width: 760px) {
   .contact__mark { font-size: 10vw; letter-spacing: -.03em; }
 }
+
+/* C-13 · teléfono: el nombre de la parada no cabe en la barra y sacaba el botón de idioma; ya se lee en el título grande */
+@media (max-width: 760px) {
+  .bar .bar__where.has-sub #where-s { display: none; }
+}

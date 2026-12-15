@@ -148,14 +148,29 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     if (s.still) return ready(s.still);
     return frameImg(s, Math.round(playK(s, k) * (s.frames.n - 1)));
   }
-  // C-13: frame de encima para mezclar entre dos frames vecinos según la fracción del avance
+  // C-13: frame de encima para mezclar entre dos frames vecinos según la fracción del avance.
+  // En táctil solo se carga uno de cada dos frames, así que el vecino está a dos de distancia.
+  const STEP = touch ? 2 : 1;
+  let warmed = '', lastA = 0;
   function blendFor(s, k) {
     if (s.still) return null;
     const f = playK(s, k) * (s.frames.n - 1);
-    const a = Math.floor(f), t = f - a;
-    if (t < 0.02 || a + 1 >= s.frames.n) return null;
-    const A = ready(framePath(s, a)), B = ready(framePath(s, a + 1));
+    const a = Math.floor(f / STEP) * STEP, t = (f - a) / STEP;
+    if (touch) warm(s, a);
+    if (t < 0.02 || a + STEP >= s.frames.n) return null;
+    const A = ready(framePath(s, a)), B = ready(framePath(s, a + STEP));
     return A && B ? { A, B, t } : null;
+  }
+  // decodifica por adelantado los frames que vienen en el sentido del scroll, para que no traben el dibujo
+  function warm(s, a) {
+    const key = s.id + a;
+    if (key === warmed) return;
+    const dir = a < lastA ? -1 : 1;
+    warmed = key; lastA = a;
+    for (let j = 1; j <= 3; j++) {
+      const n = a + dir * j * STEP;
+      if (n >= 0 && n < s.frames.n) ready(framePath(s, n))?.decode().catch(() => {});
+    }
   }
   function locate(p) {
     let acc = 0;
