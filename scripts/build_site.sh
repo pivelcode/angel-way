@@ -21,7 +21,23 @@ done
 cat > dist/_redirects <<'EOF'
 / /web/ 302
 EOF
-printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+# robots.txt: cerrado a los buscadores, abierto a los que arman la vista previa al compartir el enlace
+cat > dist/robots.txt <<'EOF'
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: WhatsApp
+User-agent: TelegramBot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: Discordbot
+User-agent: Pinterestbot
+Allow: /
+
+User-agent: *
+Disallow: /
+EOF
 cat > dist/_headers <<'EOF'
 /*
   X-Robots-Tag: noindex, nofollow

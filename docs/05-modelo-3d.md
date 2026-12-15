@@ -13,7 +13,7 @@
 
 - **Paradas y encuadres:** en `SHOTS`, en `web/recorrido/recorrido.js`. Cambiar un encuadre es cambiar `from`/`to`: `s` es el acercamiento y `x`/`y` el punto que queda al centro.
 - **Textos:** en el manifiesto, claves `tour.*`. Son descripciones de lo que se ve en las imágenes y C-07 los valida. No llevan datos del proyecto.
-- **Peso:** los frames del vuelo se sacaron con `AVIF_QUALITY=45 scripts/extract_frames.sh media/c3/dron-768.mp4 media/c3/vuelo 12`; luego se ampliaron con Real-ESRGAN a 1920×1098 y 618×1098 (AVIF 35, C-13): 8,1 MB en escritorio y 2,9 MB en móvil. Solo se cargan al entrar al recorrido, empezando por las fijas y luego los frames cercanos a la parada actual. Está listo para usarse en unos 2–3 s.
+- **Peso:** los frames del vuelo se sacaron con `AVIF_QUALITY=45 scripts/extract_frames.sh media/c3/dron-768.mp4 media/c3/vuelo 12`: 6,8 MB en escritorio y 2,5 MB en móvil. Solo se cargan al entrar al recorrido, empezando por las fijas y luego los frames cercanos a la parada actual. Está listo para usarse en unos 2–3 s.
 - **Probado en Chromium**, a 1440×900 y en iPhone 13: sin errores de consola ni de red; funcionan las 5 paradas, los saltos, ES/EN y el cierre.
 - **Para crecer:** si hay créditos, una toma de dron del patio a nivel de piscina y otra del acceso del lobby agregan dos paradas. Cada una son 48 créditos por 8 s, y se agregan sumando una entrada en `SHOTS`.
 

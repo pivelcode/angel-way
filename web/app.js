@@ -22,7 +22,9 @@ const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
 // Textos solo locales (presentación): media/manifest.local.json no se sube a git.
 // Si existe, sus claves de copy reemplazan las del manifiesto. Solo se busca en local,
 // así el sitio publicado no pide un archivo que no tiene.
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try {
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let hasContact = false;
+if (LOCAL) try {
   const local = await fetch(ROOT + 'media/manifest.local.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
   if (local?.copy) Object.assign(m.copy, local.copy);
 } catch { /* sin archivo local */ }
@@ -68,16 +70,39 @@ function applyCopy() {
     else el.textContent = v;
     el.classList.toggle('is-pending', isPending(v));
   });
+  // enlaces de la barra: el texto va dos veces (data-label) para que ruede al pasar el cursor
+  document.querySelectorAll('.bar .nav a').forEach((a) => {
+    const span = document.createElement('span');
+    span.textContent = span.dataset.label = a.textContent.trim();
+    a.replaceChildren(span);
+  });
+  // texto que rueda en los botones (se rehace después de cada cambio de idioma)
+  document.querySelectorAll('.pill, .close__cta-t, .foot__top > span:first-child, .bar__menu-t').forEach((el) => {
+    const t = el.textContent.trim();
+    if (!t || el.querySelector(':scope > .roll')) return;
+    const r = document.createElement('span'); r.className = 'roll';
+    const i = document.createElement('span'); i.textContent = i.dataset.label = t;
+    r.append(i); el.replaceChildren(r);
+  });
+  const mail0 = copy('contact.email');
+  if (mail0 && !isPending(mail0)) $('#menu-mail').href = `mailto:${mail0}`;
   document.querySelectorAll('[data-copy-label]').forEach((el) => el.setAttribute('aria-label', copy(el.dataset.copyLabel)));
   document.querySelectorAll('[data-legal]').forEach((el) => { el.textContent = t(m.legal.disclaimer); });
   const other = m.languages.find((l) => l !== lang) || lang;
   $('#lang').textContent = other.toUpperCase();
   $('#lang').setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Cambiar a español');
 
+  // Contacto: solo se muestra con un canal real (mailto:, tel: o https://). Sin canal, la sección
+  // queda como cierre con la marca y sale del menú y de los capítulos: nunca un botón apagado.
   const href = copy('contact.href');
+  hasContact = !isPending(href) && /^(mailto:|tel:|https:\/\/)/i.test(href || '');
   const cta = $('#contact-cta');
-  if (href && !isPending(href)) { cta.href = href; cta.removeAttribute('aria-disabled'); }
-  else { cta.removeAttribute('href'); cta.setAttribute('aria-disabled', 'true'); }
+  if (hasContact) cta.href = href; else cta.removeAttribute('href');
+  $('#contacto').classList.toggle('is-closing', !hasContact);
+  $('#contacto .close__inner').hidden = !hasContact;
+  document.querySelectorAll('.bar .nav a[href="#contacto"], .menu__nav a[href="#contacto"], .foot__col--mail').forEach((a) => { a.hidden = !hasContact; });
+  const mail = copy('contact.email');
+  if (hasContact && mail && !isPending(mail)) $('#foot-mail').href = `mailto:${mail}`;
 
   renderHeroTitle();
   renderManifesto();
@@ -91,7 +116,7 @@ function applyCopy() {
   renderChapters();
   if (openSpot) openPanel(openSpot);
   const pend = Object.entries(m.copy).filter(([, v]) => isPending(t(v))).map(([k]) => k);
-  if (pend.length) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
+  if (pend.length && LOCAL) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
 }
 $('#lang').addEventListener('click', () => {
   lang = m.languages[(m.languages.indexOf(lang) + 1) % m.languages.length];
@@ -107,7 +132,9 @@ $('#lang').addEventListener('click', () => {
 const c2 = m.cameras.find((c) => c.id === 'c2');
 const stagesC1 = m.stages.filter((s) => s.camera === 'c1');
 const repeat = document.documentElement.classList.contains('is-repeat');
-const MIN_MS = 1800;   // C-13: antes 2600; en el teléfono la carga se sentía lenta
+const MIN_MS = touch ? 1800 : 2400;
+// la carga real espera como mucho esto: en una red lenta la portada entra igual y la foto termina de llegar después
+const MAX_WAIT = 3500;
 
 function landHash() {
   const stop = /^#recorrido-(\d)$/.exec(location.hash);
@@ -115,7 +142,12 @@ function landHash() {
   if (stop) scrollToY(flight.jumpTo(clamp(+stop[1] - 1, 0, flight.shots.length - 1)), { duration: 2 });
   else if (target) scrollToY(target.getBoundingClientRect().top + scrollY);
 }
+let isReady = false;
 function ready() {
+  if (isReady) return;
+  isReady = true;
+  window.__awReady = true;
+  seq?.release();
   document.body.classList.remove('is-loading');
   document.body.classList.add('is-ready');
   lockScroll(false);
@@ -142,7 +174,7 @@ async function intro() {
     $('#hero-img').decode?.().catch(() => {}),
     document.fonts?.ready.catch(() => {}),
   ];
-  waits.forEach((w) => Promise.resolve(w).then(() => { loaded++; }));
+  waits.forEach((w) => Promise.race([w, new Promise((r) => setTimeout(r, MAX_WAIT))]).then(() => { loaded++; }));
 
   const t0 = performance.now();
   let shown = 0;
@@ -164,7 +196,7 @@ async function intro() {
 
   // la piscina se enciende…
   el.classList.add('is-lit');
-  await new Promise((r) => setTimeout(r, 400));
+  await new Promise((r) => setTimeout(r, 450));
   // …y se abre: la foto parte del rectángulo de la piscina y llena la pantalla mientras la planta se acerca
   const p = $('#intro-pool').getBoundingClientRect();
   const W = innerWidth, H = innerHeight;
@@ -229,6 +261,13 @@ function renderManifesto() {
   sr.className = 'sr';
   sr.textContent = text;
   el.append(sr);
+  // palabras que llevan una foto al lado (solo lo que el texto ya nombra)
+  const PICS = [
+    [/^U$/, 'media/galeria/cenital-1200.webp'],
+    [/^(piscina|pool)\.?$/i, 'media/galeria/patio-lobby-1200.webp'],
+    [/^(buey|portholes)$/i, 'media/detalles/ojo.webp'],
+    [/^(tarde|dusk)\.?$/i, 'media/c2/noche.webp'],
+  ];
   text.split(' ').forEach((word, i) => {
     if (i) el.append(' ');
     const w = document.createElement('span');
@@ -236,6 +275,14 @@ function renderManifesto() {
     w.setAttribute('aria-hidden', 'true');
     w.textContent = word;
     el.append(w);
+    const pic = PICS.find(([re]) => re.test(word));
+    if (pic) {
+      const b = document.createElement('span');
+      b.className = 'mimg';
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = `<img src="${ROOT + pic[1]}" alt="" loading="lazy" decoding="async">`;
+      el.append(' ', b);
+    }
   });
   el.classList.toggle('is-pending', isPending(text));
 }
@@ -246,6 +293,8 @@ function renderFacts() {
     const li = document.createElement('li');
     li.className = 'fact';
     li.style.setProperty('--d', `${i * 0.12}s`);
+    li.dataset.part = ['wing', 'all', 'eyes'][i] || 'all';
+    li.tabIndex = 0;
     li.innerHTML = '<span class="fact__n"></span><span class="fact__v"></span><span class="fact__k"></span><span class="fact__d"></span>';
     li.querySelector('.fact__n').textContent = pad(i + 1);
     li.querySelector('.fact__v').textContent = copy(`facts.${n}.v`);
@@ -312,7 +361,7 @@ if (reduced) {
   section.classList.add('seq--still');
   $('#seq-still').hidden = false;
 } else {
-  seq = new Sequence($('#seq-canvas'), m, { root: ROOT, camera: 'c1', onStage: (id) => setStage(id) });
+  seq = new Sequence($('#seq-canvas'), m, { root: ROOT, camera: 'c1', onStage: (id) => setStage(id), hold: true });
 }
 // lente de la secuencia: vista aérea de una obra, el caso clásico del efecto maqueta
 let seqLens = null, seqGl = null;
@@ -336,7 +385,7 @@ const flight = mountFlight({
 });
 
 // ---------- capítulos: número en cada sección y lugar actual en la barra ----------
-const CHAPTERS = [
+const ALL_CHAPTERS = [
   { id: 'portada', key: 'hero.title' },
   { id: 'manifiesto', key: 'manifesto.eyebrow' },
   { id: 'secuencia', key: 'nav.sequence' },
@@ -345,8 +394,12 @@ const CHAPTERS = [
   { id: 'galeria', key: 'gallery.eyebrow' },
   { id: 'contacto', key: 'nav.contact' },
 ].map((c) => ({ ...c, el: document.getElementById(c.id) }));
+let CHAPTERS = ALL_CHAPTERS;
 let chapNow = 0, stopNow = null;
 function renderChapters() {
+  CHAPTERS = ALL_CHAPTERS.filter((c) => c.id !== 'contacto' || hasContact);
+  chapNow = Math.min(chapNow, CHAPTERS.length - 1);
+  if (!hasContact) $('#contacto .eyebrow .chap')?.remove();
   CHAPTERS.forEach((c, i) => {
     const eb = c.el?.querySelector('.eyebrow');
     if (!eb || i === 0) return;
@@ -363,14 +416,74 @@ function updateWhere(force) {
   const key = `${chapNow}|${sub}`;
   if (!force && key === updateWhere.last) return;
   updateWhere.last = key;
+  const w = $('#where');
+  w.classList.remove('is-swap'); void w.offsetWidth; w.classList.add('is-swap');
   $('#where-n').textContent = pad(chapNow + 1);
   $('#where-t').textContent = copy(c.key);
   $('#where-s').textContent = sub;
   $('#where').classList.toggle('has-sub', !!sub);
-  document.querySelectorAll('.bar .nav a').forEach((a) => {
+  $('#where').classList.toggle('is-home', chapNow === 0);
+  document.querySelectorAll('.bar .nav a, .menu__nav a').forEach((a) => {
     if (a.getAttribute('href') === `#${c.id}`) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
   });
+  moveNavLine();
 }
+// una sola línea bajo el enlace del capítulo actual, que se desliza de uno a otro
+function moveNavLine() {
+  const nav = $('.bar .nav'), line = $('.nav__line');
+  const cur = nav.querySelector('a[aria-current]');
+  nav.classList.toggle('has-line', !!cur && nav.offsetWidth > 0);
+  if (cur) line.style.transform = `translateX(${cur.offsetLeft}px) scaleX(${cur.offsetWidth})`;
+}
+addEventListener('resize', moveNavLine);
+document.fonts?.ready.then(moveNavLine);
+
+// ---------- menú a pantalla completa ----------
+const menu = $('#menu'), menuBtn = $('#menu-btn');
+menu.querySelectorAll('.menu__nav a').forEach((a, i) => a.style.setProperty('--i', i));
+// fondo del menú: una vista de cada capítulo que entra al pasar por él
+const menuBg = $('#menu-bg'), menuImgs = new Map();
+function menuShow(src) {
+  if (!src) return;
+  let img = menuImgs.get(src);
+  if (!img) { img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = src; menuBg.append(img); menuImgs.set(src, img); }
+  menuBg.querySelectorAll('img').forEach((el) => el.classList.toggle('is-on', el === img));
+}
+menu.querySelectorAll('.menu__nav a').forEach((a) => {
+  a.addEventListener('pointerenter', () => menuShow(a.dataset.img));
+  a.addEventListener('focus', () => menuShow(a.dataset.img));
+});
+menu.querySelector('.menu__nav').addEventListener('pointerleave', () => {
+  menuBg.querySelectorAll('img').forEach((el, i) => el.classList.toggle('is-on', i === 0));
+});
+function setMenu(open) {
+  if (open === !menu.hidden && menu.classList.contains('is-open') === open) return;
+  menuBtn.setAttribute('aria-expanded', String(open));
+  document.documentElement.classList.toggle('is-menu', open);
+  if (open) {
+    menu.hidden = false;
+    bar.classList.remove('bar--hidden'); barHidden = false;
+    lockScroll(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
+    // cuando terminan de subir, los hovers responden sin el retraso de la entrada
+    clearTimeout(setMenu.t); setMenu.t = setTimeout(() => menu.classList.add('is-ready'), 1100);
+    setTimeout(() => menu.querySelector('a[aria-current]')?.focus({ preventScroll: true }) || menu.querySelector('a').focus({ preventScroll: true }), 400);
+  } else {
+    menu.classList.remove('is-open', 'is-ready'); clearTimeout(setMenu.t);
+    lockScroll(false);
+    setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 900);
+  }
+}
+menuBtn.addEventListener('click', () => setMenu(menu.hidden || !menu.classList.contains('is-open')));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+menu.querySelectorAll('.menu__nav a').forEach((a) => a.addEventListener('click', (e) => {
+  if (!a.getAttribute('href').startsWith('#')) return;   // 3D: página aparte
+  e.preventDefault();
+  const el = document.querySelector(a.getAttribute('href'));
+  setMenu(false);
+  if (el) setTimeout(() => scrollToY(el.getBoundingClientRect().top + scrollY, { duration: 1.8 }), 350);
+}));
+addEventListener('resize', () => { if (innerWidth >= 1240 && !menu.hidden) setMenu(false); });
 
 // ---------- 6. detalles ----------
 const DETAILS = ['ojo', 'balcon', 'ventanal', 'piscina', 'paisaje', 'aplique'];
@@ -466,11 +579,17 @@ function observeReveals() {
 }
 
 // ---------- un solo bucle para todo lo que depende del scroll ----------
-const bar = $('#bar');
+const bar = $('#bar'), barProgress = $('#bar-progress');
 const tones = [...document.querySelectorAll('[data-tone="light"]')];
 const heroSec = $('#portada'), heroDrift = $('#hero-drift'), heroShade = $('#hero-shade');
 const heroTitle = $('.hero__title'), heroSide = $('.hero__side');
 const manifestoWords = () => document.querySelectorAll('#manifesto-text .mw');
+const mplan = $('#mplan');
+let mplanHover = false;
+mplan.addEventListener('pointerover', (e) => { const f = e.target.closest('.fact'); if (!f) return; mplanHover = true; mplan.dataset.part = f.dataset.part; mplan.querySelectorAll('.fact').forEach((x) => x.classList.toggle('is-on', x === f)); });
+mplan.addEventListener('pointerleave', () => { mplanHover = false; });
+mplan.addEventListener('focusin', (e) => { const f = e.target.closest('.fact'); if (f) { mplanHover = true; mplan.dataset.part = f.dataset.part; } });
+mplan.addEventListener('focusout', () => { mplanHover = false; });
 const seqFrame = $('#seq-frame'), seqCanvas = $('#seq-canvas');
 const gallery = $('#galeria'), track = $('#gallery-strip');
 const marquee = $('#marquee');
@@ -488,8 +607,10 @@ onFrame(({ y, v, dt }) => {
   CHAPTERS.forEach((c, i) => { if (c.el && c.el.getBoundingClientRect().top <= vh * 0.5) ch = i; });
   if (ch !== chapNow) chapNow = ch;
   updateWhere();
+  bar.classList.toggle('bar--compact', y > 40);
+  barProgress.style.transform = `scaleX(${clamp(y / Math.max(1, document.documentElement.scrollHeight - vh)).toFixed(4)})`;
   if (Math.abs(y - lastBarY) > 6) {
-    const hide = y > lastBarY && y > vh * 0.6;
+    const hide = y > lastBarY && y > vh * 0.6 && menu.hidden;
     if (hide !== barHidden) { barHidden = hide; bar.classList.toggle('bar--hidden', hide); }
     lastBarY = y;
   }
@@ -510,6 +631,16 @@ onFrame(({ y, v, dt }) => {
     const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
     const lit = p * words.length;
     words.forEach((w, i) => { w.style.opacity = (0.14 + 0.86 * clamp(lit - i)).toFixed(3); });
+    // la foto que sigue a una palabra se abre cuando esa palabra ya se encendió
+    words.forEach((w, i) => { const b = w.nextSibling?.nextSibling; if (b?.classList?.contains('mimg')) { if (lit - i > 0.6) b.classList.add('on'); } });
+  }
+  // la planta: el dato que está a la altura del centro de la pantalla enciende su parte (el cursor manda)
+  if (visible(mplan) && !mplanHover) {
+    let best = null, bd = Infinity;
+    mplan.querySelectorAll('.fact').forEach((f) => { const r = f.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - vh * 0.55); if (d < bd) { bd = d; best = f; } });
+    const on = best && bd < vh * 0.32 ? best : null;
+    const part = on ? on.dataset.part : 'all';
+    if (mplan.dataset.part !== part || mplan.on !== on) { mplan.on = on; mplan.dataset.part = part; mplan.querySelectorAll('.fact').forEach((f) => f.classList.toggle('is-on', f === on)); }
   }
 
   // 3. secuencia: la ventana se abre y luego el edificio se construye con inercia
@@ -582,4 +713,39 @@ applyCopy();
 observeReveals();
 requestAnimationFrame(sizeGallery);
 document.fonts?.ready.then(sizeGallery);
-intro();
+// si algo falla al arrancar, la página entra igual: nunca se queda en la pantalla de carga
+intro().catch((e) => { console.error(e); $('#intro')?.remove(); ready(); });
+
+// ---------- cierre: la foto se abre desde una ventana al entrar y se desplaza un poco más lento ----------
+const closeSec = $('#contacto'), closeMedia = $('#close-media');
+onFrame(() => {
+  const r = closeSec.getBoundingClientRect();
+  if (r.top > innerHeight || r.bottom < 0) return;
+  const k = clamp(1 - r.top / innerHeight);                 // 0 cuando asoma, 1 cuando llena la pantalla
+  const e = ease.outCubic ? ease.outCubic(k) : k;
+  closeMedia.style.setProperty('--ci', `${(12 * (1 - e)).toFixed(2)}%`);
+  closeMedia.style.setProperty('--cs', (1.12 - 0.08 * e).toFixed(4));
+  if (!touch) closeMedia.style.setProperty('--cy', `${(-r.top * 0.12).toFixed(1)}px`);
+});
+// el nombre del pie: el viewBox se ajusta a la caja del texto, así ocupa todo el ancho sin deformar las letras;
+// sube cuando asoma la línea de abajo (Chrome no avisa de un elemento recortado entero con clip-path)
+const footMark = $('#foot-mark');
+function fitMark() {
+  const bb = footMark.querySelector('text').getBBox();
+  if (bb.width) footMark.setAttribute('viewBox', `${bb.x.toFixed(1)} ${(bb.y + bb.height * 0.08).toFixed(1)} ${bb.width.toFixed(1)} ${(bb.height * 0.97).toFixed(1)}`);
+}
+document.fonts?.ready.then(fitMark); fitMark();
+new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { footMark.classList.add('in'); o.disconnect(); } }), { threshold: 0 }).observe($('.foot__base'));
+$('#to-top').addEventListener('click', () => scrollToY(0, { duration: 2.4 }));
+
+// botones: el relleno nace donde entra el cursor y se retira hacia donde sale
+const FILL = '.pill, .close__cta, .foot__top';
+function fillAt(e) {
+  const el = e.target.closest?.(FILL);
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+  el.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+}
+addEventListener('pointerover', fillAt, { passive: true });
+addEventListener('pointerout', fillAt, { passive: true });

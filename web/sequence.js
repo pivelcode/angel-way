@@ -1,6 +1,8 @@
 // Motor de la secuencia por scroll (docs/02 §Motor de secuencia).
 // Una línea de tiempo plana: cada paso es un frame o un instante de un fundido entre dos fijas.
 
+import { FrameStore, frameTier, tierPath, around } from './frames.js';
+
 const CROSSFADE_STEPS = 24;
 const HOLD_STEPS = 6;
 const MAX_PARALLEL = 6;
@@ -14,15 +16,16 @@ export class Sequence {
    * @param {object} manifest
    * @param {{root: string, camera: string, onStage?: (id: string) => void}} opts
    */
-  constructor(canvas, manifest, { root, camera, onStage }) {
+  constructor(canvas, manifest, { root, camera, onStage, hold }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.frac = 0;
     this.drawnFrac = -1;
     this.root = root;
     this.onStage = onStage;
-    const small = matchMedia('(max-width: 900px)').matches || navigator.connection?.saveData;
-    const kind = small ? 'mobile' : 'desktop';
+    const tier = frameTier();
+    const touch = document.documentElement.classList.contains('is-touch');
+    this.store = new FrameStore({ keep: touch ? 8 : 12, onReady: () => this.#draw(true) });
 
     this.stages = manifest.stages.filter((s) => s.camera === camera);
     const stillOf = Object.fromEntries(this.stages.map((s) => [s.id, root + webStill(s.still)]));
@@ -40,14 +43,16 @@ export class Sequence {
           this.steps.push({ a: stillOf[seq.from], b: stillOf[seq.to], t });
         }
       } else {
-        for (let i = 1; i <= seq.count; i++) this.steps.push({ src: root + fmt(seq.pattern[kind], i) });
+        for (let i = 1; i <= seq.count; i++) this.steps.push({ src: root + tierPath(fmt(seq.pattern.desktop, i), tier) });
       }
       this.ranges.push([start, this.steps.length - 1]);
     }
     const last = manifest.sequences.filter((s) => s.camera === camera).at(-1);
     this.stageAt.push({ id: last.to, step: this.steps.length - 1 });
 
-    this.images = new Map();  // src → HTMLImageElement cargada
+    this.hold = !!hold;
+    this.images = new Map();  // fijas: src → HTMLImageElement cargada (los frames de video van en store)
+    this.dir = 1;
     this.pending = new Set();
     this.queue = [];
     this.index = -1;
@@ -65,7 +70,9 @@ export class Sequence {
   /** Progreso de 0 a 1 → paso. Entre dos frames de video se mezcla el siguiente según la fracción (C-13). */
   setProgress(p) {
     const f = Math.min(1, Math.max(0, p)) * (this.steps.length - 1);
-    this.wanted = Math.floor(f);
+    const w = Math.floor(f);
+    if (w !== this.wanted) this.dir = w > this.wanted ? 1 : -1;
+    this.wanted = w;
     this.frac = Math.round((f - this.wanted) * 32) / 32;   // 32 niveles bastan y evitan redibujar por décimas
     if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.#draw(); });
   }
@@ -78,7 +85,7 @@ export class Sequence {
 
   #resize() {
     const touch = document.documentElement.classList.contains('is-touch');
-    const dpr = Math.min(devicePixelRatio || 1, touch ? 1.25 : 2);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (touch && this.canvas.width === Math.round(w * dpr)) return; // solo cambió la barra del navegador
     this.canvas.width = Math.round(w * dpr);
@@ -94,15 +101,26 @@ export class Sequence {
     for (const k of [cur, cur + 1, cur - 1, ...this.ranges.keys()]) {
       if (this.ranges[k]) order.push(...srcs(...this.ranges[k]));
     }
-    this.queue = [...new Set(order)].filter((s) => !this.images.has(s) && !this.pending.has(s));
+    this.queue = [...new Set(order)].filter((s) => !this.#loaded(s) && !this.pending.has(s));
     this.#pump();
   }
 
+  // hold: no carga frames hasta release() (así la pantalla de carga no compite con la foto de portada)
+  release() { this.hold = false; this.#pump(); }
+
+  #loaded(src) { return this.images.has(src) || this.store.blobs.has(src); }
+  #img(src) { return this.images.get(src) || this.store.get(src); }
+
   #pump() {
+    if (this.hold) return;
     while (this.pending.size < MAX_PARALLEL && this.queue.length) {
       const src = this.queue.shift();
-      if (this.images.has(src) || this.pending.has(src)) continue;
+      if (this.#loaded(src) || this.pending.has(src)) continue;
       this.pending.add(src);
+      if (src.includes('.avif')) {
+        this.store.load(src).then(() => { this.#draw(); }).finally(() => { this.pending.delete(src); this.#pump(); });
+        continue;
+      }
       const img = new Image();
       img.decoding = 'async';
       img.src = src;
@@ -117,7 +135,7 @@ export class Sequence {
 
   // Paso más cercano a i que ya tenga sus imágenes (nunca pantalla negra).
   #nearest(i) {
-    const ready = (k) => { const s = this.steps[k]; return s && (s.src ? this.images.has(s.src) : this.images.has(s.a) && this.images.has(s.b)); };
+    const ready = (k) => { const s = this.steps[k]; return s && (s.src ? this.#img(s.src) : this.images.has(s.a) && this.images.has(s.b)); };
     for (let d = 0; d < this.steps.length; d++) {
       if (ready(i - d)) return i - d;
       if (ready(i + d)) return i + d;
@@ -135,19 +153,22 @@ export class Sequence {
     const stage = this.stageAt.reduce((best, s) => (Math.abs(s.step - target) < Math.abs(best.step - target) ? s : best)).id;
     if (stage !== this.stage) { this.stage = stage; this.onStage?.(stage); }
 
+    this.store.want(around(target, this.dir, this.steps.length, (k) => this.steps[k].src && this.store.has(this.steps[k].src), this.store.keep)
+      .map((k) => this.steps[k].src));
+
     const i = this.#nearest(target);
     // mezcla con el frame siguiente solo si los dos son frames de video y ya están cargados
     const s = this.steps[i];
     const n = i === target ? this.steps[i + 1] : null;
-    const mix = s?.src && n?.src && this.images.has(n.src) ? this.frac : 0;
+    const mix = s?.src && n?.src && this.#img(n.src) ? this.frac : 0;
     if (i < 0 || (!force && i === this.index && mix === this.drawnFrac)) return;
     this.index = i;
     this.drawnFrac = mix;
     const { ctx, canvas } = this;
     ctx.globalAlpha = 1;
     if (s.src) {
-      this.#cover(this.images.get(s.src));
-      if (mix > 0) { ctx.globalAlpha = mix; this.#cover(this.images.get(n.src)); ctx.globalAlpha = 1; }
+      this.#cover(this.#img(s.src));
+      if (mix > 0) { ctx.globalAlpha = mix; this.#cover(this.#img(n.src)); ctx.globalAlpha = 1; }
     } else {
       this.#cover(this.images.get(s.a));
       ctx.globalAlpha = s.t;
@@ -159,10 +180,11 @@ export class Sequence {
 
   #cover(img) {
     const { canvas: c, ctx } = this;
-    const scale = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const scale = Math.max(c.width / iw, c.height / ih);
     this.pxScale = scale;   // px del lienzo por px de la imagen: radio de enfoque de la lente (C-13)
-    const w = img.naturalWidth * scale;
-    const h = img.naturalHeight * scale;
+    const w = iw * scale;
+    const h = ih * scale;
     ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
   }
 }

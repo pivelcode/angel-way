@@ -5,19 +5,21 @@
 // Textos en media/manifest.json: tour.<id>.k/n/d y tour.pin.<id> (C-07 los revisa).
 import { reduced, clamp, damp, scrollToY } from './motion.js';
 import { createLens } from './lens.js';
+import { FrameStore, frameTier, tierPath, around } from './frames.js';
 
 const STILL = { s: 1, x: .5, y: .5 };
 // cam: s = acercamiento, x/y = punto de la imagen al centro (0–1). pins: x/y sobre la imagen
 // (en un tramo de frames, sobre su último frame, y solo se ven en la pausa). hold: parte final de la
 // parada en la que el clip ya llegó a su último frame. join: continúa el tramo anterior sin cortina.
+// solid: frames (desde 0) que no se mezclan entre sí. Ahí la cámara cruza el pórtico y la mezcla dejaba la viga transparente.
 export const SHOTS = [
-  { id: 'vuelo', w: 1.5, hold: .18, frames: { d: 'media/c3/vuelo/d/%03d.avif', m: 'media/c3/vuelo/m/%03d.avif', n: 96 },
+  { id: 'vuelo', w: 1.5, hold: .18, frames: { d: 'media/c3/vuelo/d/%03d.avif', n: 96 },
     from: STILL, to: STILL, mini: [100, 146], look: { tilt: [1, .95], bloom: [.22, .3] } },
-  { id: 'anochecer', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v1/d/%03d.avif', m: 'media/vuelo/v1/m/%03d.avif', n: 96 },
+  { id: 'anochecer', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v1/d/%03d.avif', n: 96 },
     from: STILL, to: STILL, mini: [100, 132], look: { tilt: [.95, .85], bloom: [.3, .62] }, pins: [{ id: 'pool', x: .52, y: .44 }] },
-  { id: 'patio', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v2/d/%03d.avif', m: 'media/vuelo/v2/m/%03d.avif', n: 96 },
+  { id: 'patio', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v2/d/%03d.avif', n: 96, solid: [59, 72] },
     from: STILL, to: STILL, mini: [100, 120], look: { tilt: [.85, .22], bloom: [.62, .66] }, pins: [{ id: 'pool', x: .5, y: .74 }, { id: 'lobby', x: .52, y: .52 }] },
-  { id: 'lobby', w: 2.1, hold: .22, join: true, frames: { d: 'media/vuelo/v3/d/%03d.avif', m: 'media/vuelo/v3/m/%03d.avif', n: 96 },
+  { id: 'lobby', w: 2.1, hold: .22, join: true, frames: { d: 'media/vuelo/v3/d/%03d.avif', n: 96 },
     from: STILL, to: STILL, mini: [100, 56], look: { tilt: [.22, .14], bloom: [.66, .7] }, pins: [{ id: 'lobby', x: .5, y: .52 }] },
   { id: 'llegada', w: 1.3, still: 'media/c2/noche.webp',
     from: { s: 1, x: .5, y: .5 }, to: { s: 1.3, x: .476, y: .55 }, mini: [12, 75], look: { tilt: [.3, .22], bloom: [.6, .66] },
@@ -49,13 +51,16 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   const stopsEl = q('.tour__stops');
   const mini = q('.flight__mini-dots');
   const rail = q('.flight__rail b');
-  const mobile = () => innerWidth / innerHeight < 0.8;
-  let variant = mobile() ? 'm' : 'd';
+  let variant = frameTier();
 
   // ---------- media ----------
   const imgs = new Map();
   let dirty = true;
+  const touch = document.documentElement.classList.contains('is-touch');
+  const store = new FrameStore({ keep: touch ? 10 : 14, onReady: () => { dirty = true; } });
+  const isFrame = (path) => path.includes('.avif');
   function load(path) {
+    if (isFrame(path)) return store.load(root + path).then((ok) => { dirty = true; return ok; });
     if (imgs.has(path)) return imgs.get(path).p;
     const img = new Image();
     img.decoding = 'async';
@@ -68,8 +73,19 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     imgs.set(path, rec);
     return rec.p;
   }
-  const framePath = (s, i) => s.frames[variant].replace('%03d', String(i + 1).padStart(3, '0'));
-  const ready = (path) => (imgs.get(path)?.ok ? imgs.get(path).img : null);
+  const framePath = (s, i) => tierPath(s.frames.d.replace('%03d', String(i + 1).padStart(3, '0')), variant);
+  const ready = (path) => (isFrame(path) ? store.get(root + path) : imgs.get(path)?.ok ? imgs.get(path).img : null);
+  // todos los frames en fila: lo que sigue de una parada es el comienzo de la otra
+  const REEL = SHOTS.flatMap((s) => (s.frames ? Array.from({ length: s.frames.n }, (_, i) => ({ s, i })) : []));
+  const reelAt = (s, i) => REEL.findIndex((f) => f.s === s && f.i === i);
+  const STEP = touch ? 2 : 1;   // en el teléfono se carga uno de cada dos y se mezclan entre sí
+  let lastAt = 0, dir = 1;
+  function focusOn(s, k) {
+    const at = s.frames ? reelAt(s, Math.floor(playK(s, k) * (s.frames.n - 1))) : REEL.length - 1;
+    if (at !== lastAt) { dir = at > lastAt ? 1 : -1; lastAt = at; }
+    store.want(around(at, dir, REEL.length, (j) => store.has(root + framePath(REEL[j].s, REEL[j].i)), store.keep)
+      .map((j) => root + framePath(REEL[j].s, REEL[j].i)));
+  }
   function frameImg(s, i) {
     for (let d = 0; d < s.frames.n; d++) {
       for (const j of [i - d, i + d]) {
@@ -88,10 +104,13 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       if (s.still) { all.push({ p: s.still, w: Math.abs(si - around) }); return; }
       (touch ? [8, 4, 2] : [8, 4, 2, 1]).forEach((st, pass) => {
         for (let i = 0; i < s.frames.n; i += st) all.push({ p: framePath(s, i), w: pass * 10 + Math.abs(si - around) });
+        all.push({ p: framePath(s, s.frames.n - 1), w: Math.abs(si - around) });
+        const [from, to] = s.frames.solid || [0, -1];   // sin mezcla hacen falta todos, también en el teléfono
+        for (let i = from; i <= to; i++) all.push({ p: framePath(s, i), w: pass * 10 + 5 + Math.abs(si - around) });
       });
     });
     const seen = new Set();
-    queue = all.sort((a, b) => a.w - b.w).map((x) => x.p).filter((p) => !imgs.has(p) && !seen.has(p) && seen.add(p));
+    queue = all.sort((a, b) => a.w - b.w).map((x) => x.p).filter((p) => !imgs.has(p) && !store.loading.has(root + p) && !seen.has(p) && seen.add(p));
   }
   function pump() {
     while (inflight < 6 && queue.length) {
@@ -108,19 +127,18 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
   load(framePath(SHOTS[0], 0));
 
   // ---------- geometría ----------
-  // en teléfonos: menos resolución de lienzo (la lente es por pixel) y la mitad de los frames
-  const touch = document.documentElement.classList.contains('is-touch');
+  // en teléfonos va sin lente, así que el lienzo puede ir a 2× (a 1,25 se veía pixelado)
   let W = 0, H = 0, DPR = 1, lastW = 0;
   const totalW = SHOTS.reduce((a, s) => a + s.w, 0);
   function resize() {
     // la barra del navegador del teléfono cambia el alto al hacer scroll: eso no debe redibujar ni mover nada
     if (touch && innerWidth === lastW) return;
     lastW = innerWidth;
-    DPR = Math.min(devicePixelRatio || 1, touch ? 1.25 : 2);
+    DPR = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     section.style.height = `${(OPEN + totalW + TAIL + 1) * 100}vh`;
-    const v = mobile() ? 'm' : 'd';
+    const v = frameTier();
     if (v !== variant) { variant = v; if (started) { buildQueue(Math.max(0, current)); pump(); } }
     dirty = true;
   }
@@ -129,7 +147,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     return { s: lerp(s.from.s, s.to.s, e), x: lerp(s.from.x, s.to.x, e), y: lerp(s.from.y, s.to.y, e) };
   }
   function place(im, cam, par) {
-    const iw = im.naturalWidth, ih = im.naturalHeight;
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
     const sc = Math.max(W / iw, H / ih) * cam.s;
     const dw = iw * sc, dh = ih * sc;
     let dx = W / 2 - cam.x * dw + par.x, dy = H / 2 - cam.y * dh + par.y;
@@ -148,29 +166,16 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     if (s.still) return ready(s.still);
     return frameImg(s, Math.round(playK(s, k) * (s.frames.n - 1)));
   }
-  // C-13: frame de encima para mezclar entre dos frames vecinos según la fracción del avance.
-  // En táctil solo se carga uno de cada dos frames, así que el vecino está a dos de distancia.
-  const STEP = touch ? 2 : 1;
-  let warmed = '', lastA = 0;
+  // C-13: frame de encima para mezclar entre dos frames vecinos según la fracción del avance
   function blendFor(s, k) {
     if (s.still) return null;
     const f = playK(s, k) * (s.frames.n - 1);
-    const a = Math.floor(f / STEP) * STEP, t = (f - a) / STEP;
-    if (touch) warm(s, a);
-    if (t < 0.02 || a + STEP >= s.frames.n) return null;
-    const A = ready(framePath(s, a)), B = ready(framePath(s, a + STEP));
+    const a = Math.floor(f / STEP) * STEP, b = Math.min(a + STEP, s.frames.n - 1), t = (f - a) / Math.max(1, b - a);
+    if (t < 0.02 || b === a) return null;
+    const solid = s.frames.solid;
+    if (solid && a < solid[1] && b > solid[0]) return null;
+    const A = ready(framePath(s, a)), B = ready(framePath(s, b));
     return A && B ? { A, B, t } : null;
-  }
-  // decodifica por adelantado los frames que vienen en el sentido del scroll, para que no traben el dibujo
-  function warm(s, a) {
-    const key = s.id + a;
-    if (key === warmed) return;
-    const dir = a < lastA ? -1 : 1;
-    warmed = key; lastA = a;
-    for (let j = 1; j <= 3; j++) {
-      const n = a + dir * j * STEP;
-      if (n >= 0 && n < s.frames.n) ready(framePath(s, n))?.decode().catch(() => {});
-    }
   }
   function locate(p) {
     let acc = 0;
@@ -194,10 +199,11 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     const s = SHOTS[i];
     const next = SHOTS[i + 1];
     const fade = next && !next.join && k > 1 - FADE ? (k - (1 - FADE)) / FADE : 0;
+    focusOn(s, k);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingQuality = 'low';   // C-13: «high» cuesta mucho al ampliar; las imágenes siempre se agrandan
-    ctx.fillStyle = '#0b0f16';
-    ctx.fillRect(0, 0, W, H);
+    // si el scroll saltó lejos y el frame aún no abre, se queda el último dibujado (nunca negro)
+    if (imageFor(s, k)) { ctx.fillStyle = '#0b0f16'; ctx.fillRect(0, 0, W, H); }
     const f = ease(fade);
     const placed = {};
     const paint = (L, offY) => {
@@ -206,7 +212,7 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       const cam = camAt(L.s, L.k);
       cam.s *= L.z;
       const r = place(im, cam, par);
-      pxScale = (r.dw / im.naturalWidth) * DPR;   // radio de enfoque de la lente (C-13)
+      pxScale = (r.dw / (im.naturalWidth || im.width)) * DPR;   // radio de enfoque de la lente (C-13)
       const bl = blendFor(L.s, L.k);
       if (bl) {
         ctx.drawImage(bl.A, r.dx, r.dy + offY, r.dw, r.dh);

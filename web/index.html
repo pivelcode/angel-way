@@ -4,9 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
+  <!-- Al compartir el enlace (C-12). Las rutas van completas porque los lectores de enlaces no aceptan relativas:
+       si cambia el dominio, se cambia aquí. Las imágenes se rehacen con scripts/share/build.py -->
   <title>Angel Way Apartments</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230b0f16%27/%3E%3Cpath d=%27M8 24 16 7l8 17M11 18h10%27 stroke=%27%23a88553%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E">
-  <meta name="description" content="Angel Way Apartments · Baena Architecture">
+  <meta name="description" content="Tres niveles en U alrededor de un patio con piscina. Recorre el proyecto desde el aire hasta el lobby.">
+  <link rel="canonical" href="https://angel-way.vercel.app/web/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Angel Way Apartments">
+  <meta property="og:title" content="Angel Way Apartments">
+  <meta property="og:description" content="Tres niveles en U alrededor de un patio con piscina. Recorre el proyecto desde el aire hasta el lobby.">
+  <meta property="og:url" content="https://angel-way.vercel.app/web/">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://angel-way.vercel.app/web/share/og-angel-way.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vista aérea nocturna ilustrativa de Angel Way: tres niveles en U alrededor de un patio con piscina iluminada.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Angel Way Apartments">
+  <meta name="twitter:description" content="Tres niveles en U alrededor de un patio con piscina. Recorre el proyecto desde el aire hasta el lobby.">
+  <meta name="twitter:image" content="https://angel-way.vercel.app/web/share/og-angel-way.jpg">
+  <meta name="twitter:image:alt" content="Vista aérea nocturna ilustrativa de Angel Way: tres niveles en U alrededor de un patio con piscina iluminada.">
+  <link rel="icon" href="share/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="share/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="share/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Angel Way">
+  <meta name="format-detection" content="telephone=no">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ApartmentComplex", "name": "Angel Way Apartments", "description": "Tres niveles en U alrededor de un patio con piscina.", "url": "https://angel-way.vercel.app/web/", "image": "https://angel-way.vercel.app/web/share/og-angel-way.jpg"}</script>
   <meta name="theme-color" content="#0b0f16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +47,14 @@
     // ?intro la fuerza siempre (para revisarla)
     try { if (sessionStorage.getItem('aw-seen') && !/[?&]intro\b/.test(location.search)) document.documentElement.classList.add('is-repeat'); } catch {}
     if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) document.documentElement.classList.add('is-touch');
+    // seguro: si el módulo no arranca (navegador viejo, bloqueador, error de red), a los 9 s se quita la pantalla de carga
+    setTimeout(() => {
+      if (window.__awReady) return;
+      document.getElementById('intro')?.remove();
+      document.documentElement.classList.remove('is-locked');
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-ready');
+    }, 9000);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('is-reduced');
     addEventListener('pagereveal', (e) => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } });
   </script>
@@ -46,8 +80,10 @@
   </div>
 
   <header class="bar" id="bar">
-    <a class="brand" href="#portada" data-copy="hero.title">Angel Way Apartments</a>
-    <p class="bar__where" id="where" aria-live="polite"><b id="where-n">01</b><span id="where-t"></span><span id="where-s"></span></p>
+    <a class="brand" href="#portada" aria-label="Angel Way Apartments">
+      <span class="brand__t" data-copy="hero.title">Angel Way Apartments</span>
+    </a>
+    <p class="bar__where" id="where" aria-live="polite"><b id="where-n">01</b><span class="bar__where-t" id="where-t"></span><span class="bar__where-s" id="where-s"></span></p>
     <nav class="nav" aria-label="Secciones">
       <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
       <a href="#recorrido" data-copy="tour.tag">Recorrido</a>
@@ -55,11 +91,35 @@
       <a href="#galeria" data-copy="gallery.eyebrow">Galería</a>
       <a href="#contacto" data-copy="nav.contact">Contacto</a>
       <a href="3d/" data-copy="nav.explore3d">3D</a>
+      <i class="nav__line" aria-hidden="true"></i>
     </nav>
     <div class="bar__acts">
       <button class="bar__lang" type="button" id="lang" aria-label="Cambiar idioma">EN</button>
+      <button class="bar__menu" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">
+        <span class="bar__menu-t" data-copy="ui.menu">Menú</span>
+        <span class="bar__menu-i" aria-hidden="true"><i></i><i></i></span>
+      </button>
     </div>
+    <span class="bar__progress" aria-hidden="true"><b id="bar-progress"></b></span>
   </header>
+
+  <!-- menú a pantalla completa (pantallas medianas y teléfono) -->
+  <div class="menu on-dark" id="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
+    <div class="menu__bg" id="menu-bg" aria-hidden="true"><img class="is-on" src="../media/c2/noche.webp" alt="" loading="lazy" decoding="async"></div>
+    <nav class="menu__nav" aria-label="Secciones">
+      <a href="#manifiesto" data-img="../media/galeria/calle-manana-1200.webp"><span class="menu__n">02</span><span class="menu__l" data-copy="manifesto.eyebrow">El proyecto</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#secuencia" data-img="../media/galeria/cenital-1200.webp"><span class="menu__n">03</span><span class="menu__l" data-copy="nav.sequence">Del plano a la realidad</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#recorrido" data-img="../media/galeria/esquina-1200.webp"><span class="menu__n">04</span><span class="menu__l" data-copy="tour.tag">Recorrido</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#detalles" data-img="../media/detalles/ventanal.webp"><span class="menu__n">05</span><span class="menu__l" data-copy="details.eyebrow">Detalles</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#galeria" data-img="../media/galeria/cabana-1200.webp"><span class="menu__n">06</span><span class="menu__l" data-copy="gallery.eyebrow">Galería</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="3d/" data-img="../media/galeria/cenital-1200.webp"><span class="menu__n">3D</span><span class="menu__l" data-copy="nav.explore3d">3D</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#contacto" data-img="../media/galeria/patio-lobby-1200.webp"><span class="menu__n">07</span><span class="menu__l" data-copy="nav.contact">Contacto</span><i class="menu__go" aria-hidden="true">→</i></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__mail" id="menu-mail" data-copy="contact.email"></a>
+      <p data-copy="contact.hours"></p>
+    </div>
+  </div>
 
   <main>
     <div class="stack">
@@ -72,20 +132,25 @@
         </div>
       </div>
       <div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
-      <div class="hero__title">
-        <p class="eyebrow reveal-line" data-copy="hero.eyebrow">Baena Architecture</p>
-        <h1 class="display hero__h" id="hero-h"></h1>
-      </div>
-      <div class="hero__side reveal-line">
-        <p class="lead" data-copy="hero.lead"></p>
-        <div class="hero__acts">
-          <a class="pill pill--light" href="#secuencia" data-copy="hero.cta"></a>
-          <a class="pill pill--solid" href="#recorrido" data-copy="ui.enter">Entrar al recorrido</a>
-          <a class="pill pill--light" href="3d/" data-copy="hero.explore3d">Explorar en 3D</a>
+      <!-- rejilla de la portada: título y acción sobre una franja con la firma, el scroll y la leyenda -->
+      <div class="hero__content">
+        <div class="hero__title">
+          <h1 class="display hero__h" id="hero-h"></h1>
+        </div>
+        <div class="hero__side">
+          <p class="lead" data-copy="hero.lead"></p>
+          <a class="pill pill--solid hero__cta" href="#recorrido" data-copy="ui.enter">Entrar al recorrido</a>
+          <nav class="hero__links" aria-label="Más formas de ver el proyecto">
+            <a class="hero__link" href="#secuencia"><span data-copy="hero.cta"></span><i aria-hidden="true">→</i></a>
+            <a class="hero__link" href="3d/"><span data-copy="hero.explore3d">Explorar en 3D</span><i aria-hidden="true">→</i></a>
+          </nav>
+        </div>
+        <div class="hero__meta">
+          <span class="baena-logo" role="img" aria-label="Baena Architecture"></span>
+          <p class="hero__scroll" aria-hidden="true"><span data-copy="ui.scroll">Desliza</span><i></i></p>
+          <p class="legal hero__legal" data-legal></p>
         </div>
       </div>
-      <p class="hero__scroll" aria-hidden="true"><i></i><span data-copy="ui.scroll">Desliza</span></p>
-      <p class="legal legal--on-image" data-legal></p>
 
       <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title" tabindex="-1">
         <button class="panel__close" type="button" id="panel-close" data-copy-label="ui.close" aria-label="Cerrar"><span></span><span></span></button>
@@ -99,8 +164,28 @@
     <!-- 2. Manifiesto: una frase que se enciende palabra por palabra con el scroll -->
     <section class="manifesto" data-tone="light" id="manifiesto">
       <p class="eyebrow" data-copy="manifesto.eyebrow"></p>
+      <!-- el texto lleva pequeñas fotos entre las palabras que nombran lo que se ve -->
       <p class="manifesto__text" id="manifesto-text" data-copy-words="manifesto.text"></p>
-      <ul class="facts" id="facts"></ul>
+      <!-- la planta en U se dibuja al llegar; cada dato enciende la parte del edificio que describe -->
+      <div class="mplan" id="mplan" data-part="all">
+        <figure class="mplan__fig" data-reveal>
+          <div class="mplan__art">
+          <svg class="mplan__svg" viewBox="0 0 200 150" fill="none" aria-hidden="true">
+            <path class="mplan__axis" pathLength="1" d="M100 2V148"/>
+            <path class="mp mp--wing" style="--k:0" pathLength="1" d="M20 20h50v110H20z"/>
+            <path class="mp mp--wing" style="--k:1" pathLength="1" d="M180 20h-50v110h50z"/>
+            <path class="mp mp--lobby" style="--k:2" pathLength="1" d="M70 20h60v30H70z"/>
+            <path class="mp mp--cab" style="--k:3" pathLength="1" d="M84 121h10v10H84zM116 121h-10v10h10zM94 124h12"/>
+            <rect class="mp mp--pool" style="--k:4" pathLength="1" x="86" y="66" width="28" height="44"/>
+            <g class="mp-eyes"><circle cx="20" cy="130" r="3.2"/><circle cx="70" cy="130" r="3.2"/><circle cx="130" cy="130" r="3.2"/><circle cx="180" cy="130" r="3.2"/><circle cx="20" cy="20" r="3.2"/><circle cx="180" cy="20" r="3.2"/></g>
+          </svg>
+          <span class="mplan__pin" style="--x:50%;--y:58.7%" data-copy="tour.pin.pool">Piscina</span>
+          <span class="mplan__pin" style="--x:50%;--y:23.3%" data-copy="tour.pin.lobby">Lobby</span>
+          </div>
+          <figcaption class="mplan__cap"><span data-copy="facts.2.k">Planta</span> · Baena Architecture</figcaption>
+        </figure>
+        <ul class="facts" id="facts"></ul>
+      </div>
     </section>
     </div>
 
@@ -181,20 +266,58 @@
     </section>
 
     <!-- 10. Contacto -->
-    <section class="contact on-dark" id="contacto">
-      <div class="contact__inner">
-        <p class="eyebrow" data-copy="contact.eyebrow">Contacto</p>
-        <h2 class="display display--md" data-copy="contact.title"></h2>
-        <p class="lead" data-copy="contact.body"></p>
-        <a class="pill pill--solid" id="contact-cta" data-copy="contact.cta"></a>
+    <!-- 7. Cierre: la última vista del conjunto de noche, la invitación y el contacto -->
+    <section class="close on-dark" id="contacto" aria-labelledby="close-title">
+      <div class="close__media" id="close-media">
+        <img src="../media/galeria/patio-lobby.webp" srcset="../media/galeria/patio-lobby-1200.webp 1200w, ../media/galeria/patio-lobby.webp 2880w" sizes="100vw" alt="" loading="lazy" decoding="async">
       </div>
-      <p class="contact__mark" aria-hidden="true" data-copy="hero.title"></p>
+      <div class="close__shade" aria-hidden="true"></div>
+      <div class="close__inner">
+        <p class="eyebrow" data-reveal data-copy="contact.eyebrow">Contacto</p>
+        <h2 class="close__title split" id="close-title" data-reveal-split data-copy="contact.title"></h2>
+        <p class="close__lead" data-reveal data-copy="contact.body"></p>
+        <a class="close__cta" id="contact-cta" data-reveal>
+          <span class="close__cta-ring" aria-hidden="true"></span>
+          <span class="close__cta-t" data-copy="contact.cta"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </a>
+      </div>
+      <p class="legal legal--on-image" data-legal></p>
     </section>
   </main>
 
   <footer class="foot on-dark">
-    <p data-legal></p>
-    <p data-copy="footer.credits">Baena Architecture</p>
+    <div class="foot__grid">
+      <div class="foot__col" data-reveal>
+        <p class="foot__k" data-copy="foot.sales.k">Sala de ventas</p>
+        <p class="foot__v" data-copy="foot.sales">Con cita previa</p>
+        <p class="foot__v" data-copy="contact.hours"></p>
+      </div>
+      <div class="foot__col foot__col--mail" data-reveal>
+        <p class="foot__k" data-copy="foot.write.k">Escríbenos</p>
+        <a class="foot__mail" id="foot-mail" data-copy="contact.email"></a>
+        <p class="foot__v" data-copy="foot.reply"></p>
+      </div>
+      <nav class="foot__col foot__nav" aria-label="Secciones" data-reveal>
+        <p class="foot__k" data-copy="foot.nav.k">El proyecto</p>
+        <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
+        <a href="#recorrido" data-copy="tour.tag">Recorrido</a>
+        <a href="#detalles" data-copy="details.eyebrow">Detalles</a>
+        <a href="#galeria" data-copy="gallery.eyebrow">Galería</a>
+      </nav>
+      <div class="foot__col" data-reveal>
+        <p class="foot__k" data-copy="foot.design.k">Arquitectura</p>
+        <span class="baena-logo baena-logo--foot" role="img" aria-label="Baena Architecture"></span>
+        <button class="foot__top" id="to-top" type="button"><span data-copy="foot.top">Volver arriba</span> <span aria-hidden="true">↑</span></button>
+      </div>
+    </div>
+    <svg class="foot__mark" id="foot-mark" viewBox="0 0 1000 168" role="img" aria-label="Angel Way">
+      <text x="0" y="132">Angel Way</text>
+    </svg>
+    <div class="foot__base">
+      <p data-legal></p>
+      <p data-copy="footer.credits">Diseño: Baena Architecture</p>
+    </div>
   </footer>
 
   <div class="veil" aria-hidden="true"></div>

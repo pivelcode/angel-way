@@ -123,7 +123,7 @@
       "status": "approved",
       "bytes": {
         "desktop": 3349641,
-        "mobile": 1210156
+        "mobile": 1549997
       }
     },
     {
@@ -142,7 +142,7 @@
       "status": "approved",
       "bytes": {
         "desktop": 3687437,
-        "mobile": 1319275
+        "mobile": 1673982
       }
     },
     {
@@ -161,7 +161,7 @@
       "status": "approved",
       "bytes": {
         "desktop": 4343085,
-        "mobile": 1563602
+        "mobile": 2010879
       }
     }
   ],
@@ -525,24 +525,64 @@
       "es": "Contacto"
     },
     "contact.title": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "es": "Agenda una presentación privada",
+      "en": "Book a private presentation"
     },
     "contact.body": {
-      "en": "PENDING (C-07)",
-      "es": "PENDIENTE (C-07)"
+      "es": "Conoce Angel Way Apartments en detalle: el proyecto, sus espacios y su proceso, presentados por nuestro equipo.",
+      "en": "Discover Angel Way Apartments in detail: the project, its spaces and its process, presented by our team."
     },
     "contact.cta": {
-      "en": "Contact us",
-      "es": "Contactar"
+      "es": "Agendar una visita",
+      "en": "Book a visit"
     },
     "contact.href": {
-      "en": "PENDING (C-01)",
-      "es": "PENDIENTE (C-01)"
+      "es": "mailto:ventas@angelwayapartments.com?subject=Visita%20a%20Angel%20Way",
+      "en": "mailto:ventas@angelwayapartments.com?subject=Angel%20Way%20visit"
+    },
+    "contact.email": {
+      "es": "ventas@angelwayapartments.com",
+      "en": "ventas@angelwayapartments.com"
+    },
+    "contact.hours": {
+      "es": "Lunes a sábado · 9:00 a 18:00",
+      "en": "Monday to Saturday · 9 am to 6 pm"
+    },
+    "foot.sales.k": {
+      "es": "Sala de ventas",
+      "en": "Sales gallery"
+    },
+    "foot.sales": {
+      "es": "Con cita previa",
+      "en": "By appointment"
+    },
+    "foot.write.k": {
+      "es": "Escríbenos",
+      "en": "Write to us"
+    },
+    "foot.reply": {
+      "es": "Respuesta en menos de 24 horas",
+      "en": "Reply within 24 hours"
+    },
+    "foot.nav.k": {
+      "es": "El proyecto",
+      "en": "The project"
+    },
+    "foot.design.k": {
+      "es": "Arquitectura",
+      "en": "Architecture"
+    },
+    "foot.top": {
+      "es": "Volver arriba",
+      "en": "Back to top"
     },
     "ui.close": {
       "en": "Close",
       "es": "Cerrar"
+    },
+    "ui.menu": {
+      "es": "Menú",
+      "en": "Menu"
     },
     "ui.contact": {
       "en": "Contact",
