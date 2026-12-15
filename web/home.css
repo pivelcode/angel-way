@@ -16,7 +16,7 @@ html.is-repeat .intro, html.is-reduced .intro { display: none; }
   font: 400 11px/1 var(--font-text); letter-spacing: .42em; text-transform: uppercase; opacity: .8;
   animation: intro-in 1.4s var(--ease-out) .2s both;
 }
-.intro__plan { width: min(46vw, 360px); height: auto; overflow: visible; transform-origin: 50% 58.7%; transition: transform 1.5s var(--ease-io), opacity .9s var(--ease-io); }
+.intro__plan { width: min(46vw, 360px); height: auto; overflow: visible; transform-origin: 50% 58.7%; transition: transform 1.1s var(--ease-io), opacity .9s var(--ease-io); }
 .intro__plan path, .intro__plan rect { stroke: var(--night-ink); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: miter; }
 .intro__plan .intro__axis { stroke-dasharray: .01 .015; stroke-dashoffset: 0; stroke-width: .5; opacity: 0; transition: opacity 1s; }
 .intro.is-axis .intro__axis { opacity: .28; }
@@ -376,4 +376,18 @@ html.is-touch .hero__media, html.is-touch .flight__win, html.is-touch .seq__fram
   .seq__overlay { flex-direction: column; align-items: flex-start; gap: 6px; }
   .seq .legal--on-image { top: auto; bottom: calc(var(--gap) + 34px); right: var(--gap); left: auto; }
   .seq__stage { bottom: calc(var(--gap) + 58px); }
+}
+
+/* C-13 · teléfono: la bajada y los botones de la portada quedan sobre la fachada clara; un velo abajo los deja leer */
+@media (max-width: 760px) {
+  .hero__media::after {
+    background:
+      linear-gradient(180deg, rgba(7, 10, 16, .55) 0, rgba(7, 10, 16, 0) 26%),
+      linear-gradient(0deg, rgba(7, 10, 16, .85) 0, rgba(7, 10, 16, .55) 32%, rgba(7, 10, 16, 0) 58%);
+  }
+}
+
+/* C-13 · teléfono: la marca grande del pie se cortaba a mitad de palabra; cabe entera en el ancho */
+@media (max-width: 760px) {
+  .contact__mark { font-size: 10vw; letter-spacing: -.03em; }
 }

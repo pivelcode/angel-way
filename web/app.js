@@ -107,7 +107,7 @@ $('#lang').addEventListener('click', () => {
 const c2 = m.cameras.find((c) => c.id === 'c2');
 const stagesC1 = m.stages.filter((s) => s.camera === 'c1');
 const repeat = document.documentElement.classList.contains('is-repeat');
-const MIN_MS = 2600;
+const MIN_MS = 1800;   // C-13: antes 2600; en el teléfono la carga se sentía lenta
 
 function landHash() {
   const stop = /^#recorrido-(\d)$/.exec(location.hash);
@@ -150,7 +150,8 @@ async function intro() {
     const tick = (now) => {
       const time = clamp((now - t0) / MIN_MS);
       const real = loaded / waits.length;
-      shown += (Math.min(time, real) - shown) * 0.08;
+      shown += (Math.min(time, real) - shown) * damp(0.12, now - (tick.last || now));
+      tick.last = now;
       if (Math.min(time, real) >= 1 && shown > 0.997) shown = 1;
       parts.forEach(({ node, r }) => { node.style.strokeDashoffset = (1 - ease.inOutCubic(clamp((shown - r[0]) / (r[1] - r[0])))).toFixed(4); });
       el.classList.toggle('is-axis', shown > 0.02);
@@ -163,7 +164,7 @@ async function intro() {
 
   // la piscina se enciende…
   el.classList.add('is-lit');
-  await new Promise((r) => setTimeout(r, 650));
+  await new Promise((r) => setTimeout(r, 400));
   // …y se abre: la foto parte del rectángulo de la piscina y llena la pantalla mientras la planta se acerca
   const p = $('#intro-pool').getBoundingClientRect();
   const W = innerWidth, H = innerHeight;
@@ -174,10 +175,10 @@ async function intro() {
   const plan = $('#intro-plan');
   plan.style.transform = `scale(${Math.max(W / p.width, H / p.height).toFixed(2)})`;
   requestAnimationFrame(() => {
-    portal.style.transition = 'clip-path 1.5s cubic-bezier(.76,0,.24,1)';
+    portal.style.transition = 'clip-path 1.1s cubic-bezier(.76,0,.24,1)';
     portal.style.clipPath = 'inset(0px 0px 0px 0px)';
   });
-  await new Promise((r) => setTimeout(r, 1500));
+  await new Promise((r) => setTimeout(r, 1100));
   ready();
   landHash();
   setTimeout(() => el.remove(), 700);
@@ -217,7 +218,7 @@ $('#panel-tour').addEventListener('click', (e) => {
   closePanel();
   scrollToY(flight.jumpTo(+e.currentTarget.dataset.stop), { duration: 2.2 });
 });
-const heroPins = mountPins({ box: $('#hero-media'), img: heroImg, spots: m.hotspots.filter((h) => h.camera === 'c2'), t, onOpen: openPanel });
+const heroPins = mountPins({ box: $('#hero-media'), img: heroImg, spots: m.hotspots.filter((h) => h.camera === 'c2'), t, onOpen: openPanel, avoid: [$('.hero__title'), $('.hero__side')] });
 
 // ---------- 2. manifiesto ----------
 function renderManifesto() {

@@ -110,3 +110,13 @@
 }
 .bar__where { margin-left: 28px; padding-left: 28px; border-left: 1px solid rgba(127, 127, 127, .4); }
 .flight__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* C-13 · teléfono: sobre fachadas claras (El conjunto) el texto blanco no se leía; más velo abajo y una sombra suave */
+@media (max-width: 760px) {
+  .flight__shade {
+    background:
+      linear-gradient(180deg, rgba(7, 10, 16, .5) 0, rgba(7, 10, 16, 0) 22%),
+      linear-gradient(0deg, rgba(7, 10, 16, .9) 0, rgba(7, 10, 16, .6) 30%, rgba(7, 10, 16, 0) 58%);
+  }
+  .tour__box { text-shadow: 0 1px 14px rgba(7, 10, 16, .55); }
+}
