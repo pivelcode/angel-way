@@ -245,6 +245,13 @@ function renderManifesto() {
   sr.className = 'sr';
   sr.textContent = text;
   el.append(sr);
+  // palabras que llevan una foto al lado (solo lo que el texto ya nombra)
+  const PICS = [
+    [/^U$/, 'media/galeria/cenital-1200.webp'],
+    [/^(piscina|pool)\.?$/i, 'media/galeria/patio-lobby-1200.webp'],
+    [/^(buey|portholes)$/i, 'media/detalles/ojo.webp'],
+    [/^(tarde|dusk)\.?$/i, 'media/c2/noche.webp'],
+  ];
   text.split(' ').forEach((word, i) => {
     if (i) el.append(' ');
     const w = document.createElement('span');
@@ -252,6 +259,14 @@ function renderManifesto() {
     w.setAttribute('aria-hidden', 'true');
     w.textContent = word;
     el.append(w);
+    const pic = PICS.find(([re]) => re.test(word));
+    if (pic) {
+      const b = document.createElement('span');
+      b.className = 'mimg';
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = `<img src="${ROOT + pic[1]}" alt="" loading="lazy" decoding="async">`;
+      el.append(' ', b);
+    }
   });
   el.classList.toggle('is-pending', isPending(text));
 }
@@ -262,6 +277,8 @@ function renderFacts() {
     const li = document.createElement('li');
     li.className = 'fact';
     li.style.setProperty('--d', `${i * 0.12}s`);
+    li.dataset.part = ['wing', 'all', 'eyes'][i] || 'all';
+    li.tabIndex = 0;
     li.innerHTML = '<span class="fact__n"></span><span class="fact__v"></span><span class="fact__k"></span><span class="fact__d"></span>';
     li.querySelector('.fact__n').textContent = pad(i + 1);
     li.querySelector('.fact__v').textContent = copy(`facts.${n}.v`);
@@ -544,6 +561,12 @@ const tones = [...document.querySelectorAll('[data-tone="light"]')];
 const heroSec = $('#portada'), heroDrift = $('#hero-drift'), heroShade = $('#hero-shade');
 const heroTitle = $('.hero__title'), heroSide = $('.hero__side');
 const manifestoWords = () => document.querySelectorAll('#manifesto-text .mw');
+const mplan = $('#mplan');
+let mplanHover = false;
+mplan.addEventListener('pointerover', (e) => { const f = e.target.closest('.fact'); if (!f) return; mplanHover = true; mplan.dataset.part = f.dataset.part; mplan.querySelectorAll('.fact').forEach((x) => x.classList.toggle('is-on', x === f)); });
+mplan.addEventListener('pointerleave', () => { mplanHover = false; });
+mplan.addEventListener('focusin', (e) => { const f = e.target.closest('.fact'); if (f) { mplanHover = true; mplan.dataset.part = f.dataset.part; } });
+mplan.addEventListener('focusout', () => { mplanHover = false; });
 const seqFrame = $('#seq-frame'), seqCanvas = $('#seq-canvas');
 const gallery = $('#galeria'), track = $('#gallery-strip');
 const marquee = $('#marquee');
@@ -585,6 +608,16 @@ onFrame(({ y, v }) => {
     const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
     const lit = p * words.length;
     words.forEach((w, i) => { w.style.opacity = (0.14 + 0.86 * clamp(lit - i)).toFixed(3); });
+    // la foto que sigue a una palabra se abre cuando esa palabra ya se encendió
+    words.forEach((w, i) => { const b = w.nextSibling?.nextSibling; if (b?.classList?.contains('mimg')) { if (lit - i > 0.6) b.classList.add('on'); } });
+  }
+  // la planta: el dato que está a la altura del centro de la pantalla enciende su parte (el cursor manda)
+  if (visible(mplan) && !mplanHover) {
+    let best = null, bd = Infinity;
+    mplan.querySelectorAll('.fact').forEach((f) => { const r = f.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - vh * 0.55); if (d < bd) { bd = d; best = f; } });
+    const on = best && bd < vh * 0.32 ? best : null;
+    const part = on ? on.dataset.part : 'all';
+    if (mplan.dataset.part !== part || mplan.on !== on) { mplan.on = on; mplan.dataset.part = part; mplan.querySelectorAll('.fact').forEach((f) => f.classList.toggle('is-on', f === on)); }
   }
 
   // 3. secuencia: la ventana se abre y luego el edificio se construye con inercia
