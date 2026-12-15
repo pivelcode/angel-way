@@ -328,7 +328,11 @@ html.is-reduced .gallery__track { overflow-x: auto; width: auto; }
 }
 .close__cta svg { width: 18px; height: 18px; transition: transform .6s var(--ease-out); }
 .close__cta-ring { position: absolute; inset: -9px; border-radius: inherit; border: 1px solid rgba(242, 237, 228, .35); transition: inset .6s var(--ease-out), border-color .4s; }
-.close__cta:hover, .close__cta:focus-visible { background: var(--accent); color: var(--night-ink); }
+.close__cta { isolation: isolate; overflow: visible; }
+.close__cta::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--night); clip-path: circle(0 at var(--mx, 50%) var(--my, 50%)); transition: clip-path .8s var(--ease-out); }
+.close__cta:hover::before, .close__cta:focus-visible::before { clip-path: circle(150% at var(--mx, 50%) var(--my, 50%)); }
+.close__cta:hover, .close__cta:focus-visible { color: var(--night-ink); }
+.close__cta:active { transform: scale(.97); }
 .close__cta:hover svg, .close__cta:focus-visible svg { transform: translateX(6px); }
 .close__cta:hover .close__cta-ring { inset: -15px; border-color: rgba(242, 237, 228, .6); }
 .close__cta[aria-disabled="true"] { opacity: .5; pointer-events: none; }
@@ -350,7 +354,13 @@ html.is-reduced .gallery__track { overflow-x: auto; width: auto; }
 .foot__nav a { color: var(--night-ink); text-decoration: none; width: fit-content; opacity: .8; transition: opacity .3s, transform .4s var(--ease-out); }
 .foot__nav a:hover, .foot__nav a:focus-visible { opacity: 1; transform: translateX(4px); }
 .foot__top { margin-top: 14px; width: fit-content; padding: 12px 18px; border: 1px solid rgba(242, 237, 228, .25); border-radius: 999px; background: none; color: var(--night-ink); font: 400 11px/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: border-color .3s, background-color .3s; }
-.foot__top:hover, .foot__top:focus-visible { border-color: var(--night-ink); background: rgba(242, 237, 228, .06); }
+.foot__top { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; gap: 10px; align-items: center; }
+.foot__top::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--night-ink); clip-path: circle(0 at var(--mx, 50%) var(--my, 50%)); transition: clip-path .7s var(--ease-out); }
+.foot__top:hover, .foot__top:focus-visible { border-color: var(--night-ink); color: var(--night); }
+.foot__top:hover::before, .foot__top:focus-visible::before { clip-path: circle(150% at var(--mx, 50%) var(--my, 50%)); }
+.foot__top > span[aria-hidden] { display: inline-block; transition: transform .5s var(--ease-out); }
+.foot__top:hover > span[aria-hidden] { animation: top-arrow 1s var(--ease-out) infinite; }
+@keyframes top-arrow { 0% { transform: none; } 45% { transform: translateY(-120%); opacity: 0; } 46% { transform: translateY(120%); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .foot [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out); }
 .foot [data-reveal]:nth-child(2) { transition-delay: .08s; } .foot [data-reveal]:nth-child(3) { transition-delay: .16s; } .foot [data-reveal]:nth-child(4) { transition-delay: .24s; }
 .foot [data-reveal].in { opacity: 1; transform: none; }
@@ -495,9 +505,19 @@ html.is-touch .bar::after { backdrop-filter: none; -webkit-backdrop-filter: none
 
 .bar__acts { display: flex; align-items: center; gap: 6px; }
 .bar__lang { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; font: 400 10.5px/1 var(--font-text); letter-spacing: .16em; transition: background-color .3s; }
-.bar__lang:hover, .bar__lang:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
+.bar__lang { isolation: isolate; overflow: hidden; }
+.bar__lang::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50%; border: 1px solid currentColor; opacity: 0; transform: scale(.4); transition: transform .5s var(--ease-out), opacity .4s; }
+.bar__lang:hover::before, .bar__lang:focus-visible::before { transform: none; opacity: .5; }
 .bar__menu { display: none; align-items: center; gap: 12px; height: 40px; padding: 0 6px 0 16px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; background: none; color: inherit; cursor: pointer; font: 400 10.5px/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase; transition: border-color .3s, background-color .3s; }
 .bar__menu:hover, .bar__menu:focus-visible { border-color: currentColor; }
+.bar__menu-i { transition: transform .5s var(--ease-out); }
+.bar__menu:hover .bar__menu-i { transform: scale(1.12); }
+.bar__menu-i i:last-child { right: 11px; }
+.bar__menu:hover .bar__menu-i i:last-child, .is-menu .bar__menu-i i:last-child { right: 8px; }
+.bar__menu:hover .bar__menu-i i:first-child { transform: translateY(-1px); }
+.bar__menu:hover .bar__menu-i i:last-child { transform: translateY(1px); }
+.is-menu .bar__menu:hover .bar__menu-i i:first-child { transform: rotate(45deg); }
+.is-menu .bar__menu:hover .bar__menu-i i:last-child { transform: rotate(-45deg); }
 .bar__menu-i { position: relative; width: 28px; height: 28px; border-radius: 50%; background: currentColor; }
 .bar__menu-i i { position: absolute; left: 8px; right: 8px; height: 1px; background: var(--night); transition: transform .5s var(--ease-out), top .5s var(--ease-out); }
 .bar--dark .bar__menu-i i { background: var(--paper); }
@@ -591,3 +611,20 @@ html.is-reduced .menu, html.is-reduced .menu__nav a, html.is-reduced .nav a > sp
   .seq .legal--on-image { top: auto; bottom: calc(var(--gap) + 34px); right: var(--gap); left: auto; }
   .seq__stage { bottom: calc(var(--gap) + 58px); }
 }
+
+/* ---------- C-12 · hovers del resto ---------- */
+/* etapas de la secuencia y paradas del recorrido: la línea se llena a medias al pasar, entera en la actual */
+.stages button, .tour__stops button { transition: color .4s; }
+.stages button:not([aria-current]):hover::after, .tour__stops button:not([aria-current]):hover::after { transform: scaleX(1); opacity: .45; }
+.stages button:hover { color: #fff; }
+.seq[data-stage="k0"] .stages button:hover { color: var(--ink); }
+/* galería: la foto se aclara y el número avanza */
+.gitem__img { transition: filter .8s var(--ease-out); }
+.gitem:hover .gitem__img, .gitem:focus-visible .gitem__img { filter: brightness(1.06) saturate(1.08); }
+.gitem__cap span { display: inline-block; transition: transform .6s var(--ease-out); }
+.gitem:hover .gitem__cap span { transform: translateX(8px); }
+/* detalles: el título se subraya de izquierda a derecha */
+.detail strong { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .7s var(--ease-out); }
+.detail:hover strong, .detail:focus-visible strong { background-size: 100% 1px; }
+/* el botón de cierre de la portada y la ficha giran (ya estaba) y su borde se enciende */
+.panel__close, .card__x, .lightbox__x { transition: transform .6s var(--ease-out), border-color .4s; }

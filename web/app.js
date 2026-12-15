@@ -76,6 +76,14 @@ function applyCopy() {
     span.textContent = span.dataset.label = a.textContent.trim();
     a.replaceChildren(span);
   });
+  // texto que rueda en los botones (se rehace después de cada cambio de idioma)
+  document.querySelectorAll('.pill, .close__cta-t, .foot__top > span:first-child, .bar__menu-t').forEach((el) => {
+    const t = el.textContent.trim();
+    if (!t || el.querySelector(':scope > .roll')) return;
+    const r = document.createElement('span'); r.className = 'roll';
+    const i = document.createElement('span'); i.textContent = i.dataset.label = t;
+    r.append(i); el.replaceChildren(r);
+  });
   const mail0 = copy('contact.email');
   if (mail0 && !isPending(mail0)) $('#menu-mail').href = `mailto:${mail0}`;
   document.querySelectorAll('[data-copy-label]').forEach((el) => el.setAttribute('aria-label', copy(el.dataset.copyLabel)));
@@ -728,3 +736,15 @@ function fitMark() {
 document.fonts?.ready.then(fitMark); fitMark();
 new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { footMark.classList.add('in'); o.disconnect(); } }), { threshold: 0 }).observe($('.foot__base'));
 $('#to-top').addEventListener('click', () => scrollToY(0, { duration: 2.4 }));
+
+// botones: el relleno nace donde entra el cursor y se retira hacia donde sale
+const FILL = '.pill, .close__cta, .foot__top';
+function fillAt(e) {
+  const el = e.target.closest?.(FILL);
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+  el.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+}
+addEventListener('pointerover', fillAt, { passive: true });
+addEventListener('pointerout', fillAt, { passive: true });

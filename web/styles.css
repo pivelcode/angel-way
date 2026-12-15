@@ -64,33 +64,41 @@ a { color: inherit; }
   color: rgba(255, 255, 255, .72); text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
 
-/* Botones: línea fina, sin peso */
+/* Botones: línea fina, sin peso. Cada variante fija sus colores (nada de currentColor en el relleno:
+   si el relleno tomara el color del texto, al cambiar el texto en el hover los dos quedarían iguales).
+   Hover: un círculo se llena desde donde entra el cursor (--mx, --my, los pone app.js) y el texto rueda. */
 .pill {
+  --fg: var(--ink); --bg: transparent; --bd: rgba(21, 19, 15, .32); --fill: var(--ink); --fg-h: var(--paper); --bd-h: var(--ink);
   position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 46px; padding: 0 26px;
-  border: 1px solid currentColor; border-radius: var(--radius);
-  background: transparent; color: inherit;
+  border: 1px solid var(--bd); border-radius: var(--radius);
+  background: var(--bg); color: var(--fg);
   font: 400 11.5px/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase;
   text-decoration: none; cursor: pointer;
-  transition: color .5s var(--ease-out), border-color .5s var(--ease-out);
+  transition: color .45s var(--ease-out), border-color .45s var(--ease-out), transform .3s var(--ease-out);
 }
 .pill::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: currentColor; transform: translateY(101%); transition: transform .6s var(--ease-out);
+  content: ""; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%);
+  width: 260%; aspect-ratio: 1; border-radius: 50%; background: var(--fill);
+  transform: translate(-50%, -50%) scale(0); transition: transform .75s var(--ease-out);
 }
-.pill:hover::before, .pill:focus-visible::before { transform: none; }
-.pill:hover, .pill:focus-visible { color: var(--paper); }
-.on-dark .pill:hover, .on-dark .pill:focus-visible, .pill--light:hover, .pill--light:focus-visible { color: var(--night); }
-.pill--solid { background: var(--night-ink); color: var(--night); border-color: var(--night-ink); }
-.pill--solid::before { background: var(--accent); }
-.pill--solid:hover, .pill--solid:focus-visible { color: var(--night) !important; border-color: var(--accent); }
-.pill--ghost { background: transparent; color: inherit; }
-.pill--glass { background: rgba(10, 14, 22, .28); color: var(--night-ink); border-color: rgba(242, 237, 228, .4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.pill--glass::before { background: var(--night-ink); }
-.pill--glass:hover, .pill--glass:focus-visible { color: var(--night); }
+.pill:hover::before, .pill:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
+.pill:hover, .pill:focus-visible { color: var(--fg-h); border-color: var(--bd-h); }
+.pill:active { transform: scale(.97); }
+.on-dark .pill, .pill--light { --fg: var(--night-ink); --bd: rgba(242, 237, 228, .5); --fill: var(--night-ink); --fg-h: var(--night); --bd-h: var(--night-ink); }
+.pill--solid, .on-dark .pill--solid { --bg: var(--night-ink); --fg: var(--night); --bd: var(--night-ink); --fill: var(--night); --fg-h: var(--night-ink); --bd-h: var(--night-ink); }
+.pill--glass, .on-dark .pill--glass { --bg: rgba(10, 14, 22, .3); --fg: var(--night-ink); --bd: rgba(242, 237, 228, .42); --fill: var(--night-ink); --fg-h: var(--night); --bd-h: var(--night-ink); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.pill--ghost { --bg: transparent; }
+/* el texto rueda: sale hacia arriba y entra el mismo desde abajo */
+.roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.25; }
+.roll > span { display: inline-block; transition: transform .6s var(--ease-out); }
+.roll > span::after { content: attr(data-label); position: absolute; left: 0; top: 100%; }
+:is(.pill, .close__cta, .foot__top, .bar__lang):is(:hover, :focus-visible) .roll > span { transform: translateY(-100%); }
 .pill:empty { display: none; }
 .pill[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+@media (hover: none) { .pill::before { transition-duration: .45s; } }
+@media (prefers-reduced-motion: reduce) { .pill::before, .roll > span { transition: none; } }
 :focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
 
 .brand {
