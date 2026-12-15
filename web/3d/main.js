@@ -461,4 +461,10 @@ if (params.get("mode") === "night") setMode(true);
 setStage(/^[0-4]$/.test(params.get("stage") || "") ? +params.get("stage") : 4, false);
 if (params.get("view") in VIEWS) { const v = VIEWS[params.get("view")]; camera.position.set(...v.pos); controls.target.set(...v.target); setCurrent(params.get("view")); }
 requestAnimationFrame(() => document.getElementById("loading").classList.add("done"));
+// enlace «Ver la obra en 3D» de la secuencia: arranca cuando ya se pintaron los primeros cuadros y se fue el aviso de carga
+if (params.get("play") === "1") {
+  let go = () => { go = null; setTimeout(playBuild, 900); };
+  document.getElementById("loading").addEventListener("transitionend", () => go?.(), { once: true });
+  setTimeout(() => go?.(), 5000);
+}
 window.__aw = { scene, camera, controls, flyTo, setMode, setStage, G };   // para depurar y QA

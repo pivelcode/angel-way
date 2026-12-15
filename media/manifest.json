@@ -811,6 +811,18 @@
     "manifesto.text": {
       "en": "Three levels in a U shape embrace a courtyard with a pool. White stucco, portholes on the corners and warm light at dusk.",
       "es": "Tres niveles en U abrazan un patio con piscina. Estuco blanco, ojos de buey en las esquinas y luz cálida al caer la tarde."
+    },
+    "nav.explore3d": {
+      "en": "3D",
+      "es": "3D"
+    },
+    "hero.explore3d": {
+      "en": "Explore in 3D",
+      "es": "Explorar en 3D"
+    },
+    "seq.build3d": {
+      "en": "Watch it built in 3D",
+      "es": "Ver la obra en 3D"
     }
   }
 }

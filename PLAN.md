@@ -202,7 +202,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-06 | QA | Camilo | C-04, A-06 | — | En curso: navegador hecho (docs/qa/navegador.md); faltan dispositivos reales |
 | C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
 | C-08 | Staging | Camilo | C-04 | — | Pendiente |
-| C-10 | Recorrido del exterior (docs/05) | Camilo | — | 0 | Hecho: recorrido fotorrealista en `web/recorrido/`; la maqueta three.js queda fuera de la navegación |
+| C-10 | Recorrido del exterior (docs/05) | Camilo | — | 0 | Hecho: recorrido fotorrealista; la maqueta three.js (`web/3d/`, obra por etapas) vuelve a la navegación con «Explorar en 3D» y «Ver la obra en 3D» (#27) |
 | C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | Hecho (sesión de Andrés); falta escuchar la música |
 | C-11 | Experiencia inmersiva de la web (portada, día y noche, vuelo, detalles, recorrido) | Andrés | C-04, C-10 | 0 | Hecho; contacto espera C-01 |
 | C-12 | Dirección de arte de la web y una sola página en capítulos: carga, portada, proyecto, del plano a la realidad, recorrido en vuelo continuo, detalles, galería y contacto | Andrés | C-11 | 0 | En revisión; faltan imágenes nuevas (vidIQ) y QA en dispositivos reales |
