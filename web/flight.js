@@ -11,12 +11,13 @@ const STILL = { s: 1, x: .5, y: .5 };
 // cam: s = acercamiento, x/y = punto de la imagen al centro (0–1). pins: x/y sobre la imagen
 // (en un tramo de frames, sobre su último frame, y solo se ven en la pausa). hold: parte final de la
 // parada en la que el clip ya llegó a su último frame. join: continúa el tramo anterior sin cortina.
+// solid: frames (desde 0) que no se mezclan entre sí. Ahí la cámara cruza el pórtico y la mezcla dejaba la viga transparente.
 export const SHOTS = [
   { id: 'vuelo', w: 1.5, hold: .18, frames: { d: 'media/c3/vuelo/d/%03d.avif', n: 96 },
     from: STILL, to: STILL, mini: [100, 146], look: { tilt: [1, .95], bloom: [.22, .3] } },
   { id: 'anochecer', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v1/d/%03d.avif', n: 96 },
     from: STILL, to: STILL, mini: [100, 132], look: { tilt: [.95, .85], bloom: [.3, .62] }, pins: [{ id: 'pool', x: .52, y: .44 }] },
-  { id: 'patio', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v2/d/%03d.avif', n: 96 },
+  { id: 'patio', w: 1.5, hold: .2, join: true, frames: { d: 'media/vuelo/v2/d/%03d.avif', n: 96, solid: [59, 72] },
     from: STILL, to: STILL, mini: [100, 120], look: { tilt: [.85, .22], bloom: [.62, .66] }, pins: [{ id: 'pool', x: .5, y: .74 }, { id: 'lobby', x: .52, y: .52 }] },
   { id: 'lobby', w: 2.1, hold: .22, join: true, frames: { d: 'media/vuelo/v3/d/%03d.avif', n: 96 },
     from: STILL, to: STILL, mini: [100, 56], look: { tilt: [.22, .14], bloom: [.66, .7] }, pins: [{ id: 'lobby', x: .5, y: .52 }] },
@@ -104,6 +105,8 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
       (touch ? [8, 4, 2] : [8, 4, 2, 1]).forEach((st, pass) => {
         for (let i = 0; i < s.frames.n; i += st) all.push({ p: framePath(s, i), w: pass * 10 + Math.abs(si - around) });
         all.push({ p: framePath(s, s.frames.n - 1), w: Math.abs(si - around) });
+        const [from, to] = s.frames.solid || [0, -1];   // sin mezcla hacen falta todos, también en el teléfono
+        for (let i = from; i <= to; i++) all.push({ p: framePath(s, i), w: pass * 10 + 5 + Math.abs(si - around) });
       });
     });
     const seen = new Set();
@@ -169,6 +172,8 @@ export function mountFlight({ section, root, copy, isPending, split, onStop }) {
     const f = playK(s, k) * (s.frames.n - 1);
     const a = Math.floor(f / STEP) * STEP, b = Math.min(a + STEP, s.frames.n - 1), t = (f - a) / Math.max(1, b - a);
     if (t < 0.02 || b === a) return null;
+    const solid = s.frames.solid;
+    if (solid && a < solid[1] && b > solid[0]) return null;
     const A = ready(framePath(s, a)), B = ready(framePath(s, b));
     return A && B ? { A, B, t } : null;
   }
