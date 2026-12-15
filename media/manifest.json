@@ -537,16 +537,16 @@
       "en": "Book a visit"
     },
     "contact.href": {
-      "es": "mailto:ventas@angelwayapartments.com?subject=Visita%20a%20Angel%20Way",
-      "en": "mailto:ventas@angelwayapartments.com?subject=Angel%20Way%20visit"
+      "es": "PENDIENTE",
+      "en": "PENDING"
     },
     "contact.email": {
-      "es": "ventas@angelwayapartments.com",
-      "en": "ventas@angelwayapartments.com"
+      "es": "PENDIENTE",
+      "en": "PENDING"
     },
     "contact.hours": {
-      "es": "Lunes a sábado · 9:00 a 18:00",
-      "en": "Monday to Saturday · 9 am to 6 pm"
+      "es": "PENDIENTE",
+      "en": "PENDING"
     },
     "foot.sales.k": {
       "es": "Sala de ventas",

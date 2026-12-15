@@ -84,8 +84,6 @@ function applyCopy() {
     const i = document.createElement('span'); i.textContent = i.dataset.label = t;
     r.append(i); el.replaceChildren(r);
   });
-  const mail0 = copy('contact.email');
-  if (mail0 && !isPending(mail0)) $('#menu-mail').href = `mailto:${mail0}`;
   document.querySelectorAll('[data-copy-label]').forEach((el) => el.setAttribute('aria-label', copy(el.dataset.copyLabel)));
   document.querySelectorAll('[data-legal]').forEach((el) => { el.textContent = t(m.legal.disclaimer); });
   const other = m.languages.find((l) => l !== lang) || lang;
@@ -100,9 +98,15 @@ function applyCopy() {
   if (hasContact) cta.href = href; else cta.removeAttribute('href');
   $('#contacto').classList.toggle('is-closing', !hasContact);
   $('#contacto .close__inner').hidden = !hasContact;
-  document.querySelectorAll('.bar .nav a[href="#contacto"], .menu__nav a[href="#contacto"], .foot__col--mail').forEach((a) => { a.hidden = !hasContact; });
-  const mail = copy('contact.email');
-  if (hasContact && mail && !isPending(mail)) $('#foot-mail').href = `mailto:${mail}`;
+  document.querySelectorAll('.bar .nav a[href="#contacto"], .menu__nav a[href="#contacto"]').forEach((a) => { a.hidden = !hasContact; });
+  // correo y horario: cada uno se ve solo si el cliente ya lo confirmó, en el menú y en el pie
+  const real = (key) => { const v = copy(key); return hasContact && v && !isPending(v) ? v : ''; };
+  const mail = real('contact.email'), hours = real('contact.hours');
+  for (const a of [$('#menu-mail'), $('#foot-mail')]) { if (mail) a.href = `mailto:${mail}`; else a.removeAttribute('href'); }
+  $('#menu-mail').hidden = $('.foot__col--mail').hidden = !mail;
+  $('.menu__foot p').hidden = $('.foot__col--sales').hidden = !hours;
+  $('.menu__foot').hidden = !mail && !hours;
+  $('.foot__grid').classList.toggle('is-short', !mail && !hours);
 
   renderHeroTitle();
   renderManifesto();
