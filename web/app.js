@@ -16,6 +16,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
 };
 const pad = (n) => String(n).padStart(2, '0');
+const touch = document.documentElement.classList.contains('is-touch');
 
 const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
 // Textos solo locales (presentación): media/manifest.local.json no se sube a git.
@@ -98,69 +99,88 @@ $('#lang').addEventListener('click', () => {
   applyCopy();
 });
 
-// ---------- 0. pantalla de carga ----------
-// Seis fijas aprobadas (plano → noche de C2) pasan por una ventana; el contador sigue la carga real
-// con un mínimo de tiempo. Al terminar, la ventana se abre a pantalla completa y es la portada.
+// ---------- 0. pantalla de carga: la planta que se dibuja ----------
+// Sobre la noche, la planta en U se dibuja con la carga real (foto de portada y fuentes) y un mínimo de
+// tiempo. Al llegar a 100 la piscina se enciende y se vuelve la ventana: la foto de la portada sale
+// recortada a ese rectángulo y se abre a pantalla completa, idéntica a la portada que queda debajo.
+// En visitas repetidas de la sesión no hay pantalla (la clase is-repeat la oculta antes de pintar).
 const c2 = m.cameras.find((c) => c.id === 'c2');
 const stagesC1 = m.stages.filter((s) => s.camera === 'c1');
-const INTRO = [...stagesC1.map((s) => ({ src: ROOT + webStill(s.still), label: s.label })), { src: ROOT + webStill(c2.base), label: c2.name }];
 const repeat = document.documentElement.classList.contains('is-repeat');
-const MIN_MS = reduced ? 0 : repeat ? 900 : 4800;
+const MIN_MS = 2600;
 
-async function intro() {
-  const frame = $('#intro-frame');
-  const imgs = INTRO.map((it, i) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.alt = '';
-    img.style.setProperty('--k', i);
-    img.src = it.src;
-    frame.append(img);
-    return img;
-  });
-  if (repeat) imgs.slice(0, -1).forEach((img) => img.remove());
-  let loaded = 0;
-  const all = (repeat ? imgs.slice(-1) : imgs).map((img) => img.decode().catch(() => {}).then(() => { loaded++; }));
-  const fonts = document.fonts?.ready.catch(() => {}) ?? Promise.resolve();
-  lockScroll(true);
-  scrollTo(0, 0);
-
-  const t0 = performance.now();
-  let shown = 0, step = -1;
-  const total = repeat ? 1 : imgs.length;
-  await new Promise((done) => {
-    const tick = (now) => {
-      const time = MIN_MS ? clamp((now - t0) / MIN_MS) : 1;
-      const real = loaded / total;
-      shown = lerp(shown, Math.min(time, real), 0.12);
-      if (Math.min(time, real) >= 1 && shown > 0.995) shown = 1;
-      $('#intro-pct').textContent = String(Math.round(shown * 100)).padStart(3, '0');
-      $('#intro-bar').style.transform = `scaleX(${shown.toFixed(4)})`;
-      const k = repeat ? imgs.length - 1 : Math.min(imgs.length - 1, Math.floor(shown * imgs.length * 0.999 + 0.0001));
-      if (k !== step) {
-        step = k;
-        imgs.forEach((img, i) => img.classList.toggle('on', i <= k || repeat));
-        const label = $('#intro-label');
-        label.classList.remove('on');
-        setTimeout(() => { label.textContent = t(INTRO[k].label); label.classList.add('on'); }, 380);
-      }
-      if (shown >= 1) done(); else requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-  await fonts;
-  try { sessionStorage.setItem('aw-seen', '1'); } catch { /* sin almacenamiento */ }
-  document.body.classList.add('is-opening');
-  await new Promise((r) => setTimeout(r, reduced ? 0 : 1500));
-  document.body.classList.remove('is-loading');
-  document.body.classList.add('is-ready');
-  lockScroll(false);
-  replay($('#hero-h'));
+function landHash() {
   const stop = /^#recorrido-(\d)$/.exec(location.hash);
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (stop) scrollToY(flight.jumpTo(clamp(+stop[1] - 1, 0, flight.shots.length - 1)), { duration: 2 });
   else if (target) scrollToY(target.getBoundingClientRect().top + scrollY);
-  setTimeout(() => $('#intro').remove(), 600);
+}
+function ready() {
+  document.body.classList.remove('is-loading');
+  document.body.classList.add('is-ready');
+  lockScroll(false);
+  replay($('#hero-h'));
+}
+
+async function intro() {
+  const el = $('#intro');
+  const heroSrc = ROOT + webStill(c2.base);
+  if (repeat || reduced) {
+    el.remove();
+    ready();
+    landHash();
+    return;
+  }
+  lockScroll(true);
+  scrollTo(0, 0);
+  const parts = [...el.querySelectorAll('[data-draw]')].map((node) => ({ node, r: node.dataset.draw.split(',').map(Number) }));
+  const portal = $('#intro-portal');
+  portal.src = heroSrc;
+  let loaded = 0;
+  const waits = [
+    portal.decode().catch(() => {}),
+    $('#hero-img').decode?.().catch(() => {}),
+    document.fonts?.ready.catch(() => {}),
+  ];
+  waits.forEach((w) => Promise.resolve(w).then(() => { loaded++; }));
+
+  const t0 = performance.now();
+  let shown = 0;
+  await new Promise((done) => {
+    const tick = (now) => {
+      const time = clamp((now - t0) / MIN_MS);
+      const real = loaded / waits.length;
+      shown += (Math.min(time, real) - shown) * 0.08;
+      if (Math.min(time, real) >= 1 && shown > 0.997) shown = 1;
+      parts.forEach(({ node, r }) => { node.style.strokeDashoffset = (1 - ease.inOutCubic(clamp((shown - r[0]) / (r[1] - r[0])))).toFixed(4); });
+      el.classList.toggle('is-axis', shown > 0.02);
+      $('#intro-pct').textContent = String(Math.round(shown * 100)).padStart(3, '0');
+      if (shown >= 1) done(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  try { sessionStorage.setItem('aw-seen', '1'); } catch { /* sin almacenamiento */ }
+
+  // la piscina se enciende…
+  el.classList.add('is-lit');
+  await new Promise((r) => setTimeout(r, 650));
+  // …y se abre: la foto parte del rectángulo de la piscina y llena la pantalla mientras la planta se acerca
+  const p = $('#intro-pool').getBoundingClientRect();
+  const W = innerWidth, H = innerHeight;
+  portal.style.clipPath = `inset(${p.top}px ${W - p.right}px ${H - p.bottom}px ${p.left}px)`;
+  portal.style.transition = 'none';
+  void portal.offsetWidth;
+  el.classList.add('is-opening');
+  const plan = $('#intro-plan');
+  plan.style.transform = `scale(${Math.max(W / p.width, H / p.height).toFixed(2)})`;
+  requestAnimationFrame(() => {
+    portal.style.transition = 'clip-path 1.5s cubic-bezier(.76,0,.24,1)';
+    portal.style.clipPath = 'inset(0px 0px 0px 0px)';
+  });
+  await new Promise((r) => setTimeout(r, 1500));
+  ready();
+  landHash();
+  setTimeout(() => el.remove(), 700);
 }
 
 // ---------- 1. portada ----------
@@ -401,7 +421,10 @@ function renderGallery() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'gitem';
-    b.innerHTML = `<span class="gitem__img"><img src="${ROOT + webStill(it.src)}" alt="" loading="lazy" decoding="async"></span><span class="gitem__cap"><span>${pad(i + 1)}</span></span>`;
+    const src = ROOT + webStill(it.src);
+    const small = it.src.startsWith('media/galeria/') ? src.replace('.webp', '-1200.webp') : null;
+    const set = small ? ` srcset="${small} 1200w, ${src} 2880w" sizes="(max-width: 760px) 90vw, 60vw"` : '';
+    b.innerHTML = `<span class="gitem__img"><img src="${src}"${set} alt="" loading="lazy" decoding="async"></span><span class="gitem__cap"><span>${pad(i + 1)}</span></span>`;
     b.querySelector('.gitem__cap').append(t(it.label));
     b.querySelector('img').alt = t(it.label);
     b.addEventListener('click', () => showImage(ROOT + webStill(it.src), t(it.label)));
@@ -533,7 +556,7 @@ onFrame(({ y, v }) => {
       const r = img.parentElement.getBoundingClientRect();
       const c = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
       img.style.transform = `translate3d(${(-c * 8).toFixed(2)}%, 0, 0) scale(1.18)`;
-      img.style.setProperty('--dof', `${Math.min(6, Math.max(0, Math.abs(c) - 0.28) * 9).toFixed(2)}px`);
+      if (!touch) img.style.setProperty('--dof', `${Math.min(6, Math.max(0, Math.abs(c) - 0.28) * 9).toFixed(2)}px`);
     });
   }
 });
@@ -544,7 +567,13 @@ function sizeGallery() {
   const span = Math.max(0, track.scrollWidth - innerWidth);
   gallery.style.height = `${innerHeight + span}px`;
 }
-addEventListener('resize', sizeGallery);
+let galleryW = 0;
+addEventListener('resize', () => {
+  // en el teléfono, la barra del navegador cambia el alto: solo se recalcula si cambia el ancho
+  if (document.documentElement.classList.contains('is-touch') && innerWidth === galleryW) return;
+  galleryW = innerWidth;
+  sizeGallery();
+});
 
 applyCopy();
 observeReveals();
