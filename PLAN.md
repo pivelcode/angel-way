@@ -200,12 +200,13 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-04 | Web | Camilo | S-01 | — | Hecho (sesión de Andrés); faltan textos C-07 |
 | C-05 | Scripts | Camilo | S-01 | — | Hecho (sesión de Andrés) |
 | C-06 | QA | Camilo | C-04, A-06 | — | En curso: navegador hecho (docs/qa/navegador.md); faltan dispositivos reales |
-| C-07 | Textos y puntos | Camilo | C-01 | — | Pendiente |
-| C-08 | Staging | Camilo | C-04 | — | Pendiente |
-| C-10 | Recorrido del exterior (docs/05) | Camilo | — | 0 | Hecho: recorrido fotorrealista en `web/recorrido/`; la maqueta three.js queda fuera de la navegación |
+| C-07 | Textos y puntos | Camilo | C-01 | — | Textos listos; falta el canal de contacto (`contact.href`) del cliente |
+| C-08 | Staging | Camilo | C-04 | — | En curso: Vercel publica `main` desde el merge de #30; `vercel.json` limita lo publicado a `web/` y `media/` (sin `source/`) y pide no indexar. Falta proteger el proyecto en Vercel hasta C-03 |
+| C-10 | Recorrido del exterior (docs/05) | Camilo | — | 0 | Hecho: recorrido fotorrealista; la maqueta three.js (`web/3d/`, obra por etapas) vuelve a la navegación con «Explorar en 3D» y «Ver la obra en 3D» (#27) |
 | C-09 | Reel con ffmpeg | Camilo | A-06, A-07, A-08 | — | Hecho (sesión de Andrés); falta escuchar la música |
 | C-11 | Experiencia inmersiva de la web (portada, día y noche, vuelo, detalles, recorrido) | Andrés | C-04, C-10 | 0 | Hecho; contacto espera C-01 |
 | C-12 | Dirección de arte de la web y una sola página en capítulos: carga, portada, proyecto, del plano a la realidad, recorrido en vuelo continuo, detalles, galería y contacto | Andrés | C-11 | 0 | En revisión; faltan imágenes nuevas (vidIQ) y QA en dispositivos reales |
+| C-13 | Fluidez y nitidez de la web: mezcla entre frames, lente sin aberración y con menos desenfoque, inercia igual a 60 y 120 Hz | Camilo | C-12 | 0 | En revisión; ampliar los frames (Real-ESRGAN o vidIQ) queda para después de la presentación |
 | A-10–A-12 | Vuelo continuo (V1–V3 encadenados al dron) y 5 imágenes de galería | Andrés | C-12 | 224 | Hecho; acumulado 444 de 520 |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 

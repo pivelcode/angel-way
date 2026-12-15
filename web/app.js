@@ -6,7 +6,7 @@ import { Sequence, webStill } from './sequence.js';
 import { mountPins } from './pins.js';
 import { mountFlight } from './flight.js';
 import { createLens } from './lens.js';
-import { reduced, clamp, lerp, ease, onFrame, scrollToY, lockScroll, stickyProgress, viewProgress } from './motion.js';
+import { reduced, clamp, lerp, ease, damp, onFrame, scrollToY, lockScroll, stickyProgress, viewProgress } from './motion.js';
 
 const ROOT = '../';
 const $ = (sel) => document.querySelector(sel);
@@ -22,7 +22,9 @@ const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
 // Textos solo locales (presentación): media/manifest.local.json no se sube a git.
 // Si existe, sus claves de copy reemplazan las del manifiesto. Solo se busca en local,
 // así el sitio publicado no pide un archivo que no tiene.
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try {
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let hasContact = false;
+if (LOCAL) try {
   const local = await fetch(ROOT + 'media/manifest.local.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
   if (local?.copy) Object.assign(m.copy, local.copy);
 } catch { /* sin archivo local */ }
@@ -82,12 +84,17 @@ function applyCopy() {
   $('#lang').textContent = other.toUpperCase();
   $('#lang').setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Cambiar a español');
 
+  // Contacto: solo se muestra con un canal real (mailto:, tel: o https://). Sin canal, la sección
+  // queda como cierre con la marca y sale del menú y de los capítulos: nunca un botón apagado.
   const href = copy('contact.href');
+  hasContact = !isPending(href) && /^(mailto:|tel:|https:\/\/)/i.test(href || '');
   const cta = $('#contact-cta');
-  if (href && !isPending(href)) { cta.href = href; cta.removeAttribute('aria-disabled'); }
-  else { cta.removeAttribute('href'); cta.setAttribute('aria-disabled', 'true'); }
+  if (hasContact) cta.href = href; else cta.removeAttribute('href');
+  $('#contacto').classList.toggle('is-closing', !hasContact);
+  $('#contacto .close__inner').hidden = !hasContact;
+  document.querySelectorAll('.bar .nav a[href="#contacto"], .menu__nav a[href="#contacto"], .foot__col--mail').forEach((a) => { a.hidden = !hasContact; });
   const mail = copy('contact.email');
-  if (mail && !isPending(mail)) $('#foot-mail').href = `mailto:${mail}`;
+  if (hasContact && mail && !isPending(mail)) $('#foot-mail').href = `mailto:${mail}`;
 
   renderHeroTitle();
   renderManifesto();
@@ -101,7 +108,7 @@ function applyCopy() {
   renderChapters();
   if (openSpot) openPanel(openSpot);
   const pend = Object.entries(m.copy).filter(([, v]) => isPending(t(v))).map(([k]) => k);
-  if (pend.length) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
+  if (pend.length && LOCAL) console.info(`[C-07] textos pendientes (${lang}):`, pend.join(', '));
 }
 $('#lang').addEventListener('click', () => {
   lang = m.languages[(m.languages.indexOf(lang) + 1) % m.languages.length];
@@ -354,11 +361,13 @@ if (seq) {
   seqGl.id = 'seq-gl';
   seqGl.setAttribute('aria-hidden', 'true');
   $('#seq-canvas').after(seqGl);
-  seqLens = createLens($('#seq-canvas'), seqGl);
+  // C-13: en el teléfono la lente (hasta 40 muestras por pixel en cada cuadro) hace que el scroll se trabe; va sin ella
+  seqLens = touch ? null : createLens($('#seq-canvas'), seqGl);
   if (seqLens) $('#seq-canvas').style.visibility = 'hidden'; else seqGl.remove();
 }
 // el plano (k0) va sin lente; de noche (k4) las ventanas brillan
-const SEQ_LOOK = { k0: { tilt: 0, bloom: 0, vig: .2, sat: 1, con: 1, warm: 0, ca: 0 }, k1: { tilt: 1 }, k2: { tilt: 1 }, k3: { tilt: .95, bloom: .25 }, k4: { tilt: .9, bloom: .62 } };
+// C-13: efecto maqueta más suave; con imágenes de 1344 px un desenfoque fuerte se lee como pixelado
+const SEQ_LOOK = { k0: { tilt: 0, bloom: 0, vig: .2, sat: 1, con: 1, warm: 0, ca: 0 }, k1: { tilt: .5 }, k2: { tilt: .5 }, k3: { tilt: .45, bloom: .25 }, k4: { tilt: .4, bloom: .62 } };
 
 // ---------- 4. recorrido ----------
 const flight = mountFlight({
@@ -367,7 +376,7 @@ const flight = mountFlight({
 });
 
 // ---------- capítulos: número en cada sección y lugar actual en la barra ----------
-const CHAPTERS = [
+const ALL_CHAPTERS = [
   { id: 'portada', key: 'hero.title' },
   { id: 'manifiesto', key: 'manifesto.eyebrow' },
   { id: 'secuencia', key: 'nav.sequence' },
@@ -376,8 +385,12 @@ const CHAPTERS = [
   { id: 'galeria', key: 'gallery.eyebrow' },
   { id: 'contacto', key: 'nav.contact' },
 ].map((c) => ({ ...c, el: document.getElementById(c.id) }));
+let CHAPTERS = ALL_CHAPTERS;
 let chapNow = 0, stopNow = null;
 function renderChapters() {
+  CHAPTERS = ALL_CHAPTERS.filter((c) => c.id !== 'contacto' || hasContact);
+  chapNow = Math.min(chapNow, CHAPTERS.length - 1);
+  if (!hasContact) $('#contacto .eyebrow .chap')?.remove();
   CHAPTERS.forEach((c, i) => {
     const eb = c.el?.querySelector('.eyebrow');
     if (!eb || i === 0) return;
@@ -455,6 +468,7 @@ function setMenu(open) {
 menuBtn.addEventListener('click', () => setMenu(menu.hidden || !menu.classList.contains('is-open')));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 menu.querySelectorAll('.menu__nav a').forEach((a) => a.addEventListener('click', (e) => {
+  if (!a.getAttribute('href').startsWith('#')) return;   // 3D: página aparte
   e.preventDefault();
   const el = document.querySelector(a.getAttribute('href'));
   setMenu(false);
@@ -573,7 +587,7 @@ const marquee = $('#marquee');
 let seqNow = 0, mqX = 0, barHidden = false, lastBarY = 0;
 const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -50 && r.top < innerHeight + 50; };
 
-onFrame(({ y, v }) => {
+onFrame(({ y, v, dt }) => {
   const vh = innerHeight;
 
   // barra: tono según lo que tenga debajo; se esconde al bajar y vuelve al subir
@@ -628,14 +642,13 @@ onFrame(({ y, v }) => {
     seqFrame.style.clipPath = `inset(${(inset * 16).toFixed(2)}% ${(inset * 24).toFixed(2)}%)`;
     section.style.setProperty('--open', open.toFixed(3));
     const target = clamp((p - OPEN) / (1 - OPEN));
-    seqNow += (target - seqNow) * 0.12;
+    seqNow += (target - seqNow) * damp(0.16, dt);
     if (Math.abs(target - seqNow) < 0.0005) seqNow = target;
     seq.setProgress(seqNow);
     seqCanvas.style.transform = `scale(${(1.16 - 0.06 * open - 0.1 * seqNow).toFixed(4)})`;
     if (seqLens) {
       seqGl.style.transform = seqCanvas.style.transform;
-      const look = SEQ_LOOK[currentStage] || {};
-      seqLens.render({ ...look, tilt: (look.tilt ?? 0) * (touch ? 0.6 : 1), motion: Math.min(12, Math.abs(target - seqNow) * 400) * (innerWidth / 1500) });
+      seqLens.render({ ...(SEQ_LOOK[currentStage] || {}), sharpR: seq.pxScale || 0, motion: Math.min(4, Math.abs(target - seqNow) * 150) * (innerWidth / 1500) });
     }
   }
 

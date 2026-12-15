@@ -295,6 +295,9 @@ html.is-reduced .gallery__sticky { position: relative; height: auto; }
 html.is-reduced .gallery__track { overflow-x: auto; width: auto; }
 
 /* ---------- 10. cierre: la última vista, la invitación y el contacto ---------- */
+/* sin canal de contacto (C-07) el cierre queda solo con la foto: sin invitación ni enlaces al contacto */
+.close.is-closing { min-height: 70vh; }
+.bar .nav a[hidden], .menu__nav a[hidden], .foot__col[hidden], .close__inner[hidden] { display: none !important; }
 .close {
   position: relative; z-index: 2; overflow: hidden; min-height: 100vh; min-height: 100svh;
   display: grid; align-items: end; padding: 0 var(--gap) clamp(70px, 11vh, 120px);
@@ -575,3 +578,16 @@ html.is-reduced .menu, html.is-reduced .menu__nav a, html.is-reduced .nav a > sp
 .hero__by .baena-logo { height: 44px; color: rgba(242, 237, 228, .9); }
 .baena-logo--foot { height: 56px; color: var(--night-ink); margin: 4px 0 2px; }
 @media (max-width: 760px) { .hero__by .baena-logo { height: 34px; } }
+
+/* «Ver la obra en 3D»: solo en la etapa Estructura (#27) */
+.seq__build { position: absolute; z-index: 3; right: var(--gap); bottom: calc(var(--gap) + 64px); display: none; opacity: var(--open, 0); }
+.seq[data-stage="k2"] .seq__build { display: inline-flex; }
+@media (max-width: 720px) { .seq__build { bottom: calc(var(--gap) + 120px); left: var(--gap); right: auto; } }
+
+/* C-13 · teléfono: textos que se montaban unos sobre otros */
+@media (max-width: 760px) {
+  /* secuencia: el título del capítulo y el contador van en dos líneas; la leyenda baja junto a la etapa */
+  .seq__overlay { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .seq .legal--on-image { top: auto; bottom: calc(var(--gap) + 34px); right: var(--gap); left: auto; }
+  .seq__stage { bottom: calc(var(--gap) + 58px); }
+}

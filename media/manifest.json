@@ -160,8 +160,8 @@
       "clip": "media/c1/t3/clip-768.mp4",
       "status": "approved",
       "bytes": {
-        "desktop": 4388568,
-        "mobile": 1603308
+        "desktop": 4343085,
+        "mobile": 1563602
       }
     }
   ],
@@ -525,12 +525,12 @@
       "es": "Contacto"
     },
     "contact.title": {
-      "es": "Ven a conocer Angel Way",
-      "en": "Come and see Angel Way"
+      "es": "Agenda una presentación privada",
+      "en": "Book a private presentation"
     },
     "contact.body": {
-      "es": "Agenda una visita a la sala de ventas o pide el dossier del proyecto. Te respondemos en menos de 24 horas.",
-      "en": "Book a visit to the sales gallery or ask for the project dossier. We reply within 24 hours."
+      "es": "Conoce Angel Way Apartments en detalle: el proyecto, sus espacios y su proceso, presentados por nuestro equipo.",
+      "en": "Discover Angel Way Apartments in detail: the project, its spaces and its process, presented by our team."
     },
     "contact.cta": {
       "es": "Agendar una visita",
@@ -851,6 +851,18 @@
     "manifesto.text": {
       "en": "Three levels in a U shape embrace a courtyard with a pool. White stucco, portholes on the corners and warm light at dusk.",
       "es": "Tres niveles en U abrazan un patio con piscina. Estuco blanco, ojos de buey en las esquinas y luz cálida al caer la tarde."
+    },
+    "nav.explore3d": {
+      "en": "3D",
+      "es": "3D"
+    },
+    "hero.explore3d": {
+      "en": "Explore in 3D",
+      "es": "Explorar en 3D"
+    },
+    "seq.build3d": {
+      "en": "Watch it built in 3D",
+      "es": "Ver la obra en 3D"
     }
   }
 }

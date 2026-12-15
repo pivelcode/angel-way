@@ -84,7 +84,9 @@
 .chap:empty { display: none; }
 
 @media (max-width: 760px) {
-  .flight__plate { grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 10px; }
+  /* C-13: la franja fija del 14 % no alcanzaba para dos líneas y el título quedaba encima de «Recorrido» */
+  .flight__plate { grid-template-columns: 1fr; justify-items: center; align-content: end; gap: 12px; height: auto; min-height: 14%; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .flight__title { font-size: clamp(26px, 8vw, 36px); text-align: center; }
   .flight__plate .lead { display: none; }
   .tour__mini { display: none; }
   .tour__stops { gap: 6px; }

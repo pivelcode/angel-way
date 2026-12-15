@@ -5,6 +5,8 @@
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
+/** C-13: factor de suavizado que da lo mismo a 60 o a 120 Hz: «rate» es lo que avanza en un cuadro de 60 Hz. */
+export const damp = (rate, dt) => 1 - (1 - rate) ** (Math.min(dt, 50) / (1000 / 60));
 export const ease = {
   outExpo: (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)),
   inOutCubic: (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
@@ -13,7 +15,7 @@ export const ease = {
 
 const fine = matchMedia('(pointer: fine)').matches;
 const subs = new Set();
-const state = { y: scrollY, v: 0, target: scrollY, current: scrollY, wheel: false, locked: false, tween: null };
+const state = { y: scrollY, v: 0, dt: 1000 / 60, target: scrollY, current: scrollY, wheel: false, locked: false, tween: null };
 
 /** Progreso 0–1 de un elemento alto con contenido sticky: 0 cuando su borde superior toca el techo, 1 al final. */
 export function stickyProgress(el) {
@@ -53,20 +55,23 @@ export function lockScroll(on) { state.locked = on; document.documentElement.cla
 /** Suscribe una función al bucle: recibe { y, v, t } (v = velocidad suavizada en px por frame). */
 export function onFrame(fn) { subs.add(fn); return () => subs.delete(fn); }
 
-let lastY = scrollY;
+let lastY = scrollY, lastT = 0;
 function tick(t) {
+  state.dt = lastT ? t - lastT : 1000 / 60;
+  lastT = t;
   if (state.tween) {
     const { from, to, t0, d } = state.tween;
     const p = clamp((t - t0) / d);
     scrollTo(0, lerp(from, to, ease.inOutCubic(p)));
     if (p >= 1) state.tween = null;
   } else if (state.wheel) {
-    state.current = lerp(state.current, state.target, 0.095);
+    // C-13: algo más ágil (antes 0.095 por cuadro, que en pantallas de 120 Hz cambiaba de ritmo)
+    state.current = lerp(state.current, state.target, damp(0.13, state.dt));
     if (Math.abs(state.target - state.current) < 0.4) { state.current = state.target; state.wheel = false; }
     scrollTo(0, state.current);
   }
   const y = scrollY;
-  state.v = lerp(state.v, y - lastY, 0.18);
+  state.v = lerp(state.v, (y - lastY) * (1000 / 60) / Math.max(1, state.dt), damp(0.18, state.dt));
   lastY = y;
   state.y = y;
   for (const fn of subs) fn(state, t);
