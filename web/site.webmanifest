@@ -1,0 +1,15 @@
+{
+  "name": "Angel Way Apartments",
+  "short_name": "Angel Way",
+  "description": "Tres niveles en U alrededor de un patio con piscina.",
+  "lang": "es",
+  "start_url": "/web/",
+  "scope": "/web/",
+  "display": "browser",
+  "background_color": "#0b0f16",
+  "theme_color": "#0b0f16",
+  "icons": [
+    { "src": "share/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "share/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
