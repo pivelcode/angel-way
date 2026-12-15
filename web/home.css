@@ -364,3 +364,8 @@ html.is-touch .hero__media, html.is-touch .flight__win, html.is-touch .seq__fram
   .intro__plan { width: min(72vw, 320px); }
   .intro__foot { left: 24px; right: 24px; }
 }
+
+/* «Ver la obra en 3D»: solo en la etapa Estructura (#27) */
+.seq__build { position: absolute; z-index: 3; right: var(--gap); bottom: calc(var(--gap) + 64px); display: none; opacity: var(--open, 0); }
+.seq[data-stage="k2"] .seq__build { display: inline-flex; }
+@media (max-width: 720px) { .seq__build { bottom: calc(var(--gap) + 120px); left: var(--gap); right: auto; } }
