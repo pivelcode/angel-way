@@ -55,3 +55,7 @@ Siguen en PENDIENTE porque necesitan datos del cliente (C-01): `contact.title`, 
 
 ## Contacto provisional (C-12, reemplazar en C-07)
 Para que la web no se vea a medio terminar, el cierre usa datos de contacto **de ejemplo**, no confirmados por el cliente: `ventas@angelwayapartments.com`, «Lunes a sábado · 9:00 a 18:00», «Con cita previa» y «Respuesta en menos de 24 horas». No se verificó que ese dominio sea del cliente. Antes de publicar fuera de staging hay que cambiarlos por los reales en `media/manifest.json` (`contact.*`, `foot.*`).
+
+## Marca (C-12)
+- Angel Way no tiene logotipo propio en el PDF de Baena: en la portada el nombre va en Montserrat Light, en mayúsculas. La barra de la web usa esa misma tipografía. PENDIENTE: preguntar al cliente si hay logotipo del proyecto o de Inversiones Palmaria.
+- El logotipo de Baena Architecture (`media/marca/baena-architecture.png`) sale de la página 1 del PDF y se usa como crédito en la portada y el pie. Entra en la autorización de Baena de C-03.

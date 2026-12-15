@@ -423,9 +423,8 @@ body.is-loading .bar { opacity: 0; transform: translateY(-20px); }
 html.is-touch .bar::after { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(244, 240, 233, .97); }
 
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; white-space: nowrap; }
-.brand__mark { width: 22px; height: 22px; flex: none; transition: transform .8s var(--ease-out); }
-.brand:hover .brand__mark { transform: rotate(-90deg); }
-.brand__t { font: 400 11.5px/1 var(--font-text); letter-spacing: .32em; text-transform: uppercase; }
+.brand__t { font: 300 12.5px/1 "Montserrat", var(--font-text); letter-spacing: .2em; text-transform: uppercase; transition: letter-spacing .8s var(--ease-out); }
+.brand:hover .brand__t { letter-spacing: .26em; }
 
 .bar__where { margin: 0; padding-left: clamp(20px, 2.4vw, 40px); border-left: 1px solid currentColor; border-left-color: color-mix(in srgb, currentColor 28%, transparent);
   min-width: 0; overflow: hidden; display: flex; align-items: baseline; gap: 12px; white-space: nowrap;
@@ -482,13 +481,14 @@ html.is-touch .bar::after { backdrop-filter: none; -webkit-backdrop-filter: none
 /* el menú: la noche entra como una cortina; los capítulos suben uno tras otro */
 .menu { position: fixed; inset: 0; z-index: 39; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--bar-h) + 30px + env(safe-area-inset-top)) var(--gap) calc(30px + env(safe-area-inset-bottom)); background: var(--night); color: var(--night-ink); clip-path: inset(0 0 100% 0); transition: clip-path .9s var(--ease-io); overflow: auto; }
 .menu.is-open { clip-path: inset(0); }
-.menu__bg { position: absolute; inset: 0; overflow: hidden; opacity: .22; pointer-events: none; }
-.menu__bg img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); transition: transform 1.6s var(--ease-out); }
-.menu.is-open .menu__bg img { transform: scale(1.02); }
+.menu__bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.menu__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 15, 22, .92) 0%, rgba(11, 15, 22, .62) 55%, rgba(11, 15, 22, .4) 100%); }
+.menu__bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12); transition: opacity .9s var(--ease-io), transform 2.4s var(--ease-out); }
+.menu__bg img.is-on { opacity: .55; transform: scale(1.03); }
+.menu:not(.is-open) .menu__bg img { transform: scale(1.12); }
 .menu__nav { position: relative; display: grid; align-content: center; gap: clamp(6px, 1.4vh, 14px); }
 .menu__nav a { display: flex; align-items: baseline; gap: 18px; width: fit-content; color: inherit; text-decoration: none; font: 300 clamp(38px, 6.4vw, 76px)/1.02 var(--font-display); letter-spacing: -.02em; opacity: 0; transform: translateY(40%); transition: opacity .7s var(--ease-out), transform .9s var(--ease-out), color .3s; }
 .menu.is-open .menu__nav a { opacity: 1; transform: none; transition-delay: calc(.25s + var(--i) * 60ms); }
-.menu__nav a:hover, .menu__nav a:focus-visible, .menu__nav a[aria-current] { font-style: italic; }
 .menu__nav a[aria-current] .menu__n { color: var(--night-ink); }
 .menu__n { font: 400 11px/1 var(--font-text); letter-spacing: .2em; color: rgba(242, 237, 228, .45); transform: translateY(-1.2em); }
 .menu__foot { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-top: 22px; border-top: 1px solid rgba(242, 237, 228, .14); font: 300 14px/1.4 var(--font-text); color: rgba(242, 237, 228, .65); opacity: 0; transition: opacity .6s .5s; }
@@ -503,3 +503,32 @@ html.is-reduced .menu, html.is-reduced .menu__nav a, html.is-reduced .nav a > sp
 .brand { grid-column: 1; } .bar__where { grid-column: 2; } .nav { grid-column: 3; } .bar__acts { grid-column: 4; justify-self: end; }
 .bar__where { transition: opacity .5s; }
 .bar__where.is-home { opacity: 0; pointer-events: none; }
+
+/* ---------- C-12 · hover del menú ----------
+   Al pasar por un capítulo: los demás se apagan, el elegido avanza y pasa a itálica, una línea crece
+   desde su número, aparece la flecha y el fondo cambia a una vista de ese capítulo. */
+.menu__nav a { position: relative; padding: 4px 0; }
+.menu.is-ready .menu__nav a { transition: opacity .5s var(--ease-out), transform .9s var(--ease-out); transition-delay: 0s; }
+.menu.is-ready .menu__nav:hover a:not(:hover), .menu.is-ready .menu__nav:focus-within a:not(:focus-visible):not(:hover) { opacity: .28; }
+.menu__n { position: relative; display: inline-flex; align-items: center; min-width: 2.2em; transition: color .4s; }
+.menu__n::after { content: ""; display: block; width: 0; height: 1px; margin-left: 10px; background: currentColor; transition: width .7s var(--ease-out); }
+.menu__l { display: inline-block; transition: transform .8s var(--ease-out), letter-spacing .8s var(--ease-out); }
+.menu__go { display: inline-block; align-self: center; font: 300 .5em/1 var(--font-text); font-style: normal; opacity: 0; transform: translateX(-16px); transition: opacity .4s, transform .7s var(--ease-out); }
+.menu__nav a:hover .menu__n, .menu__nav a:focus-visible .menu__n { color: var(--night-ink); }
+.menu__nav a:hover .menu__n::after, .menu__nav a:focus-visible .menu__n::after { width: clamp(24px, 4vw, 60px); }
+.menu__nav a:hover .menu__l, .menu__nav a:focus-visible .menu__l { transform: translateX(10px); font-style: italic; }
+.menu__nav a:hover .menu__go, .menu__nav a:focus-visible .menu__go { opacity: 1; transform: translateX(14px); }
+.menu__nav a[aria-current] .menu__l { font-style: italic; }
+.menu__nav a[aria-current] .menu__n::after { width: 14px; }
+@media (hover: none) { .menu__go { display: none; } }
+
+/* enlaces de la barra: los demás se apagan mientras uno está bajo el cursor */
+.nav:hover a:not(:hover) { opacity: .45; }
+
+/* logotipo oficial de Baena Architecture (del PDF de Baena), en el color del texto */
+.baena-logo { display: inline-block; vertical-align: middle; aspect-ratio: 1672 / 650; height: 26px; background: currentColor;
+  -webkit-mask: url("../media/marca/baena-architecture.png") center / contain no-repeat; mask: url("../media/marca/baena-architecture.png") center / contain no-repeat; }
+.hero__by { display: flex; }
+.hero__by .baena-logo { height: 44px; color: rgba(242, 237, 228, .9); }
+.baena-logo--foot { height: 56px; color: var(--night-ink); margin: 4px 0 2px; }
+@media (max-width: 760px) { .hero__by .baena-logo { height: 34px; } }

@@ -55,7 +55,6 @@
 
   <header class="bar" id="bar">
     <a class="brand" href="#portada" aria-label="Angel Way Apartments">
-      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V5h6v16M21 21V5h-6v16M9 5h6v5H9z" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
       <span class="brand__t" data-copy="hero.title">Angel Way Apartments</span>
     </a>
     <p class="bar__where" id="where" aria-live="polite"><b id="where-n">01</b><span class="bar__where-t" id="where-t"></span><span class="bar__where-s" id="where-s"></span></p>
@@ -79,14 +78,14 @@
 
   <!-- menú a pantalla completa (pantallas medianas y teléfono) -->
   <div class="menu on-dark" id="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
-    <div class="menu__bg" aria-hidden="true"><img src="../media/c2/noche.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="menu__bg" id="menu-bg" aria-hidden="true"><img class="is-on" src="../media/c2/noche.webp" alt="" loading="lazy" decoding="async"></div>
     <nav class="menu__nav" aria-label="Secciones">
-      <a href="#manifiesto"><span class="menu__n">02</span><span data-copy="manifesto.eyebrow">El proyecto</span></a>
-      <a href="#secuencia"><span class="menu__n">03</span><span data-copy="nav.sequence">Del plano a la realidad</span></a>
-      <a href="#recorrido"><span class="menu__n">04</span><span data-copy="tour.tag">Recorrido</span></a>
-      <a href="#detalles"><span class="menu__n">05</span><span data-copy="details.eyebrow">Detalles</span></a>
-      <a href="#galeria"><span class="menu__n">06</span><span data-copy="gallery.eyebrow">Galería</span></a>
-      <a href="#contacto"><span class="menu__n">07</span><span data-copy="nav.contact">Contacto</span></a>
+      <a href="#manifiesto" data-img="../media/galeria/calle-manana-1200.webp"><span class="menu__n">02</span><span class="menu__l" data-copy="manifesto.eyebrow">El proyecto</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#secuencia" data-img="../media/galeria/cenital-1200.webp"><span class="menu__n">03</span><span class="menu__l" data-copy="nav.sequence">Del plano a la realidad</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#recorrido" data-img="../media/galeria/esquina-1200.webp"><span class="menu__n">04</span><span class="menu__l" data-copy="tour.tag">Recorrido</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#detalles" data-img="../media/detalles/ventanal.webp"><span class="menu__n">05</span><span class="menu__l" data-copy="details.eyebrow">Detalles</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#galeria" data-img="../media/galeria/cabana-1200.webp"><span class="menu__n">06</span><span class="menu__l" data-copy="gallery.eyebrow">Galería</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#contacto" data-img="../media/galeria/patio-lobby-1200.webp"><span class="menu__n">07</span><span class="menu__l" data-copy="nav.contact">Contacto</span><i class="menu__go" aria-hidden="true">→</i></a>
     </nav>
     <div class="menu__foot">
       <a class="menu__mail" id="menu-mail" data-copy="contact.email"></a>
@@ -106,7 +105,7 @@
       </div>
       <div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
       <div class="hero__title">
-        <p class="eyebrow reveal-line" data-copy="hero.eyebrow">Baena Architecture</p>
+        <p class="eyebrow reveal-line hero__by"><span class="baena-logo" role="img" aria-label="Baena Architecture"></span></p>
         <h1 class="display hero__h" id="hero-h"></h1>
       </div>
       <div class="hero__side reveal-line">
@@ -253,7 +252,7 @@
       </nav>
       <div class="foot__col" data-reveal>
         <p class="foot__k" data-copy="foot.design.k">Arquitectura</p>
-        <p class="foot__v">Baena Architecture</p>
+        <span class="baena-logo baena-logo--foot" role="img" aria-label="Baena Architecture"></span>
         <button class="foot__top" id="to-top" type="button"><span data-copy="foot.top">Volver arriba</span> <span aria-hidden="true">↑</span></button>
       </div>
     </div>

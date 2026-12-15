@@ -402,6 +402,21 @@ document.fonts?.ready.then(moveNavLine);
 // ---------- menú a pantalla completa ----------
 const menu = $('#menu'), menuBtn = $('#menu-btn');
 menu.querySelectorAll('.menu__nav a').forEach((a, i) => a.style.setProperty('--i', i));
+// fondo del menú: una vista de cada capítulo que entra al pasar por él
+const menuBg = $('#menu-bg'), menuImgs = new Map();
+function menuShow(src) {
+  if (!src) return;
+  let img = menuImgs.get(src);
+  if (!img) { img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = src; menuBg.append(img); menuImgs.set(src, img); }
+  menuBg.querySelectorAll('img').forEach((el) => el.classList.toggle('is-on', el === img));
+}
+menu.querySelectorAll('.menu__nav a').forEach((a) => {
+  a.addEventListener('pointerenter', () => menuShow(a.dataset.img));
+  a.addEventListener('focus', () => menuShow(a.dataset.img));
+});
+menu.querySelector('.menu__nav').addEventListener('pointerleave', () => {
+  menuBg.querySelectorAll('img').forEach((el, i) => el.classList.toggle('is-on', i === 0));
+});
 function setMenu(open) {
   if (open === !menu.hidden && menu.classList.contains('is-open') === open) return;
   menuBtn.setAttribute('aria-expanded', String(open));
@@ -411,9 +426,11 @@ function setMenu(open) {
     bar.classList.remove('bar--hidden'); barHidden = false;
     lockScroll(true);
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
+    // cuando terminan de subir, los hovers responden sin el retraso de la entrada
+    clearTimeout(setMenu.t); setMenu.t = setTimeout(() => menu.classList.add('is-ready'), 1100);
     setTimeout(() => menu.querySelector('a[aria-current]')?.focus({ preventScroll: true }) || menu.querySelector('a').focus({ preventScroll: true }), 400);
   } else {
-    menu.classList.remove('is-open');
+    menu.classList.remove('is-open', 'is-ready'); clearTimeout(setMenu.t);
     lockScroll(false);
     setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 900);
   }

@@ -1,7 +1,7 @@
 /* Angel Way · base compartida (portada y recorrido). Tokens primero: se ajustan a la paleta de C-01 sin tocar componentes.
    C-12 · dirección de arte: minimalista y editorial. Serif de alto contraste para los títulos,
    sans neutra para la interfaz, marfil y noche como únicos fondos, latón solo como acento. */
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter+Tight:wght@300;400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter+Tight:wght@300;400;500&family=Montserrat:wght@300&display=swap");
 
 :root {
   --paper: #f4f0e9;
