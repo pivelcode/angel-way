@@ -27,12 +27,13 @@ from PIL import Image
 src, dst, n, q = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 total = len(list(src.glob('*.png')))
 def one(k):
+    # (en el teléfono la secuencia c1 va más comprimida: tiene un tope de 6 MB)
     # el último es el último del clip: ahí empieza el tramo siguiente
     i = total if k == n and total == 2 * n and n == 96 else min(2 * k - 1, total)
     im = Image.open(src / f'{i:03d}.png').convert('RGB')
     im.save(dst / 'h' / f'{k:03d}.avif', quality=q, speed=4)
     w = round(im.height * 9 / 16); x = (im.width - w) // 2
-    im.crop((x, 0, x + w, im.height)).resize((720, 1280), Image.LANCZOS).save(dst / 'm' / f'{k:03d}.avif', quality=q - 3, speed=4)
+    im.crop((x, 0, x + w, im.height)).resize((720, 1280), Image.LANCZOS).save(dst / 'm' / f'{k:03d}.avif', quality=q - (8 if 'c1' in dst.parts else 3), speed=4)
 with ThreadPoolExecutor(6) as ex: list(ex.map(one, range(1, n + 1)))
 mb = lambda d: sum(p.stat().st_size for p in (dst / d).glob('*.avif')) / 1e6
 print(f'{dst}: {n} frames, h {mb("h"):.1f} MB, m {mb("m"):.1f} MB', flush=True)
