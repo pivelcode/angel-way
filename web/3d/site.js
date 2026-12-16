@@ -4,39 +4,13 @@ import * as THREE from "three";
 import { P } from "./params.js";
 import { LAYOUT } from "./building.js";
 import { rng } from "./kit.js";
+import { palm, tree, bush, hedge, tuft } from "./nature.js";
+export { palm, tree };
+
+// en celular el fondo lleva la mitad de vegetación
+const LOW = typeof matchMedia !== "undefined" && matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 
 const { R, IN_N, IN_S, IN_W } = LAYOUT;
-
-export function palm(bag, x, z, h, rand) {
-  const lean = (rand() - 0.5) * 0.25, dir = rand() * Math.PI * 2;
-  const trunk = new THREE.CylinderGeometry(0.16, 0.24, h, 8, 4);
-  trunk.translate(0, h / 2, 0);
-  trunk.rotateZ(lean);
-  trunk.rotateY(dir);
-  trunk.translate(x, 0, z);
-  bag.put("trunk", trunk);
-  const top = new THREE.Vector3(0, h, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), lean)
-    .applyAxisAngle(new THREE.Vector3(0, 1, 0), dir).add(new THREE.Vector3(x, 0, z));
-  const n = 9;
-  for (let i = 0; i < n; i++) {
-    const g = new THREE.SphereGeometry(1, 8, 4);
-    g.scale(0.32, 0.05, 1.9);
-    g.translate(0, 0, 1.75);
-    g.rotateX(0.35 + rand() * 0.35);          // las hojas caen
-    g.rotateY((i / n) * Math.PI * 2 + rand() * 0.4);
-    g.translate(top.x, top.y, top.z);
-    bag.put("palm", g);
-  }
-}
-
-export function tree(bag, x, z, r, rand) {
-  const h = r * 1.3;
-  bag.box("trunk", [0.25, h, 0.25], [x, h / 2, z]);
-  const g = new THREE.IcosahedronGeometry(r, 1);
-  g.scale(1, 0.85 + rand() * 0.25, 1);
-  g.translate(x, h + r * 0.7, z);
-  bag.put(rand() < 0.5 ? "leaf" : "leaf2", g);
-}
 
 export function shrub(bag, x, y, z, r, key = "hedge") {
   const g = new THREE.IcosahedronGeometry(r, 1);
@@ -45,26 +19,36 @@ export function shrub(bag, x, y, z, r, key = "hedge") {
   bag.put(key, g);
 }
 
-function planter(bag, x, z, s = 1.2) {
+function disc(x, z, r) {
+  const g = new THREE.CylinderGeometry(r, r, 0.05, 20);
+  g.translate(x, 0.035, z);
+  return g;
+}
+
+function planter(bag, x, z, rand, s = 1.2) {
   bag.box("concrete", [s, 0.6, s], [x, 0.3, z]);
-  shrub(bag, x, 0.55, z, s * 0.42, "flower");
+  bush(bag, x, 0.5, z, s * 0.5, rand, "bloom");
 }
 
 function lounger(bag, x, z, rot) {
-  bag.box("white", [0.7, 0.3, 1.9], [x, 0.3, z], rot);
-  const back = new THREE.BoxGeometry(0.7, 0.08, 0.7);
-  back.rotateX(-0.9);
-  back.translate(0, 0.55, -0.75);
-  back.rotateY(rot);
-  back.translate(x, 0, z);
-  bag.put("white", back);
+  // estructura de aluminio oscuro, patas y cojín de lino con espaldar inclinado
+  const put = (key, g) => { g.rotateY(rot); g.translate(x, 0, z); bag.put(key, g); };
+  const box = (key, sx, sy, sz, px, py, pz) => { const g = new THREE.BoxGeometry(sx, sy, sz); g.translate(px, py, pz); put(key, g); };
+  box("dark", 0.68, 0.05, 1.95, 0, 0.3, 0);
+  for (const [px, pz] of [[-0.3, -0.9], [0.3, -0.9], [-0.3, 0.9], [0.3, 0.9]]) box("dark", 0.05, 0.3, 0.05, px, 0.15, pz);
+  box("cushion", 0.64, 0.08, 1.3, 0, 0.37, 0.3);
+  const back = new THREE.BoxGeometry(0.64, 0.08, 0.68);
+  back.rotateX(-0.75);
+  back.translate(0, 0.58, -0.62);
+  put("cushion", back);
 }
 
 function umbrella(bag, x, z) {
   bag.box("dark", [0.06, 2.4, 0.06], [x, 1.2, z]);
-  const c = new THREE.ConeGeometry(1.4, 0.55, 12, 1, true);
+  const c = new THREE.ConeGeometry(1.45, 0.5, 8, 1, true);      // octogonal, como las de hotel
   c.translate(x, 2.45, z);
   bag.put("canvas", c);
+  bag.box("dark", [0.14, 0.12, 0.14], [x, 2.72, z]);
 }
 
 /** Lo que está antes y después de la obra: suelo general, calle, andén y vegetación de fondo. */
@@ -75,18 +59,21 @@ export function buildSurroundings(bag) {
   bag.aabb("concrete", -44, 0, -160, -40, 0.15, 160);         // anden de la calle
   for (let z = -150; z <= 150; z += 6) bag.aabb("white", -51.1, 0.011, z, -50.9, 0.015, z + 3); // línea de la vía
 
-  // árboles de la calle
-  for (let z = -80; z <= 80; z += 11) tree(bag, -42, z + rand() * 2, 2.0 + rand() * 0.6, rand);
+  // árboles de la calle, con su alcorque de césped
+  for (let z = -80; z <= 80; z += 11) tree(bag, -42, z + rand() * 2, 1.9 + rand() * 0.5, rand);
 
-  // vegetación tropical alrededor del lote (fondo)
-  for (let i = 0; i < 150; i++) {
-    const a = rand() * Math.PI * 2, d = 50 + rand() * 70;
+  // bosque tropical alrededor del lote, como en los renders: palmas altas sobre una masa de árboles y arbustos
+  const N = LOW ? 450 : 1100;
+  for (let i = 0; i < N; i++) {
+    const a = rand() * Math.PI * 2, d = 50 + Math.pow(rand(), 0.75) * 110;
     const x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (x < -36 && x > -62) continue;                      // la calle queda libre
-    if (x > 34 && Math.abs(z) < 55 && d < 110) continue;   // frente abierto al este: no tapa las vistas
-    if (x > 34 && z < -34 && d < 95) continue;             // ni la vista de la esquina noreste
-    if (rand() < 0.45) palm(bag, x, z, 8 + rand() * 5, rand);
-    else tree(bag, x, z, 2.5 + rand() * 2.5, rand);
+    if (x > 34 && Math.abs(z) < 30 && d < 85) continue;    // frente al este: un claro para la vista del acceso
+    if (x > 30 && z < -30 && Math.abs(x + z) < 24 && d < 90) continue;   // y un corredor para la vista de la esquina
+    const k = rand();
+    if (k < 0.42) palm(bag, x, z, 9 + rand() * 8, rand);
+    else if (k < 0.72) tree(bag, x, z, 2.8 + rand() * 2.8, rand);
+    else bush(bag, x, 0, z, 1.4 + rand() * 1.4, rand);         // sotobosque: tapa los troncos y el suelo
   }
 }
 
@@ -94,8 +81,13 @@ export function buildSurroundings(bag) {
 export function buildLandscape(bag) {
   const rand = rng(23);
 
-  bag.aabb("paver", -R - 3.2, -0.01, -R - 3.2, R + 3.2, 0.02, R + 3.2);
-  bag.aabb("lawn", -R - 2.6, 0.02, -R - 2.6, R + 2.6, 0.04, R + 2.6);
+  // prado cuidado alrededor del edificio, con un sendero perimetral de travertino (como en los renders)
+  const E = R + 12;                                            // borde del lote paisajístico
+  bag.aabb("lawn", -R - 2.6, 0.0, -E, E, 0.03, E);
+  for (const zs of [-1, 1]) bag.aabb("paver", -R - 2.6, 0.03, zs > 0 ? R + 6.2 : -R - 8, E - 1, 0.045, zs > 0 ? R + 8 : -R - 6.2);
+  bag.aabb("paver", R + 7.2, 0.03, -R - 8, R + 9, 0.045, R + 8);
+  bag.aabb("paver", -R - 3.2, 0.02, -R - 3.2, R + 3.2, 0.035, R + 3.2);
+  bag.aabb("lawn", -R - 2.6, 0.035, -R - 2.6, R + 2.6, 0.05, R + 2.6);
   bag.aabb("paver", -40, 0, -3.5, -R, 0.05, 3.5);             // acceso desde la calle
 
   // patio: deck en adoquín claro con franjas de césped junto a las alas
@@ -144,7 +136,7 @@ export function buildLandscape(bag) {
 
   // jardineras cuadradas de concreto
   for (const [x, z] of [[c.x - 5, -7], [c.x - 5, 7], [c.x + 3, -7], [c.x + 3, 7], [px - 12, -7], [px - 12, 7],
-                        [IN_W + 3, -7], [IN_W + 3, 7], [px, -9.5], [px, 9.5], [R + 4, -5], [R + 4, 5]]) planter(bag, x, z);
+                        [IN_W + 3, -7], [IN_W + 3, 7], [px, -9.5], [px, 9.5], [R + 4, -5], [R + 4, 5]]) planter(bag, x, z, rand);
 
   // palmeras del patio y del frente
   for (const [x, z] of [[px - 8, -8.5], [px - 2, -8.5], [px + 4, -8.5], [px + 10, -8.5],
@@ -154,9 +146,29 @@ export function buildLandscape(bag) {
   }
   for (let z = -26; z <= 26; z += 13) if (Math.abs(z) > 4) palm(bag, -R - 5, z, 8 + rand() * 2, rand);
 
-  // setos bajos y flores en el borde del lote
-  for (let i = -R; i <= R; i += 2.2) {
-    shrub(bag, i, 0, -R - 2.2, 0.7, rand() < 0.3 ? "flower" : "hedge");
-    shrub(bag, i, 0, R + 2.2, 0.7, rand() < 0.3 ? "flower" : "hedge");
+  // seto recortado al pie de las fachadas norte y sur, con arbustos en flor delante cada tanto
+  for (const zs of [-1, 1]) {
+    hedge(bag, -R, zs * (R + 1.0), R, zs * (R + 1.0), 0.9, 0.8, rand);
+    for (let x = -R + 2; x <= R - 2; x += 3.1 + rand() * 1.5) {
+      if (rand() < 0.55) bush(bag, x, 0.04, zs * (R + 2.1), 0.55 + rand() * 0.3, rand, rand() < 0.5 ? "bloom" : "canopy");
+    }
+    // borde del prado: matas de pasto ornamental
+    for (let x = -R - 2; x <= R + 2; x += 1.6) tuft(bag, x + rand() * 0.6, zs * (R + 2.45), 0.55 + rand() * 0.3, rand);
   }
+  // árboles ornamentales en hilera junto al sendero, cada uno con su alcorque
+  const orn = (x, z) => {
+    bag.put("mulch", disc(x, z, 1.1));
+    tree(bag, x, z, 1.7 + rand() * 0.4, rand);
+    for (let k = 0; k < 5; k++) { const a = rand() * 6.28; bush(bag, x + Math.cos(a) * 0.8, 0.04, z + Math.sin(a) * 0.8, 0.28, rand, "bloom"); }
+  };
+  for (let x = -R + 2; x <= R + 6; x += 10.5) { orn(x, -R - 10.2); orn(x, R + 10.2); }
+  for (let z = -R + 4; z <= R - 4; z += 10.5) if (Math.abs(z) > 6) orn(R + 11, z);
+
+  // frente a la calle: setos a los lados del acceso
+  for (const zs of [-1, 1]) {
+    hedge(bag, -R - 1.0, zs * 4.2, -R - 1.0, zs * (R - 1), 0.9, 0.8, rand);
+    for (let z = 6; z < R - 2; z += 3.4) bush(bag, -R - 2.2, 0.04, zs * z, 0.6 + rand() * 0.3, rand, "bloom");
+  }
+  // franjas de césped del patio: arbustos bajos entre las palmeras
+  for (const zs of [-1, 1]) for (let x = IN_W + 3; x < R - 3; x += 2.6) bush(bag, x, 0.08, zs * (IN_S - 1.9), 0.45 + rand() * 0.25, rand, rand() < 0.4 ? "bloom" : "canopy");
 }

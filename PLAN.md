@@ -208,6 +208,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-12 | Dirección de arte de la web y una sola página en capítulos: carga, portada, proyecto, del plano a la realidad, recorrido en vuelo continuo, detalles, galería y contacto | Andrés | C-11 | 0 | En revisión; faltan imágenes nuevas (vidIQ) y QA en dispositivos reales |
 | C-13 | Fluidez y nitidez de la web: mezcla entre frames, lente sin aberración y con menos desenfoque, inercia igual a 60 y 120 Hz | Camilo | C-12 | 0 | En revisión; `d/` a 1920 px y reintento de frames; frames `h/` y `m/` ampliados en el Mac de Andrés, 0 créditos (`scripts/upscale_frames.sh`) |
 | A-10–A-12 | Vuelo continuo (V1–V3 encadenados al dron) y 5 imágenes de galería | Andrés | C-12 | 224 | Hecho; acumulado 444 de 520 |
+| A-13 | Showroom 3D: oclusión horneada en Blender y modo «Apartamentos» por piso con ficha y vista previa (docs/06) | Andrés | C-10 | 0 | En revisión; acabados de render (materiales, cielo, vegetación y gradación) listos; las unidades siguen como hipótesis hasta tener las plantas (C-02) |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 
 ## Orden sugerido (días hábiles)

@@ -2,17 +2,25 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { Sky } from "three/addons/objects/Sky.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { Bag } from "./kit.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { makeSky } from "./sky.js";
+import { makeNatureTextures, natureMaterials } from "./nature.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { Bag, rng } from "./kit.js";
 import { buildBuilding, LAYOUT } from "./building.js";
 import { buildSurroundings, buildLandscape } from "./site.js";
 import * as K from "./construction.js";
 import { makeTextures } from "./textures.js";
 import { P } from "./params.js";
+let UNITS = { active: false, render() {} };   // modo apartamentos; se monta al final, después de cargar units.json
+let bloom = null;     // brillo de las luces de noche (solo computador)
+import { mountUnits } from "./units.js";
 
 // ---------- textos (los definitivos llegan con C-07)
 const T = {
@@ -25,6 +33,17 @@ const T = {
     spots: {
       lobby: ["Lobby", "PENDIENTE (C-07)"], pool: ["Piscina", "PENDIENTE (C-07)"],
       cabana: ["Cabana", "Baños de la piscina. PENDIENTE (C-07)"], terraces: ["Terrazas de esquina", "PENDIENTE (C-07)"],
+    },
+    unitsBtn: "Apartamentos",
+    units: {
+      title: "Apartamentos", levelN: (n) => `Nivel ${n}`, exit: "Volver al recorrido", unit: "Apto",
+      pick: "Elige un apartamento", preview: "Vista previa", backToPlan: "Volver a la planta", tbd: "Por confirmar",
+      status: { available: "Disponible", reserved: "Reservado", sold: "Vendido", tbd: "Por confirmar" },
+      sides: { north: "Exterior norte", south: "Exterior sur", patio: "Patio y piscina", pool: "Frente a la piscina", street: "Calle" },
+      f: { type: "Tipo", view: "Vista", area: "Área", beds: "Habitaciones" },
+      corner: "Esquina con balcón envolvente", poolFront: "Frente al patio", standard: "Con balcón de vidrio",
+      note: "Distribución ilustrativa: las unidades reales salen de las plantas del proyecto.",
+      demoNote: "Disponibilidad de ejemplo para la presentación.",
     },
     build: "Obra", play: "▶ Ver la obra",
     buildNote: "Proceso ilustrativo: las etapas reales las define la constructora.",
@@ -45,6 +64,17 @@ const T = {
     spots: {
       lobby: ["Lobby", "PENDING (C-07)"], pool: ["Pool", "PENDING (C-07)"],
       cabana: ["Cabana", "Pool restrooms. PENDING (C-07)"], terraces: ["Corner terraces", "PENDING (C-07)"],
+    },
+    unitsBtn: "Residences",
+    units: {
+      title: "Residences", levelN: (n) => `Level ${n}`, exit: "Back to the tour", unit: "Unit",
+      pick: "Choose a residence", preview: "Preview", backToPlan: "Back to the plan", tbd: "To be confirmed",
+      status: { available: "Available", reserved: "Reserved", sold: "Sold", tbd: "To be confirmed" },
+      sides: { north: "North exterior", south: "South exterior", patio: "Courtyard and pool", pool: "Facing the pool", street: "Street" },
+      f: { type: "Type", view: "View", area: "Area", beds: "Bedrooms" },
+      corner: "Corner with wraparound balcony", poolFront: "Facing the courtyard", standard: "With glass balcony",
+      note: "Illustrative layout: the actual units come from the project floor plans.",
+      demoNote: "Sample availability for the presentation.",
     },
     build: "Construction", play: "▶ Play build",
     buildNote: "Illustrative process: the actual phases are set by the builder.",
@@ -85,7 +115,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.AgXToneMapping;     // AgX: blancos que no se queman y color de foto
 renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
@@ -93,54 +123,45 @@ const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const hemi = new THREE.HemisphereLight(0xd6e6f5, 0x6b6450, 1.0);
+const hemi = new THREE.HemisphereLight(0xcfe0f2, 0x6f6a55, 0.55);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
-sun.position.set(-55, 75, 45);
+const sun = new THREE.DirectionalLight(0xffeed6, 3.8);
+sun.position.set(-55, 62, 48);
 
-// cielo de día con atmósfera (dispersión de la luz); también da los reflejos del vidrio
-const sky = new Sky();
-sky.scale.setScalar(800);
-sky.material.fragmentShader = sky.material.fragmentShader
-  .replace("void main() {", "uniform float skyGain;\nvoid main() {")
-  .replace("gl_FragColor = vec4( retColor, 1.0 );", "gl_FragColor = vec4( retColor * skyGain, 1.0 );");
-sky.material.uniforms.skyGain = { value: 0.45 };
-sky.material.uniforms.turbidity.value = 2;
-sky.material.uniforms.rayleigh.value = 3;
-sky.material.uniforms.mieCoefficient.value = 0.004;
-sky.material.uniforms.mieDirectionalG.value = 0.8;
-sky.material.uniforms.sunPosition.value.copy(sun.position).normalize();
-sky.userData.noAO = true;
+// cielo de día con nubes; también da los reflejos del vidrio y del agua
+const sky = makeSky(sun.position);
 scene.add(sky);
 const skyScene = new THREE.Scene();
 skyScene.add(new THREE.Mesh(sky.geometry, sky.material));
 const skyEnv = pmrem.fromScene(skyScene, 0).texture;
 sun.castShadow = true;
-sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 220 });
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.04;
+sun.shadow.mapSize.set(small ? 2048 : 4096, small ? 2048 : 4096);
+Object.assign(sun.shadow.camera, { left: -72, right: 72, top: 72, bottom: -72, near: 10, far: 240 });
+sun.shadow.bias = -0.0003;
+sun.shadow.normalBias = 0.035;
 scene.add(sun);
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
 const TX = makeTextures();
 const M = {
-  stucco: std(0xffffff, { roughness: 0.92, map: TX.stucco }),
-  roof: std(0xffffff, { roughness: 1, map: TX.roof }),
-  dark: std(0x26272a, { roughness: 0.55, metalness: 0.2 }),
-  slot: std(0x3a3b3e),
-  glass: std(0x34454f, { roughness: 0.04, metalness: 0.85, envMapIntensity: 1.6 }),
-  glassLit: std(0x34454f, { roughness: 0.04, metalness: 0.85, envMapIntensity: 1.6, emissive: 0xffc27a, emissiveIntensity: 0 }),
-  railGlass: std(0xc3dde3, { roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.3, depthWrite: false }),
+  stucco: std(0xffffff, { roughness: 0.9, map: TX.stucco, normalMap: TX.stuccoN, normalScale: new THREE.Vector2(0.35, 0.35) }),
+  roof: std(0xf2f0ea, { roughness: 0.95, map: TX.roof }),
+  dark: std(0x2b2520, { roughness: 0.36, metalness: 0.65 }),            // aluminio anodizado bronce
+  slot: std(0x2f2a25, { roughness: 0.6 }),
+  // vidrio: refleja el cielo y deja ver un interior cálido (de día apenas; de noche es la luz de la casa)
+  glass: std(0x2a3945, { roughness: 0.03, metalness: 0.9, envMapIntensity: 1.3, emissive: 0xffe4bf, emissiveMap: TX.interior, emissiveIntensity: 0.02 }),
+  glassLit: std(0x2a3945, { roughness: 0.03, metalness: 0.9, envMapIntensity: 1.3, emissive: 0xffe4bf, emissiveMap: TX.interior, emissiveIntensity: 0.02 }),
+  railGlass: std(0xbfd9de, { roughness: 0.02, metalness: 0.5, envMapIntensity: 1.5, transparent: true, opacity: 0.22, depthWrite: false }),
   lamp: std(0xfff3df, { emissive: 0xffcf8f, emissiveIntensity: 0.3 }),
   wood: std(0xffffff, { roughness: 0.7, map: TX.wood }),
   hedge: std(0x3f6b35), flower: std(0xe6e9e0), leaf: std(0x4e7a3b), leaf2: std(0x3b6630),
   palm: std(0x5d8c3f, { side: THREE.DoubleSide }), trunk: std(0x8a7560),
-  grass: std(0xffffff, { roughness: 1, map: TX.grass }), lawn: std(0xffffff, { roughness: 1, map: TX.lawn }),
-  paver: std(0xffffff, { roughness: 0.95, map: TX.paver }), concrete: std(0xffffff, { roughness: 0.95, map: TX.concrete }),
+  grass: macro(std(0xffffff, { roughness: 1, map: TX.grass }), 0.045, 0.22), lawn: macro(std(0xffffff, { roughness: 0.95, map: TX.lawn }), 0.08, 0.1),
+  paver: std(0xffffff, { roughness: 0.72, map: TX.paver, normalMap: TX.paverN, normalScale: new THREE.Vector2(0.6, 0.6) }),
+  concrete: std(0xffffff, { roughness: 0.9, map: TX.concrete }),
   asphalt: std(0xffffff, { roughness: 1, map: TX.asphalt }),
-  white: std(0xf4f2ec), canvas: std(0xf1ede4, { side: THREE.DoubleSide }),
-  water: std(0x2fa9c9, { roughness: 0.03, metalness: 0.2, envMapIntensity: 1.4, emissive: 0x0f86a8, emissiveIntensity: 0.05 }),
+  white: std(0xf3f0ea, { roughness: 0.6 }), canvas: std(0xebe3d3, { side: THREE.DoubleSide, roughness: 0.95 }),
+  water: std(0x1ea6c6, { roughness: 0.02, metalness: 0.1, envMapIntensity: 1.0, normalMap: TX.waterN, normalScale: new THREE.Vector2(0.25, 0.25), emissive: 0x0aa3c2, emissiveIntensity: 0.3 }),
   // obra
   dirt: std(0xffffff, { roughness: 1, map: TX.dirt }), gravel: std(0xa39a8c, { roughness: 1, map: TX.roof }),
   pit: std(0x6e5238, { roughness: 1 }), shell: std(0xb3aea4, { roughness: 0.95 }),
@@ -150,7 +171,32 @@ const M = {
   cab: std(0xeeeeea, { roughness: 0.6 }), container: std(0x2f6fa3, { roughness: 0.7, metalness: 0.2 }),
   fence: std(0x22392c, { roughness: 1, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }),
   opening: std(0x3b3e42, { roughness: 0.95 }),
+  mulch: std(0x4a3526, { roughness: 1 }),
+  cushion: std(0xe4dccd, { roughness: 0.95 }),
+  ...natureMaterials(makeNatureTextures(rng(11))),
 };
+
+/** variación de color a escala de metros (manchas más secas o más verdes): el césped deja de ser un mosaico */
+function macro(mat, scale, amt) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vMacro;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvMacro = (modelMatrix * vec4(transformed, 1.0)).xz;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>
+varying vec2 vMacro;
+float mHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float mNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+float mn = mNoise(vMacro * ${scale.toFixed(4)}) * 0.6 + mNoise(vMacro * ${(scale * 3.7).toFixed(4)}) * 0.4;
+diffuseColor.rgb *= mix(${(1 - amt).toFixed(3)}, ${(1 + amt * 0.5).toFixed(3)}, mn);
+float dry = smoothstep(0.62, 0.9, mNoise(vMacro * ${(scale * 0.45).toFixed(4)} + 7.0));
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.02, 0.72), dry * ${(amt * 2.2).toFixed(3)});`);
+  };
+  mat.customProgramCacheKey = () => `macro${scale}${amt}`;
+  return mat;
+}
 
 // cada parte del modelo es un grupo aparte, para mostrarlo según la etapa de obra
 const part = (fill) => { const b = new Bag(); fill(b); const g = b.build(M); scene.add(g); return g; };
@@ -170,6 +216,52 @@ const G = {
   craneTop: part(K.buildCraneTop),
 };
 G.craneTop.position.set(K.CRANE.x, K.CRANE.h, K.CRANE.z);
+// ---------- showroom (A-13): la misma geometría, con la oclusión horneada en Blender
+// models/angel-way.glb sale de scripts/3d/build.sh (docs/06-showroom-3d.md). Cada malla se llama como su
+// material; se cambia la geometría de la malla del mismo nombre (que trae las UV de luz) y se le pone
+// una copia de su material con el aoMap. Si el archivo no carga, queda el modelo de siempre.
+const baked = [];
+// meshopt guarda posiciones, normales y UV como enteros normalizados; para transformarlos hay que volverlos float
+function toFloat(geo) {
+  for (const [name, a] of Object.entries(geo.attributes)) {
+    if (a.array instanceof Float32Array) continue;
+    const f = new Float32Array(a.count * a.itemSize);
+    const get = ["getX", "getY", "getZ", "getW"];
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f[i * a.itemSize + k] = a[get[k]](i);
+    geo.setAttribute(name, new THREE.BufferAttribute(f, a.itemSize));
+  }
+  return geo;
+}                 // [material de main.js, su copia con aoMap]
+async function loadShowroom() {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const small = matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+  const gltf = await loader.loadAsync(small ? "models/angel-way-m.glb" : "models/angel-way.glb");
+  gltf.scene.updateMatrixWorld(true);
+  for (const group of ["building", "landscape"]) {
+    const src = gltf.scene.getObjectByName(group);
+    if (!src) continue;
+    src.traverse((o) => {
+      const ao = o.isMesh && o.material.aoMap;
+      if (!ao) return;
+      const key = o.name.replace(/\d+$/, "");             // «dark001» → «dark» (el cargador quita el punto)
+      const dst = G[group].children.find((m) => m.name === key);
+      if (!dst || !M[key]) return;
+      const mat = M[key].clone();
+      mat.onBeforeCompile = M[key].onBeforeCompile;           // clone() no copia el shader propio (césped)
+      if (M[key].customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) mat.customProgramCacheKey = M[key].customProgramCacheKey;
+      mat.aoMap = ao;
+      mat.aoMapIntensity = 1;
+      baked.push([M[key], mat]);
+      dst.geometry.dispose();
+      dst.geometry = toFloat(o.geometry).applyMatrix4(o.matrixWorld);  // el nodo trae escala y posición
+      dst.material = mat;
+      dst.userData.mat = mat;
+    });
+  }
+  setMode(night);
+  setStage(stage, false);
+}
+
 // solo las mallas sólidas tapan etiquetas (no el vidrio de barandas ni la vegetación)
 const occluders = G.building.children.filter((m) => ["stucco", "roof", "dark", "glass", "glassLit"].includes(m.name));
 const ray = new THREE.Raycaster();
@@ -197,16 +289,19 @@ function setMode(n) {
   scene.background = n ? s.tex : null;
   sky.visible = !n;
   scene.environment = n ? roomEnv : skyEnv;
-  scene.fog = new THREE.Fog(n ? s.fog : 0xbcd0e0, 160, 520);
-  hemi.intensity = n ? 0.14 : 1.0;
-  hemi.color.set(n ? 0x8ea6d8 : 0xd6e6f5);
-  sun.intensity = n ? 0.25 : 2.6;
-  sun.color.set(n ? 0x9fb4ff : 0xfff0d8);
-  scene.environmentIntensity = n ? 0.15 : 0.55;
-  M.glassLit.emissiveIntensity = n ? 1.6 : 0;
+  scene.fog = new THREE.Fog(n ? s.fog : 0xa9c0d6, 260, 1100);
+  hemi.intensity = n ? 0.14 : 0.55;
+  hemi.color.set(n ? 0x8ea6d8 : 0xcfe0f2);
+  sun.intensity = n ? 0.16 : 3.8;
+  sun.color.set(n ? 0x9fb4ff : 0xffeed6);
+  scene.environmentIntensity = n ? 0.15 : 0.8;
+  M.glassLit.emissiveIntensity = n ? 1.7 : 0.02;
+  M.glass.emissiveIntensity = n ? 0.04 : 0.02;
   M.lamp.emissiveIntensity = n ? 3 : 0.3;
-  M.water.emissiveIntensity = n ? 0.9 : 0.05;
-  renderer.toneMappingExposure = n ? 1.25 : 1.0;
+  M.water.emissiveIntensity = n ? 0.9 : 0.3;
+  renderer.toneMappingExposure = n ? 1.15 : 1.0;
+  if (bloom) bloom.strength = n ? 0.55 : 0.06;
+  for (const [src, copy] of baked) { copy.emissiveIntensity = src.emissiveIntensity; copy.envMapIntensity = src.envMapIntensity; }
   const b = document.getElementById("mode");
   b.textContent = n ? t().day : t().night;
   b.setAttribute("aria-pressed", String(n));
@@ -297,6 +392,7 @@ function applyText() {
   setMode(night);
   renderNav();
   renderBuild();
+  if (typeof unitsBtn !== "undefined" && unitsBtn) { unitsBtn.textContent = t().unitsBtn; UNITS.render(); }
 }
 for (const l of Object.keys(T)) {
   const b = Object.assign(document.createElement("button"), { type: "button", className: "pill", textContent: l.toUpperCase() });
@@ -324,7 +420,7 @@ function setStage(n, animate = true) {
   const facade = n === 3;
   for (const m of G.building.children) {
     if (FINISH_ONLY.includes(m.name)) m.visible = !facade;
-    if (m.name === "glass" || m.name === "glassLit") m.material = facade ? M.opening : M[m.name];
+    if (m.name === "glass" || m.name === "glassLit") m.material = facade ? M.opening : (m.userData.mat || M[m.name]);
   }
   // estructura: los niveles suben uno tras otro
   const show = n === 2;
@@ -387,6 +483,21 @@ function renderBuild() {
 const v3 = new THREE.Vector3();
 // oclusión ambiental (sombras de contacto) en computador; en celular se omite por rendimiento
 let composer = null, gtao = null;
+// gradación final: un poco de saturación y contraste, calidez y viñeta, como un render de arquitectura
+const GRADE = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
+      float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = mix(vec3(l), col, 1.2);
+      col = (col - 0.5) * 1.14 + 0.5;
+      col *= vec3(1.015, 1.0, 0.975);
+      vec2 q = vUv - 0.5; col *= 1.0 - dot(q, q) * 0.42;
+      gl_FragColor = vec4(col, c.a);
+    }`,
+};
 if (!small) {
   const rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
   composer = new EffectComposer(renderer, rt);
@@ -398,10 +509,13 @@ if (!small) {
   const ov = gtao.overrideVisibility.bind(gtao);
   gtao.overrideVisibility = () => {
     ov();
-    scene.traverse((o) => { if (o.userData.noAO || (o.isMesh && o.material.transparent)) o.visible = false; });
+    scene.traverse((o) => { if (o.userData.noAO || (o.isMesh && (o.material.transparent || o.material.alphaTest > 0))) o.visible = false; });   // ni follaje (tarjetas con alfa)
   };
   composer.addPass(gtao);
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.06, 0.55, 0.88);
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass(GRADE));
 }
 
 function resize() {
@@ -449,22 +563,52 @@ renderer.setAnimationLoop((now) => {
   }
   controls.update();
   stepGrow(now);
+  M.water.normalMap?.offset.set(now * 0.000018, now * 0.000011);
   if (G.craneTop.visible) G.craneTop.rotation.y = 0.7 + 0.35 * Math.sin(now / 9000);
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  if (composer && !UNITS.active) composer.render(); else renderer.render(scene, camera);
   checkOcclusion(now);
   placeLabels();
 });
 
-applyText();
+// ---------- apartamentos por piso (A-13)
+// «pose» no se enumera: no sale como botón de vista
+Object.defineProperty(VIEWS, "pose", { value: { pos: [0, 0, 0], target: [0, 0, 0] }, writable: true, enumerable: false });
+function flyToPose(pos, target, dur) { VIEWS.pose = { pos, target }; stopTour(); return flyTo("pose", dur); }
+renderer.localClippingEnabled = true;
+function clipMaterials(plane) {
+  const mats = new Set();
+  for (const g of [G.building, G.landscape]) g.traverse((o) => o.isMesh && mats.add(o.material));
+  Object.values(M).forEach((m) => mats.add(m));
+  for (const m of mats) { m.clippingPlanes = plane ? [plane] : null; m.needsUpdate = true; }
+}
 const params = new URLSearchParams(location.search);
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const unitData = await fetch("units.json").then((r) => r.json()).then((j) => j.unidades).catch(() => ({}));
+UNITS = mountUnits({
+  scene, camera, canvas, flyToPose, clipMaterials, t, data: unitData,
+  demo: LOCAL || params.get("demo") === "1",
+  onMode: (on) => {
+    document.body.classList.toggle("is-units", on);
+    unitsBtn.setAttribute("aria-pressed", String(on));
+    if (on) { stopBuild(); closeCard(); setStage(4, false); }
+    else flyTo("aerial", 2000);
+  },
+});
+const unitsBtn = Object.assign(document.createElement("button"), { type: "button", className: "pill", id: "units" });
+unitsBtn.addEventListener("click", () => (UNITS.active ? UNITS.exit() : UNITS.enter()));
+document.getElementById("mode").before(unitsBtn);
+
+applyText();
 if (params.get("mode") === "night") setMode(true);
 setStage(/^[0-4]$/.test(params.get("stage") || "") ? +params.get("stage") : 4, false);
+if (params.get("units") === "1") UNITS.enter();
 if (params.get("view") in VIEWS) { const v = VIEWS[params.get("view")]; camera.position.set(...v.pos); controls.target.set(...v.target); setCurrent(params.get("view")); }
 requestAnimationFrame(() => document.getElementById("loading").classList.add("done"));
+loadShowroom().catch((e) => console.warn("[A-13] showroom sin GLB, queda el modelo paramétrico:", e.message));
 // enlace «Ver la obra en 3D» de la secuencia: arranca cuando ya se pintaron los primeros cuadros y se fue el aviso de carga
 if (params.get("play") === "1") {
   let go = () => { go = null; setTimeout(playBuild, 900); };
   document.getElementById("loading").addEventListener("transitionend", () => go?.(), { once: true });
   setTimeout(() => go?.(), 5000);
 }
-window.__aw = { scene, camera, controls, flyTo, setMode, setStage, G };   // para depurar y QA
+window.__aw = { scene, camera, controls, flyTo, setMode, setStage, G, UNITS, get composer() { return composer; } };   // para depurar y QA

@@ -10,3 +10,5 @@ media/**/clip-raw*.mp4
 thumb*.jpg
 # textos solo para presentaciones locales (datos de contacto del cliente)
 media/manifest.local.json
+build/
+scripts/3d/node_modules/

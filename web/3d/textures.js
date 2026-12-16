@@ -42,13 +42,49 @@ export function makeTextures() {
   const r = rng(5);
   const T = {};
 
-  T.stucco = canvasTex(512, (g, s) => speckle(g, s, [242, 237, 227], 5000, 16, 0.5, 2.2, r, 0.35));
+  T.stucco = canvasTex(512, (g, s) => {
+    speckle(g, s, [246, 241, 232], 5000, 10, 0.5, 2.2, r, 0.3);
+    // manchas muy suaves de llana: el estuco real no es un color plano
+    g.globalAlpha = 0.05;
+    for (let i = 0; i < 60; i++) { g.fillStyle = r() < 0.5 ? "#e6dccb" : "#ffffff"; g.beginPath(); g.arc(r() * s, r() * s, 20 + r() * 60, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+  });
   T.stucco.userData = { tile: 3 };
+  T.stuccoN = normalFromHeight(512, (g, s) => speckle(g, s, [128, 128, 128], 9000, 90, 0.6, 2.4, r, 0.6), 2.2);
+  T.stuccoN.userData = { tile: 3 };
 
   T.roof = canvasTex(256, (g, s) => speckle(g, s, [196, 194, 188], 4000, 50, 0.6, 1.8, r, 0.8));
   T.roof.userData = { tile: 2 };
 
-  T.paver = canvasTex(512, (g, s) => {
+  // travertino en formato 60 × 120 cm, trabado, con vetas
+  const trav = (g, s, height) => {
+    g.fillStyle = height ? "#404040" : "#c9bda7";             // junta
+    g.fillRect(0, 0, s, s);
+    const rows = 4, cols = 2, h = s / rows, w = s / cols;
+    for (let y = 0; y < rows; y++) for (let x = -1; x < cols + 1; x++) {
+      const off = (y % 2) * w / 2, k = (r() - 0.5) * 14, x0 = x * w + off + 2, y0 = y * h + 2;
+      g.fillStyle = height ? "#9a9a9a" : hex(232 + k, 223 + k, 204 + k);
+      g.fillRect(x0, y0, w - 4, h - 4);
+      if (height) continue;
+      g.save(); g.beginPath(); g.rect(x0, y0, w - 4, h - 4); g.clip();
+      for (let v = 0; v < 7; v++) {                            // vetas horizontales del travertino
+        g.strokeStyle = `rgba(${170 + k},${150 + k},${120 + k},${0.12 + r() * 0.18})`;
+        g.lineWidth = 0.6 + r() * 1.6;
+        const yy = y0 + r() * h;
+        g.beginPath(); g.moveTo(x0, yy);
+        for (let xx = 0; xx <= w; xx += w / 6) g.lineTo(x0 + xx, yy + (r() - 0.5) * 6);
+        g.stroke();
+      }
+      g.restore();
+    }
+    if (!height) { g.globalAlpha = 0.18; for (let i = 0; i < 2500; i++) { g.fillStyle = r() < 0.5 ? "#fff" : "#8f826c"; g.fillRect(r() * s, r() * s, 1.4, 1.4); } g.globalAlpha = 1; }
+  };
+  T.paver = canvasTex(1024, (g, s) => trav(g, s, false));
+  T.paver.userData = { tile: 2.4 };
+  T.paverN = normalFromHeight(512, (g, s) => trav(g, s, true), 3);
+  T.paverN.userData = { tile: 2.4 };
+
+  T.paverOld = canvasTex(512, (g, s) => {
     g.fillStyle = "#bdb4a3";                         // junta
     g.fillRect(0, 0, s, s);
     const rows = 8, cols = 4, h = s / rows, w = s / cols;
@@ -63,7 +99,7 @@ export function makeTextures() {
     for (let i = 0; i < 1500; i++) { g.fillStyle = r() < 0.5 ? "#fff" : "#9c9384"; g.fillRect(r() * s, r() * s, 1.5, 1.5); }
     g.globalAlpha = 1;
   });
-  T.paver.userData = { tile: 2.4 };
+  T.paverOld.userData = { tile: 2.4 };
 
   const grass = (base) => canvasTex(512, (g, s) => {
     speckle(g, s, base, 2500, 40, 4, 16, r, 0.35);
@@ -75,10 +111,23 @@ export function makeTextures() {
     }
     g.globalAlpha = 1;
   });
-  T.grass = grass([118, 150, 84]);
+  T.grass = grass([86, 120, 58]);
   T.grass.userData = { tile: 6 };
-  T.lawn = grass([104, 152, 70]);
-  T.lawn.userData = { tile: 4 };
+  // prado del proyecto: césped cuidado con franjas de corte (dos pasadas de la podadora por mosaico)
+  T.lawn = canvasTex(1024, (g, s) => {
+    const base = [74, 122, 48];
+    speckle(g, s, base, 3000, 26, 3, 10, r, 0.3);
+    g.globalAlpha = 0.55;
+    for (let i = 0; i < 40000; i++) {
+      const k = (r() - 0.5) * 50;
+      g.fillStyle = hex(base[0] + k * 0.6, base[1] + k, base[2] + k * 0.4);
+      g.fillRect(r() * s, r() * s, 1, 2.5);
+    }
+    g.globalAlpha = 0.09;
+    g.fillStyle = "#f4ffe0"; g.fillRect(0, 0, s, s / 2);       // franja clara
+    g.globalAlpha = 1;
+  });
+  T.lawn.userData = { tile: 5 };
 
   T.dirt = canvasTex(512, (g, s) => {
     speckle(g, s, [150, 120, 88], 1800, 50, 6, 26, r, 0.35);
@@ -113,7 +162,59 @@ export function makeTextures() {
   });
   T.wood.userData = { tile: 1.6 };
 
+  // ondas del agua (se desplazan en el bucle)
+  T.waterN = normalFromHeight(512, (g, s) => {
+    g.fillStyle = "#808080"; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 900; i++) {
+      const x = r() * s, y = r() * s, rad = 6 + r() * 30;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      const v = r() < 0.5 ? 255 : 0;
+      grd.addColorStop(0, `rgba(${v},${v},${v},.12)`); grd.addColorStop(1, `rgba(${v},${v},${v},0)`);
+      g.fillStyle = grd;
+      for (const [dx, dy] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]]) { g.save(); g.translate(dx, dy); g.fillRect(x - rad, y - rad, rad * 2, rad * 2); g.restore(); }
+    }
+  }, 4);
+  T.waterN.userData = { tile: 4 };
+
+  // lo que se ve detrás del vidrio: muro cálido, cortina a un lado y luz del techo.
+  // Un mosaico es una ventana de 3,2 m; de día brilla poco, de noche es la luz del interior.
+  T.interior = canvasTex(256, (g, s) => {
+    const grd = g.createLinearGradient(0, 0, 0, s);
+    grd.addColorStop(0, "#fff1d6"); grd.addColorStop(0.18, "#d9b98d"); grd.addColorStop(0.75, "#8a6a4a"); grd.addColorStop(1, "#3a2c20");
+    g.fillStyle = grd; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 3; i++) {                              // cortinas de lino
+      const x = r() * s, w = 18 + r() * 40;
+      g.fillStyle = "rgba(250,240,222,.55)"; g.fillRect(x, s * 0.05, w, s);
+      g.fillStyle = "rgba(120,96,70,.25)"; for (let k = 0; k < w; k += 6) g.fillRect(x + k, s * 0.05, 2, s);
+    }
+    g.fillStyle = "rgba(40,30,22,.6)"; g.fillRect(s * (0.2 + r() * 0.4), s * 0.68, s * 0.3, s * 0.32);   // un mueble
+    const lamp = g.createRadialGradient(s * 0.5, 0, 0, s * 0.5, 0, s * 0.5);
+    lamp.addColorStop(0, "rgba(255,236,200,.9)"); lamp.addColorStop(1, "rgba(255,236,200,0)");
+    g.fillStyle = lamp; g.fillRect(0, 0, s, s * 0.5);
+  });
+  T.interior.userData = { tile: 3.2 };
   return T;
+}
+
+/** mapa normal desde un dibujo de alturas (gris): relieve sin geometría */
+function normalFromHeight(size, draw, strength = 2) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  draw(g, size);
+  const src = g.getImageData(0, 0, size, size).data;
+  const out = g.createImageData(size, size), d = out.data;
+  const hgt = (x, y) => src[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = (hgt(x + 1, y) - hgt(x - 1, y)) * strength, dy = (hgt(x, y + 1) - hgt(x, y - 1)) * strength;
+    const l = Math.hypot(dx, dy, 1), i = (y * size + x) * 4;
+    d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
 }
 
 /** granos finos claros y oscuros encima de lo que ya hay */
