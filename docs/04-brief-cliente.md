@@ -42,8 +42,8 @@ Para la reunión con el cliente hay un guion con estas preguntas en `docs/planti
 | Paleta de materiales | | | |
 
 ## Derechos (C-03)
-- Autorización del cliente para usar renders y nombre: sí o no, fecha:
-- Autorización de Baena Architecture: sí o no, fecha:
+- Autorización del cliente para usar renders y nombre: sí, 2026-12-16.
+- Autorización de Baena Architecture: sí, 2026-12-16. Constancia de las dos en `docs/legal/autorizaciones.md`.
 
 ## Textos escritos a partir del PDF (C-11, para revisar en C-07)
 La web ya no muestra PENDIENTE en estos textos. Todos describen lo que dice el PDF de Baena (docs/01) y no traen cifras de venta. Camilo o el cliente pueden reemplazarlos en `media/manifest.json`.
