@@ -51,7 +51,8 @@ export class Bag {
       const mat = materials[key];
       if (!mat) throw new Error(`falta el material «${key}»`);
       const geo = mergeGeometries(list, false);
-      if (mat.map?.userData.tile) worldUV(geo, mat.map.userData.tile);
+      const tile = (mat.map || mat.emissiveMap || mat.normalMap)?.userData?.tile;
+      if (tile) worldUV(geo, tile);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = key;
       mesh.castShadow = shadows && !mat.transparent;

@@ -27,7 +27,7 @@ BAKE = {
     "building": {"stucco", "roof", "dark", "slot", "wood", "glass", "glassLit"},
     "landscape": {"paver", "lawn", "concrete", "stucco", "white", "water", "dark", "canvas"},
 }
-NO_OCCLUDE = {"railGlass"}  # transparentes: no oscurecen nada
+NO_OCCLUDE = {"railGlass", "frond", "canopy", "bloom", "bushCore", "grassTuft"}  # transparentes o tarjetas de follaje: en Blender serían cuadros opacos
 
 t0 = time.time()
 def log(msg):
@@ -162,7 +162,12 @@ for o in scene.objects:
         o.hide_render = False
         o.data.name = o.name
 
-# ---------- exportar
+# ---------- exportar solo lo horneado: el visor ya tiene el resto (vegetación, entorno) y no lo usa del GLB
+drop = [o for o in scene.objects if o.type == "MESH" and not (o.active_material and o.active_material.node_tree
+        and any(n.type == "TEX_IMAGE" for n in o.active_material.node_tree.nodes))]
+for o in drop:
+    bpy.data.objects.remove(o, do_unlink=True)
+log(f"exportadas solo las mallas horneadas ({len(drop)} fuera)")
 bpy.ops.export_scene.gltf(
     filepath=OUT, export_format="GLB", export_texcoords=True, export_normals=True,
     export_materials="EXPORT", export_image_format="WEBP", export_image_quality=88,

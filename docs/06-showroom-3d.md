@@ -46,7 +46,8 @@ Un solo comando: `scripts/3d/build.sh`.
 | F2 | Materiales y luz en Blender | Estuco con relieve, vidrio con transmisión, aluminio anodizado, adoquín, agua, césped; cielo físico y sol | Un render de prueba se acerca a los renders de Baena (lista de fidelidad de docs/01) |
 | F3 | Horneado | Oclusión ambiental en un mapa de luz del edificio y del patio | Esquinas, balcones y aleros con sombra de contacto, sin pasos extra en el celular |
 | F4 | Optimización | GLB de menos de 6 MB, con texturas WebP | Carga en menos de 3 s con Wi-Fi |
-| F5 | Visor showroom | El GLB en la etapa «Terminado», entorno HDR, AgX, sombras suaves, cámaras con transición | Se ve como un render, no como una maqueta, a 60 fps en computador |
+| F5 | Hecho: AgX, cielo con nubes propio (`sky.js`, que también hace de entorno de reflejos), sol cálido con sombras de 4096 px, GTAO sin follaje, brillo nocturno y gradación final (saturación, contraste y viñeta) |
+| F5b | Vegetación (`nature.js`): palmas con tronco anillado y frondas pinnadas arqueadas, árboles de copa por tarjetas con oclusión falsa, arbustos con buganvilia, setos y matas de pasto. Alrededor, un bosque tropical denso (1100 elementos en computador, 450 en celular); el paisajismo suma sendero perimetral de travertino y árboles ornamentales con alcorque |
 | F6 | Apartamentos por piso | Modo «Apartamentos»: niveles 2 y 3, corte por piso, unidades por color según su estado, ficha y vista previa | Se puede elegir piso y unidad con el mouse, el dedo y el teclado |
 | F7 | QA y documentación | Pruebas a 1440×900 y en móvil, consola limpia, este documento al día | PR revisado por Camilo |
 
@@ -55,7 +56,7 @@ Un solo comando: `scripts/3d/build.sh`.
 | # | Estado |
 |---|---|
 | F1 | Hecho: `scripts/3d/export_glb.mjs` saca `build/3d/raw.glb` (7 MB) del visor, siempre del modelo paramétrico |
-| F2 | Pendiente: materiales PBR horneados en Blender (estuco con relieve, adoquín, césped). Por ahora se usan los materiales de `textures.js` |
+| F2 | Hecho en el visor, no en Blender: estuco cálido con relieve, travertino de 60 × 120 con vetas, aluminio bronce, vidrio que refleja el cielo con un interior cálido detrás, agua con ondas y césped con franjas de corte y manchas. Todo procedural, en `textures.js` |
 | F3 | Hecho: `scripts/3d/showroom.py` hornea la oclusión en Cycles (GPU Metal) a 4096 px y 128 muestras, unos 30 s. Antes borra las caras ocultas de abajo para ganar resolución |
 | F4 | Hecho: `scripts/3d/optimize.sh` produce `web/3d/models/angel-way.glb` (2,5 MB, oclusión a 4096 px) y `angel-way-m.glb` (1,3 MB, 2048 px, para móvil) |
 | F5 | En parte: el visor carga el GLB, cambia la geometría de las mallas horneadas y les pone el `aoMap`. Si el archivo falla, queda el modelo de siempre. Siguen pendientes el entorno HDR, AgX y la cámara de transición |
