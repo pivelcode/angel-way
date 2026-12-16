@@ -563,7 +563,7 @@ renderer.setAnimationLoop((now) => {
   }
   controls.update();
   stepGrow(now);
-  M.water.normalMap.offset.set(now * 0.000018, now * 0.000011);
+  M.water.normalMap?.offset.set(now * 0.000018, now * 0.000011);
   if (G.craneTop.visible) G.craneTop.rotation.y = 0.7 + 0.35 * Math.sin(now / 9000);
   if (composer && !UNITS.active) composer.render(); else renderer.render(scene, camera);
   checkOcclusion(now);
