@@ -1,0 +1,10 @@
+{
+  "name": "angel-way-3d-pipeline",
+  "private": true,
+  "description": "Flujo del showroom 3D (A-13): exporta el edificio paramétrico, lo pasa por Blender y lo comprime. Ver docs/06-showroom-3d.md",
+  "type": "module",
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.1.0",
+    "playwright-core": "^1.50.0"
+  }
+}

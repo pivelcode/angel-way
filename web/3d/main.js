@@ -7,12 +7,16 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { Bag } from "./kit.js";
 import { buildBuilding, LAYOUT } from "./building.js";
 import { buildSurroundings, buildLandscape } from "./site.js";
 import * as K from "./construction.js";
 import { makeTextures } from "./textures.js";
 import { P } from "./params.js";
+let UNITS = { active: false, render() {} };   // modo apartamentos; se monta al final, después de cargar units.json
+import { mountUnits } from "./units.js";
 
 // ---------- textos (los definitivos llegan con C-07)
 const T = {
@@ -25,6 +29,17 @@ const T = {
     spots: {
       lobby: ["Lobby", "PENDIENTE (C-07)"], pool: ["Piscina", "PENDIENTE (C-07)"],
       cabana: ["Cabana", "Baños de la piscina. PENDIENTE (C-07)"], terraces: ["Terrazas de esquina", "PENDIENTE (C-07)"],
+    },
+    unitsBtn: "Apartamentos",
+    units: {
+      title: "Apartamentos", levelN: (n) => `Nivel ${n}`, exit: "Volver al recorrido", unit: "Apto",
+      pick: "Elige un apartamento", preview: "Vista previa", backToPlan: "Volver a la planta", tbd: "Por confirmar",
+      status: { available: "Disponible", reserved: "Reservado", sold: "Vendido", tbd: "Por confirmar" },
+      sides: { north: "Exterior norte", south: "Exterior sur", patio: "Patio y piscina", pool: "Frente a la piscina", street: "Calle" },
+      f: { type: "Tipo", view: "Vista", area: "Área", beds: "Habitaciones" },
+      corner: "Esquina con balcón envolvente", poolFront: "Frente al patio", standard: "Con balcón de vidrio",
+      note: "Distribución ilustrativa: las unidades reales salen de las plantas del proyecto.",
+      demoNote: "Disponibilidad de ejemplo para la presentación.",
     },
     build: "Obra", play: "▶ Ver la obra",
     buildNote: "Proceso ilustrativo: las etapas reales las define la constructora.",
@@ -45,6 +60,17 @@ const T = {
     spots: {
       lobby: ["Lobby", "PENDING (C-07)"], pool: ["Pool", "PENDING (C-07)"],
       cabana: ["Cabana", "Pool restrooms. PENDING (C-07)"], terraces: ["Corner terraces", "PENDING (C-07)"],
+    },
+    unitsBtn: "Residences",
+    units: {
+      title: "Residences", levelN: (n) => `Level ${n}`, exit: "Back to the tour", unit: "Unit",
+      pick: "Choose a residence", preview: "Preview", backToPlan: "Back to the plan", tbd: "To be confirmed",
+      status: { available: "Available", reserved: "Reserved", sold: "Sold", tbd: "To be confirmed" },
+      sides: { north: "North exterior", south: "South exterior", patio: "Courtyard and pool", pool: "Facing the pool", street: "Street" },
+      f: { type: "Type", view: "View", area: "Area", beds: "Bedrooms" },
+      corner: "Corner with wraparound balcony", poolFront: "Facing the courtyard", standard: "With glass balcony",
+      note: "Illustrative layout: the actual units come from the project floor plans.",
+      demoNote: "Sample availability for the presentation.",
     },
     build: "Construction", play: "▶ Play build",
     buildNote: "Illustrative process: the actual phases are set by the builder.",
@@ -170,6 +196,50 @@ const G = {
   craneTop: part(K.buildCraneTop),
 };
 G.craneTop.position.set(K.CRANE.x, K.CRANE.h, K.CRANE.z);
+// ---------- showroom (A-13): la misma geometría, con la oclusión horneada en Blender
+// models/angel-way.glb sale de scripts/3d/build.sh (docs/06-showroom-3d.md). Cada malla se llama como su
+// material; se cambia la geometría de la malla del mismo nombre (que trae las UV de luz) y se le pone
+// una copia de su material con el aoMap. Si el archivo no carga, queda el modelo de siempre.
+const baked = [];
+// meshopt guarda posiciones, normales y UV como enteros normalizados; para transformarlos hay que volverlos float
+function toFloat(geo) {
+  for (const [name, a] of Object.entries(geo.attributes)) {
+    if (a.array instanceof Float32Array) continue;
+    const f = new Float32Array(a.count * a.itemSize);
+    const get = ["getX", "getY", "getZ", "getW"];
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f[i * a.itemSize + k] = a[get[k]](i);
+    geo.setAttribute(name, new THREE.BufferAttribute(f, a.itemSize));
+  }
+  return geo;
+}                 // [material de main.js, su copia con aoMap]
+async function loadShowroom() {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const small = matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+  const gltf = await loader.loadAsync(small ? "models/angel-way-m.glb" : "models/angel-way.glb");
+  gltf.scene.updateMatrixWorld(true);
+  for (const group of ["building", "landscape"]) {
+    const src = gltf.scene.getObjectByName(group);
+    if (!src) continue;
+    src.traverse((o) => {
+      const ao = o.isMesh && o.material.aoMap;
+      if (!ao) return;
+      const key = o.name.replace(/\d+$/, "");             // «dark001» → «dark» (el cargador quita el punto)
+      const dst = G[group].children.find((m) => m.name === key);
+      if (!dst || !M[key]) return;
+      const mat = M[key].clone();
+      mat.aoMap = ao;
+      mat.aoMapIntensity = 1;
+      baked.push([M[key], mat]);
+      dst.geometry.dispose();
+      dst.geometry = toFloat(o.geometry).applyMatrix4(o.matrixWorld);  // el nodo trae escala y posición
+      dst.material = mat;
+      dst.userData.mat = mat;
+    });
+  }
+  setMode(night);
+  setStage(stage, false);
+}
+
 // solo las mallas sólidas tapan etiquetas (no el vidrio de barandas ni la vegetación)
 const occluders = G.building.children.filter((m) => ["stucco", "roof", "dark", "glass", "glassLit"].includes(m.name));
 const ray = new THREE.Raycaster();
@@ -207,6 +277,7 @@ function setMode(n) {
   M.lamp.emissiveIntensity = n ? 3 : 0.3;
   M.water.emissiveIntensity = n ? 0.9 : 0.05;
   renderer.toneMappingExposure = n ? 1.25 : 1.0;
+  for (const [src, copy] of baked) { copy.emissiveIntensity = src.emissiveIntensity; copy.envMapIntensity = src.envMapIntensity; }
   const b = document.getElementById("mode");
   b.textContent = n ? t().day : t().night;
   b.setAttribute("aria-pressed", String(n));
@@ -297,6 +368,7 @@ function applyText() {
   setMode(night);
   renderNav();
   renderBuild();
+  if (typeof unitsBtn !== "undefined" && unitsBtn) { unitsBtn.textContent = t().unitsBtn; UNITS.render(); }
 }
 for (const l of Object.keys(T)) {
   const b = Object.assign(document.createElement("button"), { type: "button", className: "pill", textContent: l.toUpperCase() });
@@ -324,7 +396,7 @@ function setStage(n, animate = true) {
   const facade = n === 3;
   for (const m of G.building.children) {
     if (FINISH_ONLY.includes(m.name)) m.visible = !facade;
-    if (m.name === "glass" || m.name === "glassLit") m.material = facade ? M.opening : M[m.name];
+    if (m.name === "glass" || m.name === "glassLit") m.material = facade ? M.opening : (m.userData.mat || M[m.name]);
   }
   // estructura: los niveles suben uno tras otro
   const show = n === 2;
@@ -450,21 +522,50 @@ renderer.setAnimationLoop((now) => {
   controls.update();
   stepGrow(now);
   if (G.craneTop.visible) G.craneTop.rotation.y = 0.7 + 0.35 * Math.sin(now / 9000);
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  if (composer && !UNITS.active) composer.render(); else renderer.render(scene, camera);
   checkOcclusion(now);
   placeLabels();
 });
 
-applyText();
+// ---------- apartamentos por piso (A-13)
+// «pose» no se enumera: no sale como botón de vista
+Object.defineProperty(VIEWS, "pose", { value: { pos: [0, 0, 0], target: [0, 0, 0] }, writable: true, enumerable: false });
+function flyToPose(pos, target, dur) { VIEWS.pose = { pos, target }; stopTour(); return flyTo("pose", dur); }
+renderer.localClippingEnabled = true;
+function clipMaterials(plane) {
+  const mats = new Set();
+  for (const g of [G.building, G.landscape]) g.traverse((o) => o.isMesh && mats.add(o.material));
+  Object.values(M).forEach((m) => mats.add(m));
+  for (const m of mats) { m.clippingPlanes = plane ? [plane] : null; m.needsUpdate = true; }
+}
 const params = new URLSearchParams(location.search);
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const unitData = await fetch("units.json").then((r) => r.json()).then((j) => j.unidades).catch(() => ({}));
+UNITS = mountUnits({
+  scene, camera, canvas, flyToPose, clipMaterials, t, data: unitData,
+  demo: LOCAL || params.get("demo") === "1",
+  onMode: (on) => {
+    document.body.classList.toggle("is-units", on);
+    unitsBtn.setAttribute("aria-pressed", String(on));
+    if (on) { stopBuild(); closeCard(); setStage(4, false); }
+    else flyTo("aerial", 2000);
+  },
+});
+const unitsBtn = Object.assign(document.createElement("button"), { type: "button", className: "pill", id: "units" });
+unitsBtn.addEventListener("click", () => (UNITS.active ? UNITS.exit() : UNITS.enter()));
+document.getElementById("mode").before(unitsBtn);
+
+applyText();
 if (params.get("mode") === "night") setMode(true);
 setStage(/^[0-4]$/.test(params.get("stage") || "") ? +params.get("stage") : 4, false);
+if (params.get("units") === "1") UNITS.enter();
 if (params.get("view") in VIEWS) { const v = VIEWS[params.get("view")]; camera.position.set(...v.pos); controls.target.set(...v.target); setCurrent(params.get("view")); }
 requestAnimationFrame(() => document.getElementById("loading").classList.add("done"));
+loadShowroom().catch((e) => console.warn("[A-13] showroom sin GLB, queda el modelo paramétrico:", e.message));
 // enlace «Ver la obra en 3D» de la secuencia: arranca cuando ya se pintaron los primeros cuadros y se fue el aviso de carga
 if (params.get("play") === "1") {
   let go = () => { go = null; setTimeout(playBuild, 900); };
   document.getElementById("loading").addEventListener("transitionend", () => go?.(), { once: true });
   setTimeout(() => go?.(), 5000);
 }
-window.__aw = { scene, camera, controls, flyTo, setMode, setStage, G };   // para depurar y QA
+window.__aw = { scene, camera, controls, flyTo, setMode, setStage, G, UNITS };   // para depurar y QA

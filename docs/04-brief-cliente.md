@@ -10,7 +10,7 @@ Para la reunión con el cliente hay un guion con estas preguntas en `docs/planti
 - Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar: Orlando, Florida (lo dijo el cliente). PENDIENTE: si se publica la dirección.
 - Mercado y público (quién compra o arrienda: familias, retirados, inversionistas, renta…) **(obligatorio):**
 - ¿Venta o arriendo?
-- Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.):
+- Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.): PENDIENTE. El showroom 3D (A-13) muestra una distribución ilustrativa de 48 unidades (24 por nivel en los niveles 2 y 3) que sale de la fachada. Hacen falta las plantas reales (C-02) y, por unidad, el estado (disponible, reservado o vendido), el área y las habitaciones, para llenar `web/3d/units.json` (Andrés, 2026-12-15).
 - Amenidades confirmadas (piscina, cabana, gimnasio, parqueadero, etc.) **(obligatorio):** en los planos salen piscina, cabana de baños, lobby y patio. PENDIENTE: que el cliente confirme y diga si hay más.
 - Fecha de lanzamiento o de la presentación **(obligatorio):**
 

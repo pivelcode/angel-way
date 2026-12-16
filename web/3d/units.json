@@ -1,0 +1,245 @@
+{
+ "_nota": "Distribución ilustrativa (A-13, docs/06-showroom-3d.md). Estados válidos: disponible, reservado, vendido, por-confirmar. Área y habitaciones en null hasta que el cliente las confirme. Cuando lleguen las plantas (C-02) se reemplaza este archivo y unitLayout() en units.js.",
+ "unidades": {
+  "201": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "202": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "203": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "204": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "205": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "206": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "207": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "208": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "209": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "210": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "211": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "212": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "213": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "214": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "215": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "216": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "217": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "218": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "219": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "220": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "221": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "222": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "223": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "224": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "301": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "302": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "303": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "304": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "305": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "306": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "307": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "308": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "309": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "310": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "311": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "312": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "313": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "314": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "315": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "316": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "317": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "318": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "319": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "320": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "321": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "322": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "323": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  },
+  "324": {
+   "estado": "por-confirmar",
+   "area_m2": null,
+   "habitaciones": null
+  }
+ }
+}
