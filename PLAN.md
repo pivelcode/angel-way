@@ -210,6 +210,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | A-10–A-12 | Vuelo continuo (V1–V3 encadenados al dron) y 5 imágenes de galería | Andrés | C-12 | 224 | Hecho; acumulado 444 de 520 |
 | A-13 | Showroom 3D: oclusión horneada en Blender y modo «Apartamentos» por piso con ficha y vista previa (docs/06) | Andrés | C-10 | 0 | En revisión; acabados de render (materiales, cielo, vegetación y gradación) listos; las unidades siguen como hipótesis hasta tener las plantas (C-02) |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
+| S-04 | Lanzamiento: dominio, indexación y analítica | Camilo | C-01, C-07, G2 | — | En curso: `scripts/lanzamiento.py revisar` lista lo que falta e `indexar si` abre /web/ en un paso (robots.txt, sitemap.xml, cabeceras y meta). Esperando los datos del cliente (enero); falta decidir dominio y analítica |
 
 ## Orden sugerido (días hábiles)
 

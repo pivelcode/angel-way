@@ -40,3 +40,4 @@ No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan m
 - Medir alineación: `python3 scripts/align_check.py media/c1/k3.jpg media/c1/k1.jpg` (C-05e).
 - Actualizar el manifiesto: `python3 scripts/build_manifest.py` (C-05c).
 - Revisar peso: `python3 scripts/check_budget.py` (C-05d).
+- Lanzamiento: `python3 scripts/lanzamiento.py revisar` (qué falta) e `indexar si|no` (abre o cierra los buscadores; se niega con bloqueos) (S-04).
