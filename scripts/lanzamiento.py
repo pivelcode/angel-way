@@ -21,6 +21,7 @@ SUBPAGES = [ROOT / "web/recorrido/index.html", ROOT / "web/3d/index.html"]
 VERCEL = ROOT / "vercel.json"
 MANIFEST = ROOT / "media/manifest.json"
 BRIEF = ROOT / "docs/04-brief-cliente.md"
+UNITS = ROOT / "web/3d/units.json"
 
 ROBOTS_RE = re.compile(r'<meta name="robots" content="[^"]*">')
 CLOSED = "noindex, nofollow"
@@ -63,6 +64,9 @@ def review():
         label = re.sub(r"^\s*-\s*", "", line.split(":")[0])[:70]
         msg = f"docs/04 línea {n}: {label}"
         (blocks if "(obligatorio)" in line else notes).append(msg)
+
+    if not json.loads(UNITS.read_text(encoding="utf-8")).get("confirmado"):
+        notes.append("unidades sin confirmar: la web oculta «Residencias» (scripts/unidades.py, docs/08)")
 
     url = canonical()
     if not url:

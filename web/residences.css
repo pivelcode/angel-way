@@ -1,0 +1,47 @@
+/* C-15 · Residencias. Se carga solo si hay unidades que mostrar. */
+.res { position: relative; z-index: 2; padding: clamp(90px, 14vh, 160px) var(--gap); background: var(--paper); }
+.res[hidden] { display: none; }
+.res__head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); margin-bottom: clamp(36px, 6vh, 72px); }
+.res__head .eyebrow { grid-column: 1 / span 3; align-self: end; }
+.res__head .display { grid-column: 5 / span 8; font-style: italic; }
+.res__sum { display: flex; flex-wrap: wrap; gap: 20px clamp(32px, 5vw, 80px); margin: 0; padding: 0 0 28px; list-style: none; }
+.res__stat { --c: #b9b2a4; display: grid; gap: 6px; }
+.res__stat b { font: 300 clamp(40px, 4.6vw, 72px)/1 var(--font-display); font-variant-numeric: lining-nums; }
+.res__stat span, .res__state span { display: inline-flex; align-items: center; gap: 9px; }
+.res__stat span::before, .res__state span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.res .s-available { --c: #23855a; } .res .s-reserved { --c: #c98a1c; } .res .s-sold { --c: #7d818a; } .res .s-tbd { --c: #b9b2a4; }
+.res__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 18px 0; border-top: 1px solid var(--line); }
+.res__group { display: flex; flex-wrap: wrap; gap: 8px; }
+.res__chip {
+  min-height: 44px; padding: 0 18px; border: 1px solid rgba(21, 19, 15, .32); border-radius: var(--radius);
+  background: none; color: var(--ink); font: 400 13px/1 var(--font-text); cursor: pointer; transition: background-color .3s, color .3s;
+}
+.res__chip:hover { border-color: var(--ink); }
+.res__chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.res__count { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.res__table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: lining-nums tabular-nums; }
+.res__table thead th { padding: 14px 16px 14px 0; font: 400 11px/1.4 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.res__table tbody tr { border-top: 1px solid var(--line); }
+.res__table tbody th, .res__table tbody td { padding: 15px 16px 15px 0; font-weight: 300; vertical-align: baseline; }
+.res__table tbody tr:hover { background: var(--paper-2); }
+.res__id { font: 400 24px/1 var(--font-display); }
+.res__table .is-tbd { color: var(--muted); }
+.res__table .s-sold th, .res__table .s-sold td:not(.res__state) { color: var(--muted); }
+.res__table tbody tr:focus { outline: none; }
+.res__more { margin-top: 24px; }
+.res__none { padding: 40px 0; border-top: 1px solid var(--line); margin: 0; }
+.res__note { margin: 28px 0 0; max-width: 60ch; font-size: 13px; color: var(--muted); }
+.res.is-demo .res__note { padding: 14px 18px; border: 1px solid #c98a1c; color: var(--ink); max-width: none; margin: 0 0 24px; }
+.res.is-demo { display: flex; flex-direction: column; }
+.res.is-demo .res__note { order: -1; }
+
+@media (max-width: 760px) {
+  .res__head { grid-template-columns: 1fr; }
+  .res__head .eyebrow, .res__head .display { grid-column: 1; }
+  .res__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .res__table, .res__table tbody { display: block; }
+  .res__table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; padding: 18px 0; }
+  .res__table tbody th, .res__table tbody td { padding: 0; }
+  .res__table tbody .res__state { grid-area: 1 / 2; justify-self: end; align-self: center; }
+  .res__table tbody td[data-k]::before { content: attr(data-k); display: block; font-size: 12px; color: var(--muted); }
+}

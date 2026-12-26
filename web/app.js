@@ -6,6 +6,7 @@ import { Sequence, webStill } from './sequence.js';
 import { mountPins } from './pins.js';
 import { mountFlight } from './flight.js';
 import { createLens } from './lens.js';
+import { loadUnits } from './units-data.js';
 import { reduced, clamp, lerp, ease, damp, onFrame, scrollToY, lockScroll, stickyProgress, viewProgress } from './motion.js';
 
 const ROOT = '../';
@@ -18,7 +19,20 @@ const store = {
 const pad = (n) => String(n).padStart(2, '0');
 const touch = document.documentElement.classList.contains('is-touch');
 
-const m = await fetch(ROOT + 'media/manifest.json').then((r) => r.json());
+const [m, unitData] = await Promise.all([
+  fetch(ROOT + 'media/manifest.json').then((r) => r.json()),
+  loadUnits('3d/units.json'),
+]);
+// C-15 · residencias: con datos confirmados por el cliente, o con ?demo=1 (ejemplo rotulado) mientras llegan
+const unitsDemo = !unitData.confirmed && new URLSearchParams(location.search).get('demo') === '1';
+const hasUnits = (unitData.confirmed || unitsDemo) && Object.keys(unitData.units).length > 0;
+let residences = null;
+if (hasUnits) {
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'residences.css';
+  document.head.append(css);
+  document.querySelectorAll('#residencias, a[href="#residencias"]').forEach((el) => { el.hidden = false; });
+}
 // Textos solo locales (presentación): media/manifest.local.json no se sube a git.
 // Si existe, sus claves de copy reemplazan las del manifiesto. Solo se busca en local,
 // así el sitio publicado no pide un archivo que no tiene.
@@ -117,6 +131,7 @@ function applyCopy() {
   renderMarquee();
   heroPins?.relabel();
   flight?.relabel();
+  residences?.render();
   renderChapters();
   if (openSpot) openPanel(openSpot);
   const pend = Object.entries(m.copy).filter(([, v]) => isPending(t(v))).map(([k]) => k);
@@ -144,7 +159,16 @@ function landHash() {
   const stop = /^#recorrido-(\d)$/.exec(location.hash);
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (stop) scrollToY(flight.jumpTo(clamp(+stop[1] - 1, 0, flight.shots.length - 1)), { duration: 2 });
-  else if (target) scrollToY(target.getBoundingClientRect().top + scrollY);
+  else if (target) {
+    scrollToY(target.getBoundingClientRect().top + scrollY);
+    // las letras y la galería cambian el alto de la página después de llegar: se corrige mientras nadie la mueva
+    let moved = false;
+    for (const n of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(n, () => { moved = true; }, { passive: true, once: true });
+    for (const ms of [1600, 2800, 4500]) setTimeout(() => {   // el primer desplazamiento dura 1,4 s
+      const off = target.getBoundingClientRect().top;
+      if (!moved && Math.abs(off) > 4) scrollToY(off + scrollY, { duration: 0.6 });
+    }, ms);
+  }
 }
 let isReady = false;
 function ready() {
@@ -397,15 +421,18 @@ const ALL_CHAPTERS = [
   { id: 'recorrido', key: 'tour.tag' },
   { id: 'detalles', key: 'details.eyebrow' },
   { id: 'galeria', key: 'gallery.eyebrow' },
+  { id: 'residencias', key: 'units.eyebrow' },
   { id: 'contacto', key: 'nav.contact' },
 ].map((c) => ({ ...c, el: document.getElementById(c.id) }));
 let CHAPTERS = ALL_CHAPTERS;
 let chapNow = 0, stopNow = null;
 function renderChapters() {
-  CHAPTERS = ALL_CHAPTERS.filter((c) => c.id !== 'contacto' || hasContact);
+  CHAPTERS = ALL_CHAPTERS.filter((c) => (c.id === 'contacto' ? hasContact : c.id === 'residencias' ? hasUnits : true));
   chapNow = Math.min(chapNow, CHAPTERS.length - 1);
   if (!hasContact) $('#contacto .eyebrow .chap')?.remove();
   CHAPTERS.forEach((c, i) => {
+    const mn = document.querySelector(`.menu__nav a[href="#${c.id}"] .menu__n`);
+    if (mn) mn.textContent = pad(i + 1);
     const eb = c.el?.querySelector('.eyebrow');
     if (!eb || i === 0) return;
     let n = eb.querySelector('.chap');
@@ -714,6 +741,10 @@ addEventListener('resize', () => {
   sizeGallery();
 });
 
+if (hasUnits) {
+  const { mountResidences } = await import('./residences.js');
+  residences = mountResidences({ root: $('#residencias'), data: unitData, demo: unitsDemo, copy, lang: () => lang });
+}
 applyCopy();
 observeReveals();
 requestAnimationFrame(sizeGallery);
@@ -754,6 +785,7 @@ if (new URLSearchParams(location.search).has('presentar')) {
     if (c.id === 'secuencia' && seq) return stagesC1.map((s) => ({ label: t(s.label), y: stageY(s.id) }));
     if (c.id === 'recorrido') return flight.shots.map((s, i) => ({ label: copy(`tour.${s.id}.n`), y: flight.jumpTo(i) }));
     if (c.id === 'galeria' && !reduced) return [{ label: copy(c.key), y: topOf(c.el) }, { label: copy(c.key), y: endOf(c.el) }];
+    if (c.id === 'residencias') return [{ label: copy(c.key), y: topOf(c.el) }];
     // un capítulo más alto que la pantalla se reparte en varias paradas, para que no quede nada sin mostrar
     const extra = Math.max(0, c.el.offsetHeight - innerHeight), n = Math.ceil(extra / (innerHeight * 0.85));
     return Array.from({ length: n + 1 }, (_, i) => ({ label: copy(c.key), y: topOf(c.el) + (n ? (extra * i) / n : 0) }));

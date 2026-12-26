@@ -12,3 +12,6 @@ thumb*.jpg
 media/manifest.local.json
 build/
 scripts/3d/node_modules/
+
+# archivos que manda el cliente (precios, contactos): se quedan en este computador
+datos-cliente/
