@@ -576,6 +576,22 @@
       "es": "Volver arriba",
       "en": "Back to top"
     },
+    "present.prev": {
+      "en": "Previous",
+      "es": "Anterior"
+    },
+    "present.next": {
+      "en": "Next",
+      "es": "Siguiente"
+    },
+    "present.play": {
+      "en": "Autoplay",
+      "es": "Recorrido automático"
+    },
+    "present.full": {
+      "en": "Full screen",
+      "es": "Pantalla completa"
+    },
     "ui.close": {
       "en": "Close",
       "es": "Cerrar"
