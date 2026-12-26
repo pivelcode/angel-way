@@ -30,6 +30,7 @@ scripts/  procesamiento de frames y manifiesto (Camilo)
 ```bash
 git clone https://github.com/pivelcode/angel-way && cd angel-way
 scripts/serve.sh   # abre http://localhost:8080/web/ en el navegador
+# para presentar en pantalla grande: http://localhost:8080/web/?presentar (docs/07)
 ```
 
 ### Contacto para presentaciones

@@ -344,10 +344,11 @@ function setStage(id, animate = true) {
   if (animate) replay(el); else el.classList.add('play');
   $('#seq-count').textContent = pad(i + 1);
 }
-function jumpTo(id) {
+function stageY(id) {
   const q = OPEN + seq.progressOf(id) * (1 - OPEN);
-  scrollToY(section.offsetTop + q * (section.offsetHeight - innerHeight) + 2);
+  return section.offsetTop + q * (section.offsetHeight - innerHeight) + 2;
 }
+function jumpTo(id) { scrollToY(stageY(id)); }
 function renderStill() {
   $('#seq-still').replaceChildren(...stagesC1.map((s) => {
     const fig = document.createElement('figure');
@@ -740,6 +741,26 @@ function fitMark() {
 }
 document.fonts?.ready.then(fitMark); fitMark();
 new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { footMark.classList.add('in'); o.disconnect(); } }), { threshold: 0 }).observe($('.foot__base'));
+
+// ---------- C-14 · modo presentación (?presentar): solo se descarga si se pide ----------
+if (new URLSearchParams(location.search).has('presentar')) {
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'present.css';
+  document.head.append(css);
+  const topOf = (el) => el.getBoundingClientRect().top + scrollY;
+  const endOf = (el) => topOf(el) + Math.max(0, el.offsetHeight - innerHeight);
+  // paradas en orden: cada capítulo, cada etapa de la obra y cada parada del vuelo
+  const stops = () => CHAPTERS.flatMap((c) => {
+    if (c.id === 'secuencia' && seq) return stagesC1.map((s) => ({ label: t(s.label), y: stageY(s.id) }));
+    if (c.id === 'recorrido') return flight.shots.map((s, i) => ({ label: copy(`tour.${s.id}.n`), y: flight.jumpTo(i) }));
+    if (c.id === 'galeria' && !reduced) return [{ label: copy(c.key), y: topOf(c.el) }, { label: copy(c.key), y: endOf(c.el) }];
+    // un capítulo más alto que la pantalla se reparte en varias paradas, para que no quede nada sin mostrar
+    const extra = Math.max(0, c.el.offsetHeight - innerHeight), n = Math.ceil(extra / (innerHeight * 0.85));
+    return Array.from({ length: n + 1 }, (_, i) => ({ label: copy(c.key), y: topOf(c.el) + (n ? (extra * i) / n : 0) }));
+  }).concat(hasContact ? [] : [{ label: copy('hero.title'), y: topOf($('#contacto')) }]);
+  import('./present.js').then(({ mountPresent }) => mountPresent({ stops, copy }));
+}
+
 $('#to-top').addEventListener('click', () => scrollToY(0, { duration: 2.4 }));
 
 // botones: el relleno nace donde entra el cursor y se retira hacia donde sale

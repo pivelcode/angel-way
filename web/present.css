@@ -1,0 +1,31 @@
+/* C-14 · modo presentación. Se carga solo con ?presentar. */
+html.is-present:not(.is-hud), html.is-present:not(.is-hud) * { cursor: none !important; }
+html.is-present { scrollbar-width: none; }
+html.is-present::-webkit-scrollbar { display: none; }
+
+.present {
+  position: fixed; z-index: 60; right: max(20px, env(safe-area-inset-right)); top: 44%; transform: translate(12px, -50%);
+  display: grid; justify-items: end; gap: 8px; color: var(--night-ink);
+  opacity: 0; pointer-events: none; transition: opacity .4s, transform .6s var(--ease-out);
+}
+html.is-hud .present { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+body.is-loading .present, html.is-menu .present { display: none; }
+.present button {
+  display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; cursor: pointer;
+  color: inherit; background: rgba(7, 10, 16, .72); border: 1px solid rgba(242, 237, 228, .28); transition: background-color .3s, color .3s, opacity .3s;
+}
+.present button[hidden] { display: none; }
+.present button svg { width: 22px; height: 22px; }
+.present button:hover, .present button:focus-visible, .present button[aria-pressed="true"] { background: var(--night-ink); color: var(--night); }
+.present button:disabled { opacity: .35; pointer-events: none; }
+.present__where {
+  display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+  background: rgba(7, 10, 16, .72); font: 400 11px/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase;
+}
+.present__where b { font: 300 15px/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+.present__veil { position: fixed; inset: 0; z-index: 70; background: #05070b; opacity: 0; pointer-events: none; transition: opacity .8s ease; }
+.present__veil.is-on { opacity: 1; }
+
+/* en la pantalla de la sala, los enlaces que sacan de la página no se ofrecen */
+html.is-kiosk a[href^="3d/"], html.is-kiosk .seq__build { display: none !important; }
