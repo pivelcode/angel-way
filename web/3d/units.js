@@ -5,11 +5,12 @@
 //   · solo los niveles 2 y 3 son residenciales (elevación sur); el 1 es el lobby
 //   · cada ala tiene pasillo central: unidades al exterior y unidades al patio
 //   · el bloque del lobby tiene unidades a la calle y al patio; las esquinas interiores son núcleos de escaleras
-// Los datos de cada unidad (estado, área, habitaciones) van en units.json. Cuando lleguen las plantas
-// se cambia unitLayout() y units.json, y nada más.
+// Los datos de cada unidad van en units.json, que escribe scripts/unidades.py (docs/08-unidades.md).
+// El 3D solo los usa con plano_3d_confirmado: antes hay que ajustar unitLayout() a las plantas.
 import * as THREE from "three";
 import { P } from "./params.js";
 import { LAYOUT } from "./building.js";
+import { statusOf, areaText } from "../units-data.js";
 
 const { R, IN_N, IN_S, IN_W } = LAYOUT;
 const HALL = 1.8;                         // ancho del pasillo central
@@ -41,14 +42,6 @@ export function unitLayout(li) {
   return out;
 }
 
-// estado de ejemplo, fijo por id: solo para presentaciones (localhost o ?demo=1)
-function demoStatus(id) {
-  let h = 2166136261;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const r = ((h >>> 0) % 100) / 100;
-  return r < 0.55 ? "available" : r < 0.75 ? "reserved" : "sold";
-}
-
 const COLORS = { available: 0x2fb37a, reserved: 0xe0a53a, sold: 0x8a8f98, tbd: 0xd9d4c7 };
 
 /**
@@ -78,8 +71,8 @@ export function mountUnits(ctx) {
     }
     for (const u of unitLayout(li)) {
       const d = ctx.data[u.id] || {};
-      u.status = d.estado && d.estado !== "por-confirmar" ? d.estado : ctx.demo ? demoStatus(u.id) : "tbd";
-      u.area = d.area_m2 ?? null;
+      u.status = statusOf(u.id, d, ctx.demo);
+      u.data = d;
       u.beds = d.habitaciones ?? null;
       const [x0, z0, x1, z1] = u.rect, inset = 0.18, h = lv.h - 0.45;
       const geo = new THREE.BoxGeometry(x1 - x0 - inset * 2, h, z1 - z0 - inset * 2);
@@ -169,7 +162,7 @@ export function mountUnits(ctx) {
 
   function renderPanel() {
     panel.querySelector(".close").textContent = ctx.t().close;
-    panel.querySelector(".unit-card__note").textContent = T().note + (ctx.demo ? ` ${T().demoNote}` : "");
+    panel.querySelector(".unit-card__note").textContent = (ctx.real ? T().noteReal : T().note) + (ctx.demo ? ` ${T().demoNote}` : "");
     const grid = panel.querySelector(".unit-card__grid");
     grid.setAttribute("aria-label", T().pick);
     grid.replaceChildren(...units.filter((u) => u.li === li).map((u) => {
@@ -191,7 +184,7 @@ export function mountUnits(ctx) {
     panel.querySelector(".unit-card__dl").innerHTML = u ? [
       [T().f.type, u.corner ? T().corner : u.side === "pool" ? T().poolFront : T().standard],
       [T().f.view, sideName(u)],
-      [T().f.area, u.area ? `${u.area} m²` : tbd],
+      [T().f.area, areaText(u.data, ctx.lang()) || tbd],
       [T().f.beds, u.beds ?? tbd],
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("") : "";
     const view = panel.querySelector(".unit-card__view");
@@ -320,5 +313,12 @@ export function mountUnits(ctx) {
     if (u) select(u, false);
   });
 
-  return { enter, exit, render: () => { if (!bar.hidden) renderBar(); }, get active() { return active; }, units };
+  /** Abre el modo en una unidad concreta (?unit=205, desde la lista de residencias). */
+  function open(id) {
+    const u = units.find((x) => x.id === id);
+    enter();
+    if (u) { setLevel(u.li); select(u, true); }
+  }
+
+  return { enter, exit, open, render: () => { if (!bar.hidden) renderBar(); }, get active() { return active; }, units };
 }

@@ -21,6 +21,7 @@ import { P } from "./params.js";
 let UNITS = { active: false, render() {} };   // modo apartamentos; se monta al final, después de cargar units.json
 let bloom = null;     // brillo de las luces de noche (solo computador)
 import { mountUnits } from "./units.js";
+import { loadUnits } from "../units-data.js";
 
 // ---------- textos (los definitivos llegan con C-07)
 const T = {
@@ -43,6 +44,7 @@ const T = {
       f: { type: "Tipo", view: "Vista", area: "Área", beds: "Habitaciones" },
       corner: "Esquina con balcón envolvente", poolFront: "Frente al patio", standard: "Con balcón de vidrio",
       note: "Distribución ilustrativa: las unidades reales salen de las plantas del proyecto.",
+      noteReal: "Modelo ilustrativo. La disponibilidad y las áreas pueden cambiar sin previo aviso.",
       demoNote: "Disponibilidad de ejemplo para la presentación.",
     },
     build: "Obra", play: "▶ Ver la obra",
@@ -74,6 +76,7 @@ const T = {
       f: { type: "Type", view: "View", area: "Area", beds: "Bedrooms" },
       corner: "Corner with wraparound balcony", poolFront: "Facing the courtyard", standard: "With glass balcony",
       note: "Illustrative layout: the actual units come from the project floor plans.",
+      noteReal: "Illustrative model. Availability and areas are subject to change without notice.",
       demoNote: "Sample availability for the presentation.",
     },
     build: "Construction", play: "▶ Play build",
@@ -583,10 +586,11 @@ function clipMaterials(plane) {
 }
 const params = new URLSearchParams(location.search);
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const unitData = await fetch("units.json").then((r) => r.json()).then((j) => j.unidades).catch(() => ({}));
+// C-15: los datos reales solo se usan si la numeración del modelo ya se revisó con las plantas
+const unitData = await loadUnits("units.json");
 UNITS = mountUnits({
-  scene, camera, canvas, flyToPose, clipMaterials, t, data: unitData,
-  demo: LOCAL || params.get("demo") === "1",
+  scene, camera, canvas, flyToPose, clipMaterials, t, real: unitData.plan3d, data: unitData.plan3d ? unitData.units : {}, lang: () => lang,
+  demo: !unitData.confirmed && (LOCAL || params.get("demo") === "1"),
   onMode: (on) => {
     document.body.classList.toggle("is-units", on);
     unitsBtn.setAttribute("aria-pressed", String(on));
@@ -601,7 +605,7 @@ document.getElementById("mode").before(unitsBtn);
 applyText();
 if (params.get("mode") === "night") setMode(true);
 setStage(/^[0-4]$/.test(params.get("stage") || "") ? +params.get("stage") : 4, false);
-if (params.get("units") === "1") UNITS.enter();
+if (params.get("units") === "1") UNITS.open(params.get("unit"));
 if (params.get("view") in VIEWS) { const v = VIEWS[params.get("view")]; camera.position.set(...v.pos); controls.target.set(...v.target); setCurrent(params.get("view")); }
 requestAnimationFrame(() => document.getElementById("loading").classList.add("done"));
 loadShowroom().catch((e) => console.warn("[A-13] showroom sin GLB, queda el modelo paramétrico:", e.message));

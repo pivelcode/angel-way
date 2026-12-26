@@ -73,7 +73,7 @@ El PDF de Baena **no trae plantas ni número de unidades** (docs/01, «Vacíos y
 - Cada ala tiene un pasillo central: unidades hacia la calle o el exterior, y unidades hacia el patio.
 - Los cortes siguen los módulos de fachada (torre + par de ventanas + vano con balcón ≈ 11,7 m). Las esquinas son unidades con balcón envolvente y ojo de buey.
 
-Todo vive en `web/3d/units.json`: el id, el nivel, el polígono en planta, la orientación y el estado. Cuando lleguen las plantas, se cambia ese archivo y nada más.
+Todo vive en `web/3d/units.json`: el id, el nivel, el polígono en planta, la orientación y el estado. Desde C-15 ese archivo lo escribe `scripts/unidades.py`; qué hacer cuando lleguen las plantas está en docs/08.
 
 **Reglas de honestidad:**
 - La web siempre muestra «Distribución ilustrativa».

@@ -211,6 +211,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | A-13 | Showroom 3D: oclusión horneada en Blender y modo «Apartamentos» por piso con ficha y vista previa (docs/06) | Andrés | C-10 | 0 | En revisión; acabados de render (materiales, cielo, vegetación y gradación) listos; las unidades siguen como hipótesis hasta tener las plantas (C-02) |
 | S-01 | Contrato de datos | Ambos | — | — | Hecho (v0.2) |
 | C-14 | Modo presentación para pantalla grande (`?presentar`, docs/07) | Camilo | C-12 | 0 | En revisión; falta probarlo con control físico, televisor y pantalla táctil |
+| C-15 | Unidades y disponibilidad: plantilla de Excel, importador y sección «Residencias» (docs/08) | Camilo | C-01, C-02 | 0 | En revisión; la sección queda oculta hasta que el cliente confirme las unidades |
 | S-04 | Lanzamiento: dominio, indexación y analítica | Camilo | C-01, C-07, G2 | — | En curso: `scripts/lanzamiento.py revisar` lista lo que falta e `indexar si` abre /web/ en un paso (robots.txt, sitemap.xml, cabeceras y meta). Esperando los datos del cliente (enero); falta decidir dominio y analítica |
 
 ## Orden sugerido (días hábiles)

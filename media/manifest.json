@@ -879,6 +879,130 @@
     "seq.build3d": {
       "en": "Watch it built in 3D",
       "es": "Ver la obra en 3D"
+    },
+    "units.eyebrow": {
+      "en": "Residences",
+      "es": "Residencias"
+    },
+    "units.title": {
+      "en": "Choose your residence",
+      "es": "Elige tu residencia"
+    },
+    "units.unit": {
+      "en": "Unit",
+      "es": "Unidad"
+    },
+    "units.level": {
+      "en": "Level",
+      "es": "Nivel"
+    },
+    "units.type": {
+      "en": "Type",
+      "es": "Tipo"
+    },
+    "units.bedrooms": {
+      "en": "Bedrooms",
+      "es": "Habitaciones"
+    },
+    "units.bed1": {
+      "en": "bedroom",
+      "es": "habitación"
+    },
+    "units.beds": {
+      "en": "bedrooms",
+      "es": "habitaciones"
+    },
+    "units.studio": {
+      "en": "Studio",
+      "es": "Estudio"
+    },
+    "units.baths": {
+      "en": "Bathrooms",
+      "es": "Baños"
+    },
+    "units.area": {
+      "en": "Area",
+      "es": "Área"
+    },
+    "units.view": {
+      "en": "View",
+      "es": "Vista"
+    },
+    "units.price": {
+      "en": "Price",
+      "es": "Precio"
+    },
+    "units.state": {
+      "en": "Status",
+      "es": "Estado"
+    },
+    "units.all": {
+      "en": "All",
+      "es": "Todos"
+    },
+    "units.onlyFree": {
+      "en": "Available only",
+      "es": "Solo disponibles"
+    },
+    "units.none": {
+      "en": "No residences match these filters.",
+      "es": "Ninguna unidad cumple con estos filtros."
+    },
+    "units.see3d": {
+      "en": "View in 3D",
+      "es": "Ver en 3D"
+    },
+    "units.status.available": {
+      "en": "Available",
+      "es": "Disponible"
+    },
+    "units.status.reserved": {
+      "en": "Reserved",
+      "es": "Reservado"
+    },
+    "units.status.sold": {
+      "en": "Sold",
+      "es": "Vendido"
+    },
+    "units.status.tbd": {
+      "en": "To be confirmed",
+      "es": "Por confirmar"
+    },
+    "units.view.north": {
+      "en": "North exterior",
+      "es": "Exterior norte"
+    },
+    "units.view.south": {
+      "en": "South exterior",
+      "es": "Exterior sur"
+    },
+    "units.view.patio": {
+      "en": "Courtyard and pool",
+      "es": "Patio y piscina"
+    },
+    "units.view.pool": {
+      "en": "Facing the pool",
+      "es": "Frente a la piscina"
+    },
+    "units.view.street": {
+      "en": "Street",
+      "es": "Calle"
+    },
+    "units.note": {
+      "en": "Availability, areas and prices are subject to change without notice.",
+      "es": "La disponibilidad, las áreas y los precios pueden cambiar sin previo aviso."
+    },
+    "units.demo": {
+      "en": "Sample data for the presentation: the number of residences and their status are not real.",
+      "es": "Datos de ejemplo para la presentación: la cantidad de unidades y su estado no son reales."
+    },
+    "units.ask": {
+      "en": "On request",
+      "es": "Consultar"
+    },
+    "units.showAll": {
+      "en": "Show all",
+      "es": "Ver todas"
     }
   }
 }
