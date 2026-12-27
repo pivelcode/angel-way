@@ -213,6 +213,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-14 | Modo presentación para pantalla grande (`?presentar`, docs/07) | Camilo | C-12 | 0 | En revisión; falta probarlo con control físico, televisor y pantalla táctil |
 | C-15 | Unidades y disponibilidad: plantilla de Excel, importador y sección «Residencias» (docs/08) | Camilo | C-01, C-02 | 0 | En revisión; la sección queda oculta hasta que el cliente confirme las unidades |
 | C-16 | Ficha de cada apartamento: enlace para compartir y «Me interesa» con mensaje escrito (docs/08) | Camilo | C-15, C-07 | 0 | En revisión; se activa con las unidades y el canal de contacto del cliente |
+| C-17 | Folleto en PDF, español e inglés, con los textos y las unidades de la web (docs/09) | Camilo | C-15 | 0 | En revisión; las unidades y el contacto entran cuando el cliente los envíe |
 | S-04 | Lanzamiento: dominio, indexación y analítica | Camilo | C-01, C-07, G2 | — | En curso: `scripts/lanzamiento.py revisar` lista lo que falta e `indexar si` abre /web/ en un paso (robots.txt, sitemap.xml, cabeceras y meta). Esperando los datos del cliente (enero); falta decidir dominio y analítica |
 
 ## Orden sugerido (días hábiles)

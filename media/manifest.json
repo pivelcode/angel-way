@@ -1035,6 +1035,22 @@
     "units.msgDemo": {
       "en": "Example of the message sales would receive:",
       "es": "Ejemplo del mensaje que recibiría ventas:"
+    },
+    "book.title": {
+      "en": "Brochure",
+      "es": "Folleto"
+    },
+    "book.save": {
+      "en": "Save as PDF",
+      "es": "Guardar en PDF"
+    },
+    "book.asOf": {
+      "en": "Information as of",
+      "es": "Información al"
+    },
+    "book.msg": {
+      "en": "Hello, I'm interested in Angel Way Apartments. Could you send me more information?",
+      "es": "Hola, me interesa Angel Way Apartments. ¿Me pueden dar más información?"
     }
   }
 }

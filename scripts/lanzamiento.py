@@ -6,7 +6,7 @@ Uso:
   python3 scripts/lanzamiento.py indexar si       abre /web/ a los buscadores (se niega si hay bloqueos)
   python3 scripts/lanzamiento.py indexar no       vuelve a cerrarla (staging)
 
-Con la indexación abierta solo entra /web/; /web/recorrido/ y /web/3d/ quedan «noindex, follow»:
+Con la indexación abierta solo entra /web/; /web/recorrido/, /web/3d/ y /web/folleto/ quedan «noindex, follow»:
 se pueden compartir, pero no compiten con la portada en Google. robots.txt y sitemap.xml los arma
 scripts/build_site.sh leyendo el estado de web/index.html, así que el estado vive en un solo lugar.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "web/index.html"
-SUBPAGES = [ROOT / "web/recorrido/index.html", ROOT / "web/3d/index.html"]
+SUBPAGES = [ROOT / "web/recorrido/index.html", ROOT / "web/3d/index.html", ROOT / "web/folleto/index.html"]
 VERCEL = ROOT / "vercel.json"
 MANIFEST = ROOT / "media/manifest.json"
 BRIEF = ROOT / "docs/04-brief-cliente.md"
@@ -118,7 +118,7 @@ def main(argv):
         for p in SUBPAGES:
             set_robots(p, OPEN_SUB if open_ else CLOSED)
         set_vercel(open_)
-        print(f"Indexación {'abierta' if open_ else 'cerrada'}: web/index.html, recorrido, 3d y vercel.json. "
+        print(f"Indexación {'abierta' if open_ else 'cerrada'}: web/index.html, recorrido, 3d, folleto y vercel.json. "
               "Corre scripts/build_site.sh para ver robots.txt y sitemap.xml.")
         return 0
     print(__doc__.strip())
