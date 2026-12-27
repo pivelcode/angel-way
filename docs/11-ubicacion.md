@@ -27,4 +27,11 @@ La hoja «Proyecto» tiene la pregunta «Ciudad que muestra la web» con su colu
 
 ## Pendiente
 - Que el cliente confirme que se puede publicar la ciudad (pregunta del guion, `docs/plantillas/presentacion-cliente.md`).
-- Verlo en el navegador de escritorio y en el celular: se escribió sin navegador.
+- Verlo en el navegador: se escribió sin navegador. Con `scripts/serve.sh`, revisar:
+  1. Portada: «Orlando, Florida» con su punto de latón encima de la frase, en escritorio, tableta (900–1100 px) y celular.
+  2. Después de la galería, «07 Ubicación»: el título entra letra por letra, Florida se dibuja, se rellena y el punto de Orlando late con la etiqueta a su izquierda.
+  3. El menú y el pie tienen el enlace «Ubicación», y la barra dice «Ubicación» al pasar por el capítulo.
+  4. En inglés (botón EN): «Location» y las coordenadas en formato inglés.
+  5. Con `?presentar`, el capítulo es una parada más.
+  6. Con `location.city` en `PENDIENTE` en `media/manifest.local.json`: no queda rastro en la portada, el menú, el pie ni la página.
+  7. Con «reducir movimiento» del sistema: el mapa aparece completo y el punto no late.
