@@ -65,6 +65,16 @@ def review():
         msg = f"docs/04 línea {n}: {label}"
         (blocks if "(obligatorio)" in line else notes).append(msg)
 
+    # C-21 · la ciudad va en dos lugares: el manifiesto (la web la oculta si está PENDIENTE) y la cabecera fija de
+    # web/index.html (descripción, vista previa al compartir y datos para buscadores), que no se oculta sola
+    city = copy.get("location.city", {}).get("es", "")
+    head = INDEX.read_text(encoding="utf-8").split("</head>")[0]
+    town = city.split(",")[0].strip()
+    if pending(city) and "addressLocality" in head:
+        blocks.append("web/index.html: la cabecera nombra la ciudad, pero location.city está PENDIENTE; quitarla de la descripción y del JSON-LD")
+    elif town and not pending(city) and town not in head:
+        notes.append(f"web/index.html: la cabecera no nombra {town}; agregarla a la descripción y al JSON-LD")
+
     if not json.loads(UNITS.read_text(encoding="utf-8")).get("confirmado"):
         notes.append("unidades sin confirmar: la web oculta «Residencias» (scripts/unidades.py, docs/08)")
 

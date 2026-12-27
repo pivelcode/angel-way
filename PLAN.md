@@ -217,7 +217,7 @@ Ojo con el calendario: G1 depende del cliente. Del 24 al 26 de diciembre y del 3
 | C-18 | Códigos QR en la pantalla de sala y el folleto (docs/07) | Camilo | C-14, C-16, C-17 | 0 | En revisión; falta escanearlos con celulares desde un televisor |
 | C-19 | Velocidad de carga y contraste en el celular (docs/qa/navegador.md) | Camilo | C-13 | 0 | En revisión; falta medir en celulares de verdad (C-06) |
 | C-20 | Un solo Excel para los datos del cliente y comando que carga el contacto (docs/10) | Camilo | C-01, C-15 | 0 | En revisión; falta enviárselo a Eduardo |
-| C-21 | Capítulo «Ubicación»: Orlando, Florida en la portada, un mapa de Florida con la ciudad marcada, el folleto y los datos para buscadores. Se oculta solo si `location.city` vuelve a `PENDIENTE` | Camilo | C-01 | 0 | En revisión; falta que el cliente confirme que se puede publicar la ciudad (la dirección sigue sin publicarse) |
+| C-21 | Capítulo «Ubicación»: Orlando, Florida en la portada, un mapa de Florida con la ciudad marcada, el folleto y los datos para buscadores. Se oculta solo si `location.city` vuelve a `PENDIENTE` | Camilo | C-01 | 0 | En revisión; falta que el cliente confirme que se puede publicar la ciudad (la dirección sigue sin publicarse). El Excel pregunta la ciudad y `scripts/cliente.py` la escribe u oculta (docs/11) |
 | S-04 | Lanzamiento: dominio, indexación y analítica | Camilo | C-01, C-07, G2 | — | En curso: `scripts/lanzamiento.py revisar` lista lo que falta e `indexar si` abre /web/ en un paso (robots.txt, sitemap.xml, cabeceras y meta). Esperando los datos del cliente (enero); falta decidir dominio y analítica |
 
 ## Orden sugerido (días hábiles)

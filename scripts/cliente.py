@@ -42,7 +42,9 @@ QUESTIONS = [
     ("fecha", "Fecha de lanzamiento", True),
     ("legal", "Texto legal obligatorio", False),
     ("logo", "¿Hay logotipo del proyecto o de la empresa?", False),
+    ("ciudad", "Ciudad que muestra la web", False),
 ]
+NEWER = {"ciudad"}                                            # preguntas que no traen las copias viejas del Excel (C-21)
 OFF = {"es": "PENDIENTE", "en": "PENDING"}                    # así la web oculta el dato
 PRIVATE = {"whatsapp", "telefono", "correo", "direccion"}   # no se muestran si no se pueden publicar
 
@@ -70,9 +72,9 @@ def parse(path):
         if value:
             answers[k] = value
             public[k] = allow in YES
-            if k in PRIVATE | {"horario", "horario_en"} and allow not in YES | NO:
+            if k in PRIVATE | {"horario", "horario_en", "ciudad"} and allow not in YES | NO:
                 notes.append(f"fila {line}: falta decir si se publica «{r[0]}»; por ahora no se publica")
-    gone = [q for k, q, _ in QUESTIONS if k not in seen]
+    gone = [q for k, q, _ in QUESTIONS if k not in seen and k not in NEWER]
     if gone:
         errors.append(f"faltan preguntas en la hoja (¿se borraron?): {'; '.join(gone)}")
     for k in ("whatsapp", "telefono"):
@@ -117,6 +119,20 @@ def contact(answers, public, errors, notes):
     return out
 
 
+def place(answers, public, notes):
+    """C-21 · la ciudad del capítulo «Ubicación»: con «Publicar = Sí» se escribe; si no, la web la oculta. Sin respuesta, no se toca."""
+    city = answers.get("ciudad", "").strip()
+    if not city:
+        return {}
+    if len(city) > 60 or re.search(r"\d", city):
+        notes.append("ciudad: escribe solo la ciudad y el estado (por ejemplo «Orlando, Florida»), sin dirección ni números")
+        return {}
+    if not public.get("ciudad"):
+        notes.append("la ciudad no tiene permiso de publicar: la web oculta el capítulo «Ubicación»")
+        return {"location.city": dict(OFF)}
+    return {"location.city": {"es": city, "en": city}}
+
+
 def main(argv):
     if len(argv) != 3 or argv[1] not in ("revisar", "importar"):
         print(__doc__.strip())
@@ -129,6 +145,7 @@ def main(argv):
     except (zipfile.BadZipFile, KeyError, ET.ParseError):
         sys.exit(f"{path.name}: no parece un Excel .xlsx válido (si es .xls, guárdalo como .xlsx)")
     copy = contact(answers, public, errors, notes)
+    where = place(answers, public, notes)
     # lo que la web ya dice y el cliente niega
     for k, key, what in (("rapido", "foot.reply", "«Respuesta en menos de 24 horas»"), ("cita", "foot.sales", "«Con cita previa»"),
                          ("nombre", "hero.title", "el nombre «Angel Way Apartments»")):
@@ -147,14 +164,22 @@ def main(argv):
         print("No escribí nada: corrige el Excel y vuelve a correrlo.")
         return 1
     if argv[1] == "importar":
-        if not copy:
+        if not copy and not where:
             print("No escribí nada: falta elegir el canal principal de ventas.")
             return 1
         m = json.loads(MANIFEST.read_text(encoding="utf-8"))
         m["copy"].update(copy)
+        m["copy"].update(where)
         MANIFEST.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        state = "retirado" if copy["contact.href"] == OFF else "escrito"
-        print(f"Contacto {state} en media/manifest.json. Lo demás se pasa a mano a docs/04, sin teléfonos ni correos.")
+        if copy:
+            state = "retirado" if copy["contact.href"] == OFF else "escrito"
+            print(f"Contacto {state} en media/manifest.json. Lo demás se pasa a mano a docs/04, sin teléfonos ni correos.")
+        else:
+            print("Falta elegir el canal principal de ventas: el contacto no cambió.")
+        if where:
+            shown = where["location.city"] != OFF
+            print(f"Ciudad {'escrita' if shown else 'oculta'} en media/manifest.json (capítulo «Ubicación»). "
+                  "Si cambió, revisa también la descripción de web/index.html (scripts/lanzamiento.py revisar lo avisa).")
     return 0
 
 

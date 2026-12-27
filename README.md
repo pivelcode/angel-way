@@ -14,6 +14,7 @@ Proyecto de NORVIK TECH. Arquitectura: Baena Architecture.
 | Brief del cliente (lo llena Camilo) | [docs/04-brief-cliente.md](docs/04-brief-cliente.md) |
 | Contrato de datos | [docs/contratos/](docs/contratos/) y [media/manifest.json](media/manifest.json) |
 | Recorrido del exterior | [docs/05-modelo-3d.md](docs/05-modelo-3d.md) · `web/recorrido/` (la maqueta `web/3d/` queda fuera de la navegación) |
+| Ubicación en la web (Orlando, Florida) | [docs/11-ubicacion.md](docs/11-ubicacion.md) |
 | Reglas para Claude | [CLAUDE.md](CLAUDE.md) |
 
 ## Estructura
