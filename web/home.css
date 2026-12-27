@@ -731,3 +731,7 @@ html.is-reduced .loc__pulse { animation: none; }
 }
 @media (max-width: 560px) { .amen__list { grid-template-columns: 1fr; } }
 html.is-reduced .amen__item::before, html.is-reduced .amen__item > span, html.is-reduced .amen__item > strong, html.is-reduced .amen__note { opacity: 1; transform: none; transition: none; }
+
+/* Teclado: los datos del proyecto reciben foco con Tab y no tenían marca visible (outline: none en .fact) */
+.fact:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
+.fact:focus-visible .fact__v { color: var(--ink); transform: translateX(6px); }
