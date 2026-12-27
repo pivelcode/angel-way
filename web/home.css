@@ -674,7 +674,7 @@ html.is-reduced .hero__scroll i::after { animation: none; }
 @media (max-width: 1100px) { .hero__media::before { background: radial-gradient(80% 40% at 30% 92%, rgba(7, 10, 16, .55), rgba(7, 10, 16, 0) 100%); } }
 
 /* C-21 · Ubicación: la ciudad, sus coordenadas y Florida dibujada con una línea; el punto de Orlando late en latón */
-.hero__where { margin: 0 0 -6px; font: 400 11px/1.4 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: rgba(242, 237, 228, .78); text-shadow: 0 1px 16px rgba(5, 7, 11, .6); }
+.hero__where { grid-column: 1 / -1; margin: 0 0 -6px; font: 400 11px/1.4 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: rgba(242, 237, 228, .78); text-shadow: 0 1px 16px rgba(5, 7, 11, .6); }
 .hero__where::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
 .loc[hidden], .hero__where[hidden], .foot__nav a[hidden] { display: none !important; }
 .loc { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: center; padding: clamp(120px, 20vh, 220px) var(--gap); background: var(--paper); color: var(--ink); overflow: hidden; }
