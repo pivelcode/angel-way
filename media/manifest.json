@@ -1051,6 +1051,14 @@
     "book.msg": {
       "en": "Hello, I'm interested in Angel Way Apartments. Could you send me more information?",
       "es": "Hola, me interesa Angel Way Apartments. ¿Me pueden dar más información?"
+    },
+    "qr.unit": {
+      "en": "Scan to open this apartment on your phone",
+      "es": "Escanea para abrir este apartamento en tu celular"
+    },
+    "qr.site": {
+      "en": "Scan to see the project on your phone",
+      "es": "Escanea para ver el proyecto en tu celular"
     }
   }
 }

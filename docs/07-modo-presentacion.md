@@ -19,6 +19,13 @@ La misma web, manejada por paradas, para mostrarla en una pantalla grande. Solo 
 
 Un control de diapositivas que mande AvPág y RePág sirve sin configurar nada. Al mover el ratón o tocar la pantalla aparecen los botones; se van a los 3,5 s. Un toque detiene el automático.
 
+## Códigos QR (C-18)
+Solo en `?presentar=auto`:
+- **Recorrido automático:** en la obra, el vuelo y el contacto sale abajo a la derecha un código que abre la web en el celular. Se va al tocar la pantalla, y no sale donde taparía textos o botones.
+- **Ficha de un apartamento:** en vez de botones muestra un código que abre esa misma ficha en el celular, con «Me interesa». Un apartamento vendido no lo lleva.
+
+El folleto (docs/09) lleva el de la web en la última página. Los códigos los hace `web/qr.js` en el navegador, sin servicios externos, y no cuentan quién los escanea. Llevan la dirección del `canonical` de cada página: **si cambia el dominio**, se cambia en `web/index.html` y `web/folleto/index.html`, y hay que volver a sacar los PDF. Lo impreso con la dirección vieja solo sirve mientras esa dirección siga abierta.
+
 ## Cómo funciona
 - `web/present.js` y `web/present.css` tienen todo el modo; `web/app.js` solo le pasa la lista de paradas.
 - Las paradas salen del manifiesto: capítulos, etapas de la obra y paradas del vuelo. Un capítulo más alto que la pantalla se reparte en varias.

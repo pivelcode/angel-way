@@ -10,6 +10,7 @@ También se puede desde el navegador: `/web/folleto/?lang=es`, botón «Guardar 
 ## Qué cambia solo
 - **Residencias:** aparecen cuando `web/3d/units.json` está confirmado (docs/08), 18 por página y con la fecha en que se hizo el PDF. Los datos de ejemplo nunca salen.
 - **Contacto:** la última página usa `contact.href`, `contact.email` y `contact.hours` del manifiesto. Mientras digan `PENDIENTE` solo sale la dirección de la web.
+- **Código QR (C-18):** en la última página, abre la web en el celular.
 - **Contacto de la presentación:** el folleto no lee `media/manifest.local.json`, porque un PDF circula.
 
 Un PDF enviado no se actualiza: cada vez que cambien precios o estados, hay que volver a sacarlo.
