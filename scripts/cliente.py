@@ -43,8 +43,14 @@ QUESTIONS = [
     ("legal", "Texto legal obligatorio", False),
     ("logo", "¿Hay logotipo del proyecto o de la empresa?", False),
     ("ciudad", "Ciudad que muestra la web", False),
+    ("amen_gimnasio", "¿Hay gimnasio?", False),
+    ("amen_parqueadero", "¿Hay parqueadero?", False),
+    ("amen_mascotas", "¿Se aceptan mascotas?", False),
+    ("amen_carga", "¿Hay carga para carros eléctricos?", False),
+    ("amen_paquetes", "¿Hay lockers para paquetes?", False),
+    ("amen_acceso", "¿Hay acceso controlado?", False),
 ]
-NEWER = {"ciudad"}                                            # preguntas que no traen las copias viejas del Excel (C-21)
+NEWER = {"ciudad", "amen_gimnasio", "amen_parqueadero", "amen_mascotas", "amen_carga", "amen_paquetes", "amen_acceso"}                                            # preguntas que no traen las copias viejas del Excel (C-21)
 OFF = {"es": "PENDIENTE", "en": "PENDING"}                    # así la web oculta el dato
 PRIVATE = {"whatsapp", "telefono", "correo", "direccion"}   # no se muestran si no se pueden publicar
 
@@ -82,9 +88,9 @@ def parse(path):
             errors.append(f"{k}: escribe el número completo con + y el indicativo del país, por ejemplo +1 407 555 0100")
     if "correo" in answers and not re.fullmatch(r"[^@\s,;<>?&]+@[^@\s,;<>?&]+\.[A-Za-z]{2,}", answers["correo"]):
         errors.append("correo: no parece un correo válido")
-    for k in ("rapido", "cita", "nombre"):
+    for k in ("rapido", "cita", "nombre") + tuple(k for k in answers if k.startswith("amen_")):
         if k in answers and norm(answers[k]) not in YES | NO:
-            errors.append(f"{k}: responde Sí o No")
+            errors.append(f"{dict((a, q) for a, q, _ in QUESTIONS)[k] if k.startswith('amen_') else k}: responde Sí o No")
     return answers, public, errors, notes
 
 
@@ -133,6 +139,21 @@ def place(answers, public, notes):
     return {"location.city": {"es": city, "en": city}}
 
 
+def amenities(answers, current):
+    """C-22 · Sí quita el prefijo PENDIENTE del nombre de la amenidad (la web la muestra); No lo pone (la oculta)."""
+    out = {}
+    for k, v in answers.items():
+        if not k.startswith("amen_") or norm(v) not in YES | NO:
+            continue
+        key = f"amen.{k[5:]}.n"
+        names = current.get(key)
+        if not names:
+            continue
+        bare = {lang: re.sub(r"^(PENDIENTE|PENDING):\s*", "", t) for lang, t in names.items()}
+        out[key] = bare if norm(v) in YES else {lang: f"{OFF[lang]}: {t}" for lang, t in bare.items()}
+    return {k: v for k, v in out.items() if v != current.get(k)}
+
+
 def main(argv):
     if len(argv) != 3 or argv[1] not in ("revisar", "importar"):
         print(__doc__.strip())
@@ -146,6 +167,7 @@ def main(argv):
         sys.exit(f"{path.name}: no parece un Excel .xlsx válido (si es .xls, guárdalo como .xlsx)")
     copy = contact(answers, public, errors, notes)
     where = place(answers, public, notes)
+    where.update(amenities(answers, json.loads(MANIFEST.read_text(encoding="utf-8"))["copy"]))
     # lo que la web ya dice y el cliente niega
     for k, key, what in (("rapido", "foot.reply", "«Respuesta en menos de 24 horas»"), ("cita", "foot.sales", "«Con cita previa»"),
                          ("nombre", "hero.title", "el nombre «Angel Way Apartments»")):
@@ -176,10 +198,13 @@ def main(argv):
             print(f"Contacto {state} en media/manifest.json. Lo demás se pasa a mano a docs/04, sin teléfonos ni correos.")
         else:
             print("Falta elegir el canal principal de ventas: el contacto no cambió.")
-        if where:
+        if "location.city" in where:
             shown = where["location.city"] != OFF
             print(f"Ciudad {'escrita' if shown else 'oculta'} en media/manifest.json (capítulo «Ubicación»). "
                   "Si cambió, revisa también la descripción de web/index.html (scripts/lanzamiento.py revisar lo avisa).")
+        changed = [k.split(".")[1] for k in where if k.startswith("amen.")]
+        if changed:
+            print(f"Amenidades actualizadas en media/manifest.json: {', '.join(changed)} (docs/12).")
     return 0
 
 

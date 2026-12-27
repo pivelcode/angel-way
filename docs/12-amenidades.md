@@ -23,7 +23,7 @@ Cada amenidad es `amen.<id>.n` (nombre) y, si tiene, `amen.<id>.d` (una frase) e
 
 El orden de la lista está en `AMENITIES` de `web/app.js`; una amenidad nueva se agrega ahí y en el manifiesto. Si ninguna está confirmada, el capítulo, su enlace del menú y el del pie desaparecen.
 
-El Excel del cliente ya pregunta «Amenidades confirmadas» (texto libre): esas respuestas se pasan a mano a estas claves. `scripts/lanzamiento.py revisar` lista en un solo aviso las que siguen sin confirmar.
+El Excel del cliente pregunta las seis pendientes con Sí o No (hoja «Proyecto», sección «Amenidades»). `scripts/cliente.py importar` quita el prefijo con Sí y lo pone con No; si está vacía, no la toca. Lo que escriban en «Amenidades confirmadas» (texto libre) se pasa a mano. `scripts/lanzamiento.py revisar` lista en un solo aviso las que siguen sin confirmar.
 
 ## Pendiente
 - El folleto (docs/09) no lista las amenidades: sus páginas tienen medidas fijas y hay que verlo impreso antes de sumar una.

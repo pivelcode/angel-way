@@ -5,7 +5,7 @@ Todo lo que falta de Eduardo va en **un solo archivo**: `docs/plantillas/datos-a
 ## Cuando lo devuelva
 1. Guardarlo como `datos-cliente/angel-way.xlsx`. Esa carpeta no se sube a git.
 2. `python3 scripts/cliente.py revisar datos-cliente/angel-way.xlsx`: qué respondió, qué falta para lanzar y qué está mal.
-3. `python3 scripts/cliente.py importar datos-cliente/angel-way.xlsx`: pone el contacto en `media/manifest.json`. La sección, el menú, «Me interesa» y el folleto lo toman de ahí También escribe u oculta la ciudad del capítulo «Ubicación» según su «Publicar» (docs/11).
+3. `python3 scripts/cliente.py importar datos-cliente/angel-way.xlsx`: pone el contacto en `media/manifest.json`. La sección, el menú, «Me interesa» y el folleto lo toman de ahí También escribe u oculta la ciudad del capítulo «Ubicación» según su «Publicar» (docs/11). Y muestra u oculta las seis amenidades de Sí o No (docs/12).
 4. `python3 scripts/unidades.py revisar` e `importar` con el mismo archivo (docs/08).
 5. Pasar a mano a `docs/04-brief-cliente.md` lo demás: empresa, público, amenidades, dominio, fecha. **Sin teléfonos, correos ni la dirección si no es pública.**
 6. `python3 scripts/lanzamiento.py revisar`, volver a sacar el folleto (docs/09) y mirar la web en local.
