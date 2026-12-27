@@ -2,13 +2,13 @@
 """Unidades (C-15): pasa el Excel que llena el cliente a web/3d/units.json, con revisión previa.
 
 Uso:
-  python3 scripts/unidades.py revisar  datos-cliente/unidades.xlsx     dice qué falta o está mal; no escribe
-  python3 scripts/unidades.py importar datos-cliente/unidades.xlsx     escribe units.json si no hay errores
+  python3 scripts/unidades.py revisar  datos-cliente/angel-way.xlsx     dice qué falta o está mal; no escribe
+  python3 scripts/unidades.py importar datos-cliente/angel-way.xlsx     escribe units.json si no hay errores
   python3 scripts/unidades.py vaciar                                   vuelve a «por confirmar» y oculta la sección
   opción --plano-3d-confirmado: la numeración del 3D ya se revisó contra las plantas de Baena;
          sin ella, el 3D no usa estos datos (podría pintar «vendido» el apartamento que no es)
 
-Acepta .xlsx y .csv, sin instalar nada. La plantilla está en docs/plantillas/unidades.xlsx.
+Acepta .xlsx y .csv, sin instalar nada. La plantilla está en docs/plantillas/datos-angel-way.xlsx, hoja «Unidades».
 units.json es público: los precios sin «Publicar precio = sí» y las columnas que no conoce no se copian.
 """
 import csv
@@ -41,8 +41,21 @@ def norm(s):
     return re.sub(r"\s+", " ", re.sub(r"[*?()]", " ", s)).strip()
 
 
-def read_xlsx(path):
-    """Primera hoja como lista de filas; los números llegan como float y el resto como texto."""
+def sheet_part(z, name):
+    """Archivo interno de la hoja con ese nombre (aunque la hayan movido), o None si no está."""
+    main = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+    for sh in ET.fromstring(z.read("xl/workbook.xml")).iter(main + "sheet"):
+        if norm(sh.get("name")) == norm(name):
+            target = rels[sh.get(rid)]
+            return target.lstrip("/") if target.startswith("/") else "xl/" + target
+    return None
+
+
+def read_xlsx(path, name="Unidades", only=False):
+    """Hoja como lista de filas; los números llegan como float y el resto como texto.
+    Si no hay una hoja con ese nombre usa la primera, o devuelve None con only=True."""
     ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
     with zipfile.ZipFile(path) as z:
         shared = []
@@ -50,7 +63,10 @@ def read_xlsx(path):
             for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
                 # sin las guías fonéticas (rPh), que no son parte del texto
                 shared.append("".join(t.text or "" for t in si.findall("m:t", ns) + si.findall("m:r/m:t", ns)))
-        sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+        part = sheet_part(z, name)
+        if not part and only:
+            return None
+        sheet = ET.fromstring(z.read(part or "xl/worksheets/sheet1.xml"))
     rows = []
     for row in sheet.iterfind(".//m:row", ns):
         cells = {}
