@@ -10,6 +10,7 @@ Para la reunión con el cliente hay un guion con estas preguntas en `docs/planti
 - Nombre comercial **(obligatorio):** Angel Way Apartments, según el PDF de Baena. Falta que el cliente lo confirme.
 - Desarrollador o promotor (empresa) **(obligatorio):** Inversiones Palmaria (Colombia), de Eduardo Miranda. PENDIENTE: la empresa que figura en EE. UU. (Camilo, 2026-12-14).
 - Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar: Orlando, Florida (lo dijo el cliente). PENDIENTE: si se publica la dirección.
+  - C-21 (2026-12-27): la web muestra «Orlando, Florida» en la portada, en el capítulo «Ubicación» (mapa ilustrativo que marca la ciudad, no el lote), en el folleto y en los datos para buscadores. Antes de unirlo hay que confirmar con el cliente que se puede publicar la ciudad. Si no, `location.city` vuelve a `PENDIENTE` en `media/manifest.json` y todo eso se oculta solo.
 - Mercado y público (quién compra o arrienda: familias, retirados, inversionistas, renta…) **(obligatorio):**
 - ¿Venta o arriendo?
 - Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.): PENDIENTE. El showroom 3D (A-13) muestra una distribución ilustrativa de 48 unidades (24 por nivel en los niveles 2 y 3) que sale de la fachada. Hacen falta las plantas reales (C-02) y, por unidad, el estado (disponible, reservado o vendido), el área y las habitaciones, que el cliente llena en `docs/plantillas/datos-angel-way.xlsx` (docs/08) (Andrés, 2026-12-15).

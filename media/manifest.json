@@ -1059,6 +1059,34 @@
     "qr.site": {
       "en": "Scan to see the project on your phone",
       "es": "Escanea para ver el proyecto en tu celular"
+    },
+    "nav.location": {
+      "es": "Ubicación",
+      "en": "Location"
+    },
+    "location.eyebrow": {
+      "es": "Ubicación",
+      "en": "Location"
+    },
+    "location.city": {
+      "es": "Orlando, Florida",
+      "en": "Orlando, Florida"
+    },
+    "location.coords": {
+      "es": "28,54° N · 81,38° O",
+      "en": "28.54° N · 81.38° W"
+    },
+    "location.body": {
+      "es": "En la Florida central: un patio con piscina bajo el sol de Orlando.",
+      "en": "In Central Florida: a courtyard and pool under the Orlando sun."
+    },
+    "location.map": {
+      "es": "Mapa ilustrativo de Florida con Orlando marcado",
+      "en": "Illustrative map of Florida with Orlando marked"
+    },
+    "location.note": {
+      "es": "Se marca la ciudad, no el lote. Mapa ilustrativo.",
+      "en": "The city is marked, not the site. Illustrative map."
     }
   }
 }

@@ -30,7 +30,7 @@ const stage = (id) => esc(m.stages.find((s) => s.id === id).label[lang]);
 const [first, ...rest] = copy('hero.title').split(' ').reverse();
 const pages = [
   page('cover p--dark', `${img('c2/noche.webp', 1920)}<div class="shade"></div>
-    <h1>${esc(rest.reverse().join(' '))} <em>${esc(first)}</em></h1><p class="lead">${c('hero.lead')}</p>${foot}`),
+    <h1>${esc(rest.reverse().join(' '))} <em>${esc(first)}</em></h1><p class="lead">${c('hero.lead')}</p>${real('location.city') ? `<p class="where">${esc(real('location.city'))}</p>` : ''}${foot}`),
 
   page('proj', `<div class="fig">${img('galeria/calle-manana.webp', 2200, copy('gallery.calle-manana'))}</div>
     <div class="txt"><p>${c('manifesto.text')}</p></div>

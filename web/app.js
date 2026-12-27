@@ -40,6 +40,7 @@ if (hasUnits) {
 // así el sitio publicado no pide un archivo que no tiene.
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let hasContact = false;
+let hasLocation = false;
 if (LOCAL) try {
   const local = await fetch(ROOT + 'media/manifest.local.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
   if (local?.copy) Object.assign(m.copy, local.copy);
@@ -123,6 +124,11 @@ function applyCopy() {
   $('.menu__foot p').hidden = $('.foot__col--sales').hidden = !hours;
   $('.menu__foot').hidden = !mail && !hours;
   $('.foot__grid').classList.toggle('is-short', !mail && !hours);
+  // C-21 · ubicación: el capítulo, sus enlaces y la línea de la portada salen solo con la ciudad confirmada
+  hasLocation = !isPending(copy('location.city')) && !!copy('location.city');
+  document.querySelectorAll('#ubicacion, a[href="#ubicacion"], [data-if-real]').forEach((el) => {
+    el.hidden = el.matches('[data-if-real]') ? !hasLocation || isPending(copy(el.dataset.copy)) : !hasLocation;
+  });
 
   renderHeroTitle();
   renderManifesto();
@@ -426,13 +432,14 @@ const ALL_CHAPTERS = [
   { id: 'recorrido', key: 'tour.tag' },
   { id: 'detalles', key: 'details.eyebrow' },
   { id: 'galeria', key: 'gallery.eyebrow' },
+  { id: 'ubicacion', key: 'location.eyebrow' },
   { id: 'residencias', key: 'units.eyebrow' },
   { id: 'contacto', key: 'nav.contact' },
 ].map((c) => ({ ...c, el: document.getElementById(c.id) }));
 let CHAPTERS = ALL_CHAPTERS;
 let chapNow = 0, stopNow = null;
 function renderChapters() {
-  CHAPTERS = ALL_CHAPTERS.filter((c) => (c.id === 'contacto' ? hasContact : c.id === 'residencias' ? hasUnits : true));
+  CHAPTERS = ALL_CHAPTERS.filter((c) => (c.id === 'contacto' ? hasContact : c.id === 'residencias' ? hasUnits : c.id === 'ubicacion' ? hasLocation : true));
   chapNow = Math.min(chapNow, CHAPTERS.length - 1);
   if (!hasContact) $('#contacto .eyebrow .chap')?.remove();
   CHAPTERS.forEach((c, i) => {
