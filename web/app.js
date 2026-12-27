@@ -20,7 +20,9 @@ const pad = (n) => String(n).padStart(2, '0');
 const touch = document.documentElement.classList.contains('is-touch');
 
 const [m, unitData] = await Promise.all([
-  fetch(ROOT + 'media/manifest.json').then((r) => r.json()),
+  // ?v=2 (igual que el preload de index.html) salta la copia de 7 días que dejó la caché anterior;
+  // desde entonces el manifiesto se revalida en cada visita (vercel.json)
+  fetch(ROOT + 'media/manifest.json?v=2').then((r) => r.json()),
   loadUnits('3d/units.json'),
 ]);
 // C-15 · residencias: con datos confirmados por el cliente, o con ?demo=1 (ejemplo rotulado) mientras llegan
