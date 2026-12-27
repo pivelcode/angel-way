@@ -38,9 +38,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="../media/manifest.json?v=2" as="fetch" crossorigin>
   <link rel="preload" href="../media/c2/noche.webp" as="image">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Inter+Tight:wght@300;400;500&amp;family=Montserrat:wght@300&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="flight.css">
+  <!-- lo que app.js importa: así baja a la vez y no en fila (C-19) -->
+  <link rel="modulepreload" href="motion.js">
+  <link rel="modulepreload" href="sequence.js">
+  <link rel="modulepreload" href="frames.js">
+  <link rel="modulepreload" href="flight.js">
+  <link rel="modulepreload" href="lens.js">
+  <link rel="modulepreload" href="pins.js">
+  <link rel="modulepreload" href="units-data.js">
   <script>
     // la pantalla de carga solo en la primera visita de la sesión; después la portada entra sin pantalla
     // (la clase va antes del primer pintado, así no hay parpadeo de la pantalla de carga)

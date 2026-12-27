@@ -79,7 +79,7 @@
 /* barra: capítulo actual y, dentro del recorrido, la parada */
 
 /* número de capítulo delante de cada eyebrow */
-.chap { margin-right: 14px; font-variant-numeric: tabular-nums; opacity: .55; }
+.chap { margin-right: 14px; font-variant-numeric: tabular-nums; }
 .chap::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: currentColor; opacity: .7; }
 .chap:empty { display: none; }
 
