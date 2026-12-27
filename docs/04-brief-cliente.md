@@ -2,6 +2,8 @@
 
 Los campos con **(obligatorio)** bloquean la puerta G0. Lo que no se sepa se deja como `PENDIENTE: <a quién se le preguntó y cuándo>`. No guardes aquí teléfonos, correos ni documentos personales del cliente.
 
+Casi todas estas preguntas van en la hoja «Proyecto» de `docs/plantillas/datos-angel-way.xlsx`, que llena el cliente (docs/10).
+
 Para la reunión con el cliente hay un guion con estas preguntas en `docs/plantillas/presentacion-cliente.md`.
 
 ## Proyecto
@@ -10,7 +12,7 @@ Para la reunión con el cliente hay un guion con estas preguntas en `docs/planti
 - Ubicación exacta: ciudad y estado **(obligatorio)**; dirección o coordenadas si se pueden publicar: Orlando, Florida (lo dijo el cliente). PENDIENTE: si se publica la dirección.
 - Mercado y público (quién compra o arrienda: familias, retirados, inversionistas, renta…) **(obligatorio):**
 - ¿Venta o arriendo?
-- Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.): PENDIENTE. El showroom 3D (A-13) muestra una distribución ilustrativa de 48 unidades (24 por nivel en los niveles 2 y 3) que sale de la fachada. Hacen falta las plantas reales (C-02) y, por unidad, el estado (disponible, reservado o vendido), el área y las habitaciones, que el cliente llena en `docs/plantillas/unidades.xlsx` (docs/08) (Andrés, 2026-12-15).
+- Número de unidades y tipos (por ejemplo, 24 × 1 hab., 18 × 2 hab.): PENDIENTE. El showroom 3D (A-13) muestra una distribución ilustrativa de 48 unidades (24 por nivel en los niveles 2 y 3) que sale de la fachada. Hacen falta las plantas reales (C-02) y, por unidad, el estado (disponible, reservado o vendido), el área y las habitaciones, que el cliente llena en `docs/plantillas/datos-angel-way.xlsx` (docs/08) (Andrés, 2026-12-15).
 - Amenidades confirmadas (piscina, cabana, gimnasio, parqueadero, etc.) **(obligatorio):** en los planos salen piscina, cabana de baños, lobby y patio. PENDIENTE: que el cliente confirme y diga si hay más.
 - Fecha de lanzamiento o de la presentación **(obligatorio):**
 

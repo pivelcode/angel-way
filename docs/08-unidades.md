@@ -1,12 +1,12 @@
 # Unidades y disponibilidad (C-15)
 
-Lo que Eduardo llena en un Excel sale en la web como la sección **Residencias**: conteo por estado, filtros por nivel y habitaciones, y una fila por apartamento. Mientras no haya datos confirmados, la sección, su enlace del menú y sus archivos no se cargan.
+Lo que Eduardo llena en la hoja «Unidades» del Excel sale en la web como la sección **Residencias**: conteo por estado, filtros por nivel y habitaciones, y una fila por apartamento. Mientras no haya datos confirmados, la sección, su enlace del menú y sus archivos no se cargan.
 
 ## Cuando lleguen los datos
-1. Enviarle al cliente `docs/plantillas/unidades.xlsx`. Trae listas desplegables y una hoja «Cómo llenarla».
+1. Enviarle al cliente `docs/plantillas/datos-angel-way.xlsx`. Trae listas desplegables y una hoja «Cómo llenar Unidades». La hoja «Proyecto» se carga aparte (docs/10).
 2. Guardar lo que devuelva en `datos-cliente/`. Esa carpeta no se sube a git: puede traer precios sin aprobar.
-3. `python3 scripts/unidades.py revisar datos-cliente/unidades.xlsx`: dice, fila por fila, qué está mal o falta.
-4. `python3 scripts/unidades.py importar datos-cliente/unidades.xlsx`: escribe `web/3d/units.json`. Con un solo error no escribe nada.
+3. `python3 scripts/unidades.py revisar datos-cliente/angel-way.xlsx`: dice, fila por fila, qué está mal o falta.
+4. `python3 scripts/unidades.py importar datos-cliente/angel-way.xlsx`: escribe `web/3d/units.json`. Con un solo error no escribe nada.
 5. Mirar `http://localhost:8080/web/#residencias` y abrir el PR.
 
 Para una actualización (un apartamento vendido) se repiten los pasos 3 a 5 con el Excel nuevo, que reemplaza todo el archivo. `python3 scripts/unidades.py vaciar` vuelve a ocultar la sección.
