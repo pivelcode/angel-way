@@ -17,8 +17,10 @@ html.is-repeat .intro, html.is-reduced .intro { display: none; }
   animation: intro-in 1.4s var(--ease-out) .2s both;
 }
 .intro__plan { width: min(46vw, 360px); height: auto; overflow: visible; transform-origin: 50% 58.7%; transition: transform 1.5s var(--ease-io), opacity .9s var(--ease-io); }
-.intro__plan path, .intro__plan rect { stroke: var(--night-ink); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: miter; }
-.intro__plan .intro__axis { stroke-dasharray: .01 .015; stroke-dashoffset: 0; stroke-width: .5; opacity: 0; transition: opacity 1s; }
+/* las líneas que se dibujan (carga, planta y mapa) no llevan non-scaling-stroke: con él, pathLength mide el trazo sin la escala
+   y la línea queda cortada. El grosor va en unidades del dibujo */
+.intro__plan path, .intro__plan rect { stroke: var(--night-ink); stroke-width: .38; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: miter; }
+.intro__plan .intro__axis { stroke-dasharray: .01 .015; stroke-dashoffset: 0; stroke-width: .32; opacity: 0; transition: opacity 1s; }
 .intro.is-axis .intro__axis { opacity: .28; }
 .intro__pool { fill: rgba(150, 205, 225, 0); transition: fill .7s var(--ease-out), filter .7s; }
 .intro.is-lit .intro__pool { fill: rgba(170, 220, 235, .85); filter: drop-shadow(0 0 10px rgba(150, 215, 235, .65)); }
@@ -137,7 +139,11 @@ html.is-reduced .mimg img { clip-path: inset(0 0 0 0 round 999px); transform: no
 .mplan__fig { position: sticky; top: calc(var(--bar-h) + 60px); margin: 0; }
 .mplan__art { position: relative; }
 .mplan__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.mplan__svg .mp, .mplan__axis { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s var(--ease-io) calc(var(--k, 0) * .18s), stroke .5s, fill .6s, opacity .5s; }
+/* un píxel, más o menos, en cada tamaño: planta y mapa miden 280–360 px en el celular y hasta 730 en pantalla grande */
+.mplan, .loc { --w: .43; }
+@media (max-width: 1100px) { .mplan, .loc { --w: .65; } }
+@media (min-width: 1700px) { .mplan, .loc { --w: .31; } }
+.mplan__svg .mp, .mplan__axis { stroke: var(--ink); stroke-width: var(--w); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s var(--ease-io) calc(var(--k, 0) * .18s), stroke .5s, fill .6s, opacity .5s; }
 .mplan__axis { stroke-dasharray: .006 .012; stroke-dashoffset: 0; opacity: 0; stroke: var(--muted); transition: opacity 1.2s .2s; }
 .mplan__fig.in .mp { stroke-dashoffset: 0; }
 .mplan__fig.in .mplan__axis { opacity: .6; }
@@ -685,7 +691,7 @@ html.is-reduced .hero__scroll i::after { animation: none; }
 .loc__note { margin: 36px 0 0; font-size: 12px; color: var(--muted); }
 .loc__map { grid-column: 8 / span 5; position: relative; margin: 0; }
 .loc__svg { width: 100%; height: auto; overflow: visible; }
-.loc__fl { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 3.2s var(--ease-io) .2s, fill 1.2s 2.6s; }
+.loc__fl { fill: none; stroke: var(--ink); stroke-width: var(--w); stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 3.2s var(--ease-io) .2s, fill 1.2s 2.6s; }
 .loc__map.in .loc__fl { stroke-dashoffset: 0; fill: var(--paper-2); }
 .loc__dot { fill: var(--accent); }
 .loc__pulse { fill: none; stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; opacity: 0; }
