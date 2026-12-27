@@ -71,4 +71,7 @@ button.res__id { padding: 10px 14px 10px 0; margin: -10px 0; border: 0; backgrou
 .sheet__note { margin: 22px 0 0; font-size: 12px; color: var(--muted); }
 /* en la pantalla de la sala nadie escribe ni comparte desde el equipo de la constructora */
 html.is-kiosk .sheet__acts, html.is-kiosk .sheet__demo { display: none; }
+.sheet__qr { display: flex; align-items: center; gap: 24px; }
+.sheet__qr svg { flex: none; width: clamp(150px, 24vh, 220px); }
+.sheet__qr p { margin: 0; max-width: 15em; font: 400 24px/1.2 var(--font-display); }
 @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }

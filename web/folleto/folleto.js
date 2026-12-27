@@ -2,6 +2,7 @@
 // No lee media/manifest.local.json a propósito: un PDF circula, y el contacto local es solo para presentar.
 import { loadUnits, statusOf, areaText } from '../units-data.js';
 import { contactLink } from '../contact-link.js';
+import { qrSvg } from '../qr.js';
 
 const ROOT = '../../';
 const ROWS = 18;                       // unidades por página
@@ -81,12 +82,13 @@ const mail = real('contact.email'), hours = real('contact.hours');
 const shown = link && (link.kind === 'mail' ? decodeURIComponent(new URL(link.href).pathname) : link.kind === 'phone' ? link.href.slice(4)
   : link.kind === 'whatsapp' ? `WhatsApp ${(new URL(link.href).pathname.match(/\d+/) || [new URL(link.href).searchParams.get('phone') || ''])[0].replace(/^(?=\d)/, '+')}` : new URL(link.href).hostname);
 pages.push(page('end p--dark', `${img('c3/base.webp', 1920)}<div class="shade"></div>
-  <div class="cap"><h2>${link ? c('contact.title') : c('hero.title')}</h2><div class="way">
+  <div class="cap"><h2>${link ? c('contact.title') : c('hero.title')}</h2><div class="way"><div class="qr"></div>
   ${link ? `<strong><a href="${esc(link.href)}">${esc(shown)}</a></strong>` : ''}${mail && link?.kind !== 'mail' ? `<strong>${esc(mail)}</strong>` : ''}${hours ? `<p>${esc(hours)}</p>` : ''}
   <p><a href="${esc(site)}">${esc(site.replace(/^https:\/\/|\/$/g, ''))}</a></p></div></div>${foot}`));
 
 const host = document.getElementById('pages');
 host.innerHTML = pages.join('');
+host.querySelector('.qr').append(qrSvg(site, copy('qr.site')) || '');   // para quien lo recibe impreso
 host.querySelectorAll('.p:not(.cover)').forEach((p, i, all) => { const n = document.createElement('p'); n.className = 'num'; n.textContent = `${i + 2} / ${all.length + 1}`; p.append(n); });
 
 // se espera con load y no con decode(), que en una pestaña de fondo puede no terminar

@@ -84,6 +84,8 @@ body { background: none; }
 .end .cap { position: absolute; left: 64px; right: 64px; bottom: 96px; display: flex; justify-content: space-between; align-items: flex-end; gap: 60px; }
 .end h2 { font-size: 84px; max-width: 760px; }
 .end .way { width: 330px; font-size: 17px; line-height: 1.55; }
+.end .qr { width: 132px; margin-bottom: 16px; }
+.end .qr svg { display: block; }
 .end .way a { color: inherit; text-underline-offset: 4px; }
 .end .way strong { display: block; font-weight: 500; }
 

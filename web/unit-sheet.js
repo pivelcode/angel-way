@@ -1,6 +1,7 @@
 // C-16 · Ficha de un apartamento: datos, enlace para compartir y «Me interesa» con el mensaje ya escrito.
 // Se abre desde la lista o con ?unidad=205 en la dirección.
 import { contactLink } from './contact-link.js';
+import { qrSvg, siteUrl } from './qr.js';
 
 /** @param {{copy: (k: string) => string, demo: boolean, plan3d: boolean, contact: () => string}} o */
 export function mountSheet({ copy, demo, plan3d, contact }) {
@@ -14,7 +15,8 @@ export function mountSheet({ copy, demo, plan3d, contact }) {
     history.replaceState(null, '', u);
   };
   // enlace limpio: sin los parámetros de quien lo comparte (por ejemplo ?presentar)
-  const shareUrl = (id) => `${location.origin}${location.pathname}?unidad=${encodeURIComponent(id)}${demo ? '&demo=1' : ''}#residencias`;
+  const shareUrl = (id, base = location.origin + location.pathname) => `${base}?unidad=${encodeURIComponent(id)}${demo ? '&demo=1' : ''}#residencias`;
+  const kiosk = new URLSearchParams(location.search).get('presentar') === 'auto';
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', () => setUrl(null));
 
@@ -76,6 +78,9 @@ export function mountSheet({ copy, demo, plan3d, contact }) {
       a.href = `3d/?units=1&unit=${encodeURIComponent(u.id)}${demo ? '&demo=1' : ''}`;
       acts.append(a);
     }
+    // C-18 · en la pantalla de sala no hay botones: el visitante se lleva el apartamento en su celular
+    const qr = kiosk && u.status !== 'sold' && qrSvg(shareUrl(u.id, siteUrl()), copy('qr.unit'));
+    if (qr) { const d = el('div', 'sheet__qr'); d.append(qr, el('p', '', copy('qr.unit'))); box.append(d); }
     box.append(el('p', 'sheet__note', copy(demo ? 'units.demo' : 'units.note')));
     dlg.replaceChildren(box);
     if (!dlg.open) dlg.showModal();

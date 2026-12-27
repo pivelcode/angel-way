@@ -29,3 +29,12 @@ body.is-loading .present, html.is-menu .present { display: none; }
 
 /* en la pantalla de la sala, los enlaces que sacan de la página no se ofrecen */
 html.is-kiosk a[href^="3d/"], html.is-kiosk .seq__build { display: none !important; }
+
+/* C-18 · código QR de la pantalla de sala: solo mientras se recorre sola */
+.present__qr {
+  position: fixed; z-index: 59; right: clamp(20px, 2.4vw, 48px); bottom: 10vh; display: flex; align-items: center; gap: 14px;
+  padding: 10px 20px 10px 10px; background: rgba(7, 10, 16, .86); color: var(--night-ink); opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s;
+}
+.present__qr.is-on { opacity: 1; visibility: visible; transition: opacity .6s; }
+.present__qr svg { flex: none; width: clamp(96px, 13vh, 170px); }
+.present__qr p { margin: 0; max-width: 9.5em; font: 400 clamp(17px, 1.9vh, 26px)/1.2 var(--font-display); }

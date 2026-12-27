@@ -4,6 +4,7 @@
 //   ?presentar=auto&espera=60  pantalla de sala de ventas: tras 60 s sin uso, se recorre sola en bucle
 // Teclas: → AvPág Espacio = siguiente · ← RePág = anterior · Inicio y Fin · A = automático · F = pantalla completa
 import { clamp, reduced, scrollToY } from './motion.js';
+import { qrSvg, siteUrl } from './qr.js';
 
 const DWELL = 6500;   // lo que se queda en cada parada en automático, ya quieta
 const HUD_MS = 3500;  // los botones y el cursor se van tras este rato sin mover nada
@@ -31,6 +32,10 @@ export function mountPresent({ stops, copy }) {
   const veil = document.createElement('div');
   veil.className = 'present__veil';
   document.body.append(veil, hud);
+  // C-18 · mientras la pantalla de sala se recorre sola, el código para llevarse la web en el celular
+  const code = kiosk && qrSvg(siteUrl(), copy('qr.site'));
+  const take = document.createElement('div');
+  if (code) { take.className = 'present__qr'; take.append(code, document.createElement('p')); document.body.append(take); }
   const btn = (k) => hud.querySelector(`[data-do="${k}"]`);
   if (!document.fullscreenEnabled) btn('full').hidden = true;
 
@@ -55,6 +60,11 @@ export function mountPresent({ stops, copy }) {
     render(list, i);
     return reduced ? 0 : duration * 1000;
   }
+  // el código solo sale sobre las fotos a pantalla completa (obra, vuelo y contacto): en las demás taparía textos o botones
+  const clear = () => ['secuencia', 'recorrido', 'contacto'].some((id) => {
+    const b = document.getElementById(id)?.getBoundingClientRect();
+    return b && b.top <= innerHeight * 0.6 && b.bottom >= innerHeight * 0.92;
+  });
   function render(list = stops(), i = here(list)) {
     hud.querySelector('b').textContent = `${i + 1} / ${list.length}`;
     hud.querySelector('span').textContent = list[i].label;
@@ -62,6 +72,7 @@ export function mountPresent({ stops, copy }) {
     btn('play').setAttribute('aria-pressed', String(playing));
     for (const k of ['prev', 'next', 'full']) btn(k).innerHTML = svg(ICONS[k]);
     for (const k of ['prev', 'play', 'next', 'full']) btn(k).setAttribute('aria-label', copy(`present.${k}`));
+    if (code) { take.lastChild.textContent = copy('qr.site'); code.setAttribute('aria-label', copy('qr.site')); take.classList.toggle('is-on', playing && clear()); }
     btn('prev').disabled = i === 0;
     btn('next').disabled = i === list.length - 1;
   }
