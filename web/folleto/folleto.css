@@ -1,0 +1,94 @@
+/* C-17 · Folleto: cada .p es una página de 16:9 (13,33 × 7,5 pulgadas). En pantalla se ven una debajo de otra. */
+@page { size: 1280px 720px; margin: 0; }
+html { background: #d9d3c7; }
+body { background: none; }
+.tools { position: sticky; top: 0; z-index: 5; display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; background: #d9d3c7; }
+.tools[hidden] { display: none; }
+.tools__b { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 400 14px/1 var(--font-text); text-decoration: none; cursor: pointer; }
+.tools__b--main { background: var(--ink); color: var(--paper); }
+#pages { display: grid; justify-content: center; gap: 24px; padding: 0 0 40px; zoom: var(--fit, 1); }
+
+.p { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--paper); color: var(--ink); break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.p:last-child { break-after: auto; }
+.p--dark { background: var(--night); color: var(--night-ink); }
+.p img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(6, 8, 13, .82), rgba(6, 8, 13, .3) 34%, rgba(6, 8, 13, 0) 62%); }
+.p h1, .p h2, .p h3 { margin: 0; font-family: var(--font-display); font-weight: 300; letter-spacing: -.015em; line-height: .98; }
+.p h2 { font-size: 64px; }
+.p p { margin: 0; }
+.legal-l { position: absolute; left: 64px; right: 120px; bottom: 24px; font-size: 11px; color: var(--muted); }
+.num { position: absolute; right: 64px; bottom: 24px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.p--dark .legal-l, .p--dark .num { color: rgba(242, 237, 228, .74); }
+.fig { position: absolute; overflow: hidden; }
+
+/* portada */
+.cover h1 { position: absolute; left: 60px; bottom: 96px; font-size: 128px; line-height: .86; }
+.cover h1 em { display: block; padding-left: 74px; }
+.cover .lead { position: absolute; right: 64px; bottom: 100px; width: 290px; font-size: 18px; line-height: 1.5; }
+
+/* el proyecto */
+.proj .fig { left: 0; top: 0; width: 620px; height: 720px; }
+.proj .fig img { object-position: 74% 50%; }
+.proj .txt { position: absolute; left: 684px; right: 64px; top: 64px; }
+.proj .txt > p { font: 300 34px/1.22 var(--font-display); }
+.proj ul { position: absolute; left: 684px; right: 64px; bottom: 76px; margin: 0; padding: 0; list-style: none; }
+.proj li { display: grid; grid-template-columns: 96px 1fr; column-gap: 20px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+.proj li b { font: 300 58px/1 var(--font-display); font-variant-numeric: lining-nums; }
+.proj li i { display: block; width: 40px; height: 40px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.proj li strong { display: block; font-weight: 500; font-size: 16px; }
+.proj li span { font-size: 15px; line-height: 1.45; color: #5e5952; }
+
+/* foto a página completa con texto */
+.full .cap { position: absolute; left: 64px; bottom: 74px; width: 620px; }
+.full .cap p { margin-top: 14px; font-size: 18px; line-height: 1.5; }
+
+/* arquitectura */
+.arq h2 { position: absolute; left: 64px; top: 52px; font-style: italic; }
+.arq .grid { position: absolute; left: 64px; right: 64px; top: 146px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 28px; }
+.arq .fig { position: relative; height: 158px; }
+.arq h3 { margin-top: 12px; font-size: 24px; font-weight: 400; }
+.arq .grid p { margin-top: 5px; font-size: 13.5px; line-height: 1.4; color: #5e5952; }
+
+/* del plano a la realidad */
+.obra h2 { position: absolute; left: 64px; top: 52px; }
+.obra .fig--a { left: 64px; top: 146px; width: 566px; height: 318px; background: #fff; }
+.obra .fig--b { left: 650px; top: 146px; width: 566px; height: 318px; }
+.obra .row { position: absolute; left: 64px; top: 500px; width: 1152px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.obra .row .fig { position: relative; height: 136px; }
+.obra .t { position: absolute; font-size: 14px; }
+.obra .row .t { position: static; margin-top: 8px; }
+
+/* galería */
+.gal .fig--a { left: 0; top: 0; width: 716px; height: 720px; }
+.gal .fig--b { left: 724px; top: 0; right: 0; height: 356px; }
+.gal .fig--c { left: 724px; top: 364px; right: 0; height: 356px; }
+.gal .fig::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(to top, rgba(6, 8, 13, .72), transparent); }
+.gal .fig p { position: absolute; z-index: 1; left: 24px; bottom: 18px; font: 400 21px/1.2 var(--font-display); color: var(--night-ink); }
+.gal .fig--a::after { height: 230px; background: linear-gradient(to top, rgba(6, 8, 13, .92), rgba(6, 8, 13, .7) 40%, transparent); }
+.gal .fig--c::after { height: 130px; background: linear-gradient(to top, rgba(6, 8, 13, .88), transparent); }
+.gal .fig--a p { left: 64px; bottom: 52px; }
+.gal .num { z-index: 1; right: 24px; }
+.gal .legal-l { z-index: 1; }
+
+/* residencias */
+.res h2 { position: absolute; left: 64px; top: 48px; font-size: 52px; }
+.res table { position: absolute; left: 64px; top: 130px; width: 1152px; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: lining-nums tabular-nums; }
+.res th { padding: 0 12px 9px 0; text-align: left; font-weight: 400; font-size: 12px; color: var(--muted); }
+.res td { padding: 0 12px 0 0; height: 28px; border-top: 1px solid var(--line); }
+.res td:first-child { font: 400 19px/1 var(--font-display); }
+.res .s-sold { color: #8b857b; }
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #b9b2a4; }
+.s-available .dot { background: #23855a; } .s-reserved .dot { background: #c98a1c; } .s-sold .dot { background: #7d818a; }
+
+/* cierre */
+.end .cap { position: absolute; left: 64px; right: 64px; bottom: 96px; display: flex; justify-content: space-between; align-items: flex-end; gap: 60px; }
+.end h2 { font-size: 84px; max-width: 760px; }
+.end .way { width: 330px; font-size: 17px; line-height: 1.55; }
+.end .way a { color: inherit; text-underline-offset: 4px; }
+.end .way strong { display: block; font-weight: 500; }
+
+@media print {
+  html { background: none; }
+  .tools { display: none !important; }
+  #pages { display: block; padding: 0; zoom: 1; }
+}

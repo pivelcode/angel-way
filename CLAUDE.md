@@ -41,4 +41,5 @@ No leas el PDF ni las imágenes de `source/` salvo que tu tarea lo pida: pesan m
 - Actualizar el manifiesto: `python3 scripts/build_manifest.py` (C-05c).
 - Revisar peso: `python3 scripts/check_budget.py` (C-05d).
 - Unidades del cliente: `python3 scripts/unidades.py revisar|importar datos-cliente/unidades.xlsx` (C-15, docs/08). `web/3d/units.json` no se edita a mano.
+- Folleto en PDF: `node scripts/folleto.mjs` (docs/09, queda en `build/folleto/`) (C-17).
 - Lanzamiento: `python3 scripts/lanzamiento.py revisar` (qué falta) e `indexar si|no` (abre o cierra los buscadores; se niega con bloqueos) (S-04).
