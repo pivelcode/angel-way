@@ -41,6 +41,15 @@ Marcadas con ★ las que bloquean publicar.
 - ¿Quiere personas en las imágenes? ¿Grúa y obreros en la etapa de estructura?
 - ¿La música del reel le sirve?
 
+**Lo que muestran los proyectos nuevos de Orlando (C-21)**
+Los edificios nuevos parecidos (Lake Nona, Baldwin Park, Milk District, Packing District) publican en su web la zona, los tipos de unidad con área y precio, y una lista de amenidades. Para que Angel Way compita con ellos:
+- ¿En qué zona o barrio de Orlando queda? ¿Se puede nombrar aunque no se publique la dirección?
+- ¿Qué tipos de unidad hay (estudio, 1, 2 o 3 habitaciones) y de qué área en ft²? ¿Se publican precios o «desde»?
+- ¿Cuáles de estas tiene cada unidad: lavadora y secadora, cocina con mesones de cuarzo, cerradura y termostato inteligentes, balcón?
+- ¿Cuáles tiene el conjunto: gimnasio, parqueadero o garajes, carga de carros eléctricos, zona de mascotas, lockers de paquetes, acceso controlado?
+- ¿Se aceptan mascotas?
+- ¿Hay fecha estimada de entrega?
+
 **Derechos (C-03), sin esto no se publica**
 - ★ Que firme la autorización de `docs/plantillas/autorizacion-uso.md`.
 - ★ ¿Quién habla con Baena para su autorización y para pedir el material de `docs/plantillas/pedido-baena.md`?

@@ -51,12 +51,18 @@ def review():
     for lang, v in href.items():
         if pending(v) or not re.match(r"(mailto:|tel:|https://)", v or "", re.I):
             blocks.append(f"manifest: contact.href.{lang} no es un canal público (mailto:, tel: o https://)")
+    amen = []                                     # C-22: las amenidades sin confirmar van en un solo aviso
     for key, vals in copy.items():
         if key == "contact.href":
+            continue
+        if key.startswith("amen.") and any(pending(v) for v in vals.values()):
+            amen.append(key.split(".")[1])
             continue
         for lang, v in vals.items():
             if pending(v):
                 notes.append(f"manifest: {key}.{lang} sigue PENDIENTE (la web lo oculta)")
+    if amen:
+        notes.append(f"amenidades sin confirmar, la web no las muestra: {', '.join(amen)} (docs/12)")
 
     for n, line in enumerate(BRIEF.read_text(encoding="utf-8").splitlines(), 1):
         if "PENDIENTE:" not in line or not line.lstrip().startswith("- "):
@@ -64,6 +70,16 @@ def review():
         label = re.sub(r"^\s*-\s*", "", line.split(":")[0])[:70]
         msg = f"docs/04 línea {n}: {label}"
         (blocks if "(obligatorio)" in line else notes).append(msg)
+
+    # C-21 · la ciudad va en dos lugares: el manifiesto (la web la oculta si está PENDIENTE) y la cabecera fija de
+    # web/index.html (descripción, vista previa al compartir y datos para buscadores), que no se oculta sola
+    city = copy.get("location.city", {}).get("es", "")
+    head = INDEX.read_text(encoding="utf-8").split("</head>")[0]
+    town = city.split(",")[0].strip()
+    if pending(city) and "addressLocality" in head:
+        blocks.append("web/index.html: la cabecera nombra la ciudad, pero location.city está PENDIENTE; quitarla de la descripción y del JSON-LD")
+    elif town and not pending(city) and town not in head:
+        notes.append(f"web/index.html: la cabecera no nombra {town}; agregarla a la descripción y al JSON-LD")
 
     if not json.loads(UNITS.read_text(encoding="utf-8")).get("confirmado"):
         notes.append("unidades sin confirmar: la web oculta «Residencias» (scripts/unidades.py, docs/08)")

@@ -7,12 +7,12 @@
   <!-- Al compartir el enlace (C-12). Las rutas van completas porque los lectores de enlaces no aceptan relativas:
        si cambia el dominio, se cambia aquí. Las imágenes se rehacen con scripts/share/build.py -->
   <title>Angel Way Apartments</title>
-  <meta name="description" content="Tres niveles en U alrededor de un patio con piscina. Recorre el proyecto desde el aire hasta el lobby.">
+  <meta name="description" content="Tres niveles en U alrededor de un patio con piscina, en Orlando, Florida. Recorre el proyecto desde el aire hasta el lobby.">
   <link rel="canonical" href="https://angel-way.vercel.app/web/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Angel Way Apartments">
   <meta property="og:title" content="Angel Way Apartments">
-  <meta property="og:description" content="Tres niveles en U alrededor de un patio con piscina. Recorre el proyecto desde el aire hasta el lobby.">
+  <meta property="og:description" content="Tres niveles en U alrededor de un patio con piscina, en Orlando, Florida. Recorre el proyecto desde el aire hasta el lobby.">
   <meta property="og:url" content="https://angel-way.vercel.app/web/">
   <meta property="og:locale" content="es_LA">
   <meta property="og:locale:alternate" content="en_US">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="Vista aérea nocturna ilustrativa de Angel Way: tres niveles en U alrededor de un patio con piscina iluminada.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Angel Way Apartments">
-  <meta name="twitter:description" content="Tres niveles en U alrededor de un patio con piscina. Recorre el proyecto desde el aire hasta el lobby.">
+  <meta name="twitter:description" content="Tres niveles en U alrededor de un patio con piscina, en Orlando, Florida. Recorre el proyecto desde el aire hasta el lobby.">
   <meta name="twitter:image" content="https://angel-way.vercel.app/web/share/og-angel-way.jpg">
   <meta name="twitter:image:alt" content="Vista aérea nocturna ilustrativa de Angel Way: tres niveles en U alrededor de un patio con piscina iluminada.">
   <link rel="icon" href="share/icon-32.png" sizes="32x32" type="image/png">
@@ -32,7 +32,7 @@
   <link rel="manifest" href="site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Angel Way">
   <meta name="format-detection" content="telephone=no">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ApartmentComplex", "name": "Angel Way Apartments", "description": "Tres niveles en U alrededor de un patio con piscina.", "url": "https://angel-way.vercel.app/web/", "image": "https://angel-way.vercel.app/web/share/og-angel-way.jpg"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ApartmentComplex", "name": "Angel Way Apartments", "description": "Tres niveles en U alrededor de un patio con piscina, en Orlando, Florida.", "address": {"@type": "PostalAddress", "addressLocality": "Orlando", "addressRegion": "FL", "addressCountry": "US"}, "url": "https://angel-way.vercel.app/web/", "image": "https://angel-way.vercel.app/web/share/og-angel-way.jpg"}</script>
   <meta name="theme-color" content="#0b0f16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,7 +123,9 @@
       <a href="#secuencia" data-img="../media/galeria/cenital-1200.webp"><span class="menu__n">03</span><span class="menu__l" data-copy="nav.sequence">Del plano a la realidad</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#recorrido" data-img="../media/galeria/esquina-1200.webp"><span class="menu__n">04</span><span class="menu__l" data-copy="tour.tag">Recorrido</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#detalles" data-img="../media/detalles/ventanal.webp"><span class="menu__n">05</span><span class="menu__l" data-copy="details.eyebrow">Detalles</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#amenidades" data-img="../media/galeria/patio-lobby-1200.webp" hidden><span class="menu__n">06</span><span class="menu__l" data-copy="nav.amenities">Amenidades</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#galeria" data-img="../media/galeria/cabana-1200.webp"><span class="menu__n">06</span><span class="menu__l" data-copy="gallery.eyebrow">Galería</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#ubicacion" data-img="../media/galeria/calle-manana-1200.webp" hidden><span class="menu__n">07</span><span class="menu__l" data-copy="nav.location">Ubicación</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#residencias" data-img="../media/galeria/esquina-1200.webp" hidden><span class="menu__n">07</span><span class="menu__l" data-copy="units.eyebrow">Residencias</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="3d/" data-img="../media/galeria/cenital-1200.webp"><span class="menu__n">3D</span><span class="menu__l" data-copy="nav.explore3d">3D</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#contacto" data-img="../media/galeria/patio-lobby-1200.webp"><span class="menu__n">07</span><span class="menu__l" data-copy="nav.contact">Contacto</span><i class="menu__go" aria-hidden="true">→</i></a>
@@ -151,6 +153,7 @@
           <h1 class="display hero__h" id="hero-h"></h1>
         </div>
         <div class="hero__side">
+          <p class="hero__where" data-copy="location.city" data-if-real hidden></p>
           <p class="lead" data-copy="hero.lead"></p>
           <a class="pill pill--solid hero__cta" href="#recorrido" data-copy="ui.enter">Entrar al recorrido</a>
           <nav class="hero__links" aria-label="Más formas de ver el proyecto">
@@ -263,6 +266,16 @@
       <p class="legal" data-legal></p>
     </section>
 
+    <!-- C-22 · Amenidades: solo las confirmadas; las que empiezan por PENDIENTE no se ven (media/manifest.json, amen.*) -->
+    <section class="amen" id="amenidades" data-tone="light" aria-labelledby="amen-title" hidden>
+      <header class="amen__head">
+        <p class="eyebrow" data-copy="amen.eyebrow">Amenidades</p>
+        <h2 class="display display--md split" id="amen-title" data-reveal-split data-copy="amen.title"></h2>
+      </header>
+      <ol class="amen__list" id="amen-list"></ol>
+      <p class="amen__note" data-reveal data-copy="amen.note"></p>
+    </section>
+
     <!-- 7. Franja con el nombre, que corre con la velocidad del scroll -->
     <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
 
@@ -276,6 +289,30 @@
         <div class="gallery__track" id="gallery-strip"></div>
         <div class="gallery__rail" aria-hidden="true"><b id="gallery-rail"></b></div>
       </div>
+    </section>
+
+    <!-- C-21 · Ubicación: la ciudad que dio el cliente (docs/04). Se oculta mientras location.city esté PENDIENTE.
+         El mapa marca la ciudad, no el lote: la dirección se publica solo si el cliente lo autoriza. -->
+    <section class="loc" id="ubicacion" data-tone="light" aria-labelledby="loc-title" hidden>
+      <div class="loc__text">
+        <p class="eyebrow" data-copy="location.eyebrow">Ubicación</p>
+        <h2 class="display display--md split loc__title" id="loc-title" data-reveal-split data-copy="location.city"></h2>
+        <p class="loc__coords" data-reveal data-copy="location.coords"></p>
+        <p class="loc__body" data-reveal data-copy="location.body"></p>
+        <p class="loc__note" data-reveal data-copy="location.note"></p>
+      </div>
+      <figure class="loc__map" data-reveal>
+        <!-- contorno de Florida a partir de los límites estatales del censo de EE. UU. (dominio público), proyección simple -->
+        <svg class="loc__svg" viewBox="-6 -6 212 208" role="img" aria-labelledby="loc-map-t">
+          <title id="loc-map-t" data-copy="location.map">Mapa ilustrativo de Florida con Orlando marcado</title>
+          <path class="loc__fl" pathLength="1" d="M68.6,0.0L70.3,5.4L72.2,8.6L92.9,9.6L117.5,11.2L141.5,12.8L141.7,15.1L142.6,19.0L145.3,19.1L146.9,13.0L146.1,7.3L149.6,5.1L154.4,7.6L158.6,8.6L164.1,8.5L163.3,11.1L164.6,20.7L167.9,34.9L170.1,41.6L175.7,54.9L182.7,66.6L185.7,70.8L187.1,75.4L185.1,80.8L186.3,86.6L190.8,96.2L193.4,104.7L198.3,117.6L200.0,124.4L199.9,130.4L198.0,148.8L197.9,152.9L195.7,164.8L196.3,166.8L193.7,168.9L187.5,178.7L182.3,182.7L177.1,185.1L172.0,188.3L169.4,188.0L161.1,190.9L159.1,192.9L154.6,194.5L148.5,195.4L145.3,191.8L142.5,192.5L143.1,188.5L146.4,189.3L150.5,187.6L162.7,181.2L167.6,181.4L169.8,183.4L174.1,183.0L170.6,175.7L168.4,174.0L167.1,170.7L167.8,165.5L164.1,158.8L161.6,155.8L157.8,153.7L154.4,154.2L151.0,146.2L149.2,137.6L147.6,136.2L144.1,136.9L140.9,133.9L138.7,128.4L138.2,124.3L134.0,117.1L132.3,112.4L125.8,102.6L126.0,97.4L123.5,93.6L124.1,87.6L123.3,82.7L125.6,81.2L127.6,75.5L128.1,71.2L124.8,61.6L124.8,58.7L122.2,57.0L117.2,57.1L114.7,50.1L109.2,44.9L108.8,41.1L105.3,38.8L104.0,35.6L93.7,28.4L88.2,29.7L87.0,33.6L83.1,33.8L75.7,39.7L67.2,43.4L62.5,40.7L58.6,41.0L56.7,37.5L56.7,32.4L53.3,30.7L43.9,24.0L37.7,21.4L32.1,20.0L25.6,19.4L19.5,20.0L2.8,22.8L3.3,19.9L6.7,16.9L4.8,14.4L5.7,9.7L2.4,7.6L0.0,4.6L0.7,0.1L28.9,0.2L54.4,0.1L68.6,0.0ZM121.3,189.2L123.6,186.0L127.0,187.5L124.9,190.2L121.3,189.2Z"/>
+          <g class="loc__pin" transform="translate(163.3 72.9)">
+            <circle class="loc__pulse" r="9"/>
+            <circle class="loc__dot" r="3.4"/>
+          </g>
+        </svg>
+        <figcaption class="loc__cap" aria-hidden="true">Orlando</figcaption>
+      </figure>
     </section>
 
     <!-- C-15 · Residencias: oculta hasta que el cliente confirme las unidades (web/3d/units.json) -->
@@ -329,7 +366,9 @@
         <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
         <a href="#recorrido" data-copy="tour.tag">Recorrido</a>
         <a href="#detalles" data-copy="details.eyebrow">Detalles</a>
+        <a href="#amenidades" data-copy="nav.amenities" hidden>Amenidades</a>
         <a href="#galeria" data-copy="gallery.eyebrow">Galería</a>
+        <a href="#ubicacion" data-copy="nav.location" hidden>Ubicación</a>
       </nav>
       <div class="foot__col" data-reveal>
         <p class="foot__k" data-copy="foot.design.k">Arquitectura</p>

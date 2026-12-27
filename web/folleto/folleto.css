@@ -25,6 +25,7 @@ body { background: none; }
 .cover h1 { position: absolute; left: 60px; bottom: 96px; font-size: 128px; line-height: .86; }
 .cover h1 em { display: block; padding-left: 74px; }
 .cover .lead { position: absolute; right: 64px; bottom: 100px; width: 290px; font-size: 18px; line-height: 1.5; }
+.cover .where { position: absolute; left: 64px; top: 56px; margin: 0; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; opacity: .85; } /* C-21 */
 
 /* el proyecto */
 .proj .fig { left: 0; top: 0; width: 620px; height: 720px; }

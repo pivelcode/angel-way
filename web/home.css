@@ -672,3 +672,66 @@ html.is-reduced .hero__scroll i::after { animation: none; }
 .hero__media::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(42% 46% at 92% 88%, rgba(7, 10, 16, .62), rgba(7, 10, 16, 0) 100%); }
 .hero__side .lead { text-shadow: 0 1px 16px rgba(5, 7, 11, .6); }
 @media (max-width: 1100px) { .hero__media::before { background: radial-gradient(80% 40% at 30% 92%, rgba(7, 10, 16, .55), rgba(7, 10, 16, 0) 100%); } }
+
+/* C-21 · Ubicación: la ciudad, sus coordenadas y Florida dibujada con una línea; el punto de Orlando late en latón */
+.hero__where { grid-column: 1 / -1; margin: 0 0 -6px; font: 400 11px/1.4 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: rgba(242, 237, 228, .78); text-shadow: 0 1px 16px rgba(5, 7, 11, .6); }
+.hero__where::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.loc[hidden], .hero__where[hidden], .foot__nav a[hidden] { display: none !important; }
+.loc { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: center; padding: clamp(120px, 20vh, 220px) var(--gap); background: var(--paper); color: var(--ink); overflow: hidden; }
+.loc__text { grid-column: 1 / span 6; }
+.loc__title { margin: 0; font-style: italic; }
+.loc__coords { margin: 28px 0 0; font: 400 12px/1.4 var(--font-text); letter-spacing: .22em; text-transform: uppercase; color: #7d5f35; font-variant-numeric: tabular-nums; } /* latón oscurecido: 5,2:1 sobre el marfil (el acento da 3:1) */
+.loc__body { margin: 22px 0 0; max-width: 34ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; color: var(--ink); }
+.loc__note { margin: 36px 0 0; font-size: 12px; color: var(--muted); }
+.loc__map { grid-column: 8 / span 5; position: relative; margin: 0; }
+.loc__svg { width: 100%; height: auto; overflow: visible; }
+.loc__fl { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 3.2s var(--ease-io) .2s, fill 1.2s 2.6s; }
+.loc__map.in .loc__fl { stroke-dashoffset: 0; fill: var(--paper-2); }
+.loc__dot { fill: var(--accent); }
+.loc__pulse { fill: none; stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; opacity: 0; }
+.loc__pin { opacity: 0; transition: opacity .8s 2.8s; }
+.loc__map.in .loc__pin { opacity: 1; }
+.loc__map.in .loc__pulse { animation: loc-pulse 2.6s var(--ease-out) 3.2s infinite; }
+@keyframes loc-pulse { 0% { opacity: .9; transform: scale(.35); } 100% { opacity: 0; transform: scale(1.8); } }
+.loc__cap { position: absolute; left: calc(79.9% - 18px); top: 37.9%; font: 400 10px/1 var(--font-text); letter-spacing: .24em; text-transform: uppercase; color: var(--ink); background: var(--paper); padding: 5px 8px; border-radius: 999px; opacity: 0; transition: opacity .8s 3s; white-space: nowrap; transform: translate(-100%, -50%); }
+.loc__map.in .loc__cap { opacity: 1; }
+.loc [data-reveal]:not(.loc__map) { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease-out) .3s, transform 1s var(--ease-out) .3s; }
+.loc [data-reveal].in { opacity: 1; transform: none; }
+@media (max-width: 900px) {
+  .loc { grid-template-columns: 1fr; row-gap: 56px; }
+  .loc__text, .loc__map { grid-column: 1; }
+  .loc__map { max-width: 360px; justify-self: center; width: 100%; }
+}
+html.is-reduced .loc [data-reveal], html.is-reduced .loc__pin { opacity: 1; transform: none; transition: none; }
+html.is-reduced .loc__cap { opacity: 1; transition: none; }
+html.is-reduced .loc__fl { stroke-dashoffset: 0; fill: var(--paper-2); transition: none; }
+html.is-reduced .loc__pulse { animation: none; }
+
+/* C-22 · Amenidades: lista editorial a dos columnas, con la misma línea que entra en los datos del proyecto */
+.amen[hidden] { display: none !important; }
+.amen { position: relative; z-index: 2; padding: clamp(40px, 8vh, 100px) var(--gap) clamp(100px, 16vh, 180px); background: var(--paper); color: var(--ink); }
+.amen__head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); margin-bottom: clamp(48px, 8vh, 96px); }
+.amen__head .eyebrow { grid-column: 1 / span 3; align-self: end; }
+.amen__head .display { grid-column: 5 / span 8; margin: 0; font-style: italic; }
+.amen__list { list-style: none; margin: 0 0 0 calc((100% + var(--gap)) / 12 * 4); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+.amen__item { position: relative; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; row-gap: 6px; padding: 22px 0 26px; }
+.amen__item::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform 1s var(--ease-out) var(--d, 0s); }
+.amen__item.in::before { transform: none; }
+.amen__n { grid-row: 1 / span 2; padding-top: 9px; font: 400 10.5px/1 var(--font-text); letter-spacing: .24em; color: var(--muted); }
+.amen__t { font: 300 clamp(22px, 1.9vw, 30px)/1.1 var(--font-display); }
+.amen__d { color: var(--muted); font-size: 14.5px; max-width: 38ch; }
+.amen__item > span, .amen__item > strong { opacity: 0; transform: translateY(14px); transition: opacity .9s var(--ease-out) calc(var(--d, 0s) + .15s), transform .9s var(--ease-out) calc(var(--d, 0s) + .15s); }
+.amen__item.in > span, .amen__item.in > strong { opacity: 1; transform: none; }
+.amen__note { margin: 40px 0 0 calc((100% + var(--gap)) / 12 * 4); font-size: 12px; color: var(--muted); max-width: 60ch; opacity: 0; transition: opacity 1s var(--ease-out) .3s; }
+.amen__note.in { opacity: 1; }
+@media (max-width: 900px) {
+  .amen__head { grid-template-columns: 1fr; }
+  .amen__head .eyebrow, .amen__head .display { grid-column: 1; }
+  .amen__list, .amen__note { margin-left: 0; }
+}
+@media (max-width: 560px) { .amen__list { grid-template-columns: 1fr; } }
+html.is-reduced .amen__item::before, html.is-reduced .amen__item > span, html.is-reduced .amen__item > strong, html.is-reduced .amen__note { opacity: 1; transform: none; transition: none; }
+
+/* Teclado: los datos del proyecto reciben foco con Tab y no tenían marca visible (outline: none en .fact) */
+.fact:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
+.fact:focus-visible .fact__v { color: var(--ink); transform: translateX(6px); }
