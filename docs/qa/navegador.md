@@ -68,3 +68,18 @@ Mismo equipo y tamaños: Chrome 158 a 1440 × 900 y emulando iPhone 13.
 Una transición de vista abortada daba un error de consola sin efecto visible; ahora se atrapa en las dos páginas.
 
 **Peso:** primera carga de 0,24 MB y JS propio dentro de los 30 KB.
+
+## Velocidad y contraste en celular (C-19, 2026-12-26)
+Lighthouse con celular simulado, sobre dos copias servidas en local en las mismas condiciones (dos corridas de cada una):
+
+| | Antes | Después |
+|---|---|---|
+| Nota de velocidad | 88 | 91 |
+| Primer contenido | 2,3 s | 2,0–2,1 s |
+| Contenido principal (título de la portada) | 3,6 s | 3,2 s |
+
+- Las letras de Google se pedían con `@import` dentro de `styles.css` y bajaban en fila. Ahora van enlazadas en cada página: **una página nueva que use `styles.css` tiene que enlazarlas**.
+- `web/index.html` precarga los módulos que importa `app.js`. Si se agrega o quita uno, se actualiza esa lista.
+- `--muted`, los números de capítulo y el pie subieron de contraste para llegar a 4,5:1.
+- Queda a propósito el texto de «El proyecto», que empieza tenue y se oscurece al bajar; con «reducir movimiento» sale completo. Por eso la nota de accesibilidad sigue en 96.
+- No mide un celular de verdad: eso sigue pendiente en C-06.

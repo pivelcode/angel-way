@@ -357,7 +357,7 @@ html.is-reduced .gallery__track { overflow-x: auto; width: auto; }
 .foot__mark text { font: italic 300 150px var(--font-display); fill: var(--night-ink); letter-spacing: -.02em; }
 .foot__mark { clip-path: inset(0 0 100% 0); transform: translateY(30px); transition: clip-path 1.6s var(--ease-io), transform 1.6s var(--ease-out); }
 .foot__mark.in { clip-path: inset(-10% 0 -10% 0); transform: none; }
-.foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; margin-top: clamp(16px, 3vh, 30px); border-top: 1px solid rgba(242, 237, 228, .12); font-size: 11.5px; letter-spacing: .04em; color: rgba(242, 237, 228, .45); }
+.foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; margin-top: clamp(16px, 3vh, 30px); border-top: 1px solid rgba(242, 237, 228, .12); font-size: 11.5px; letter-spacing: .04em; color: rgba(242, 237, 228, .6); }
 html.is-reduced .close [data-reveal], html.is-reduced .foot [data-reveal], html.is-reduced .foot__mark { opacity: 1; transform: none; clip-path: none; transition: none; }
 
 /* ---------- capas ---------- */
