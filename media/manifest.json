@@ -1087,6 +1087,78 @@
     "location.note": {
       "es": "Se marca la ciudad, no el lote. Mapa ilustrativo.",
       "en": "The city is marked, not the site. Illustrative map."
+    },
+    "nav.amenities": {
+      "es": "Amenidades",
+      "en": "Amenities"
+    },
+    "amen.eyebrow": {
+      "es": "Amenidades",
+      "en": "Amenities"
+    },
+    "amen.title": {
+      "es": "La vida en el patio",
+      "en": "Life around the courtyard"
+    },
+    "amen.note": {
+      "es": "Lo que muestran los planos de Baena. El resto se publica cuando el desarrollador lo confirme.",
+      "en": "What Baena's plans show. The rest is published once the developer confirms it."
+    },
+    "amen.piscina.n": {
+      "es": "Piscina en el patio",
+      "en": "Courtyard pool"
+    },
+    "amen.piscina.d": {
+      "es": "Rectangular y centrada, con deck en adoquín claro.",
+      "en": "Rectangular and centred, with a light paver deck."
+    },
+    "amen.cabana.n": {
+      "es": "Cabana de baños",
+      "en": "Pool cabana"
+    },
+    "amen.cabana.d": {
+      "es": "Dos volúmenes unidos por una losa, junto a la piscina.",
+      "en": "Two volumes joined by a slab, by the pool."
+    },
+    "amen.lobby.n": {
+      "es": "Lobby vidriado",
+      "en": "Glazed lobby"
+    },
+    "amen.lobby.d": {
+      "es": "Ventanales de piso a techo al fondo del patio.",
+      "en": "Floor-to-ceiling glazing at the end of the courtyard."
+    },
+    "amen.patio.n": {
+      "es": "Patio con paisajismo tropical",
+      "en": "Tropical courtyard garden"
+    },
+    "amen.patio.d": {
+      "es": "Palmeras, hortensias blancas, setos bajos y césped.",
+      "en": "Palms, white hydrangeas, low hedges and lawn."
+    },
+    "amen.gimnasio.n": {
+      "es": "PENDIENTE: Gimnasio",
+      "en": "PENDING: Fitness center"
+    },
+    "amen.parqueadero.n": {
+      "es": "PENDIENTE: Parqueadero",
+      "en": "PENDING: Parking"
+    },
+    "amen.mascotas.n": {
+      "es": "PENDIENTE: Se aceptan mascotas",
+      "en": "PENDING: Pet friendly"
+    },
+    "amen.carga.n": {
+      "es": "PENDIENTE: Carga para carros eléctricos",
+      "en": "PENDING: EV charging"
+    },
+    "amen.paquetes.n": {
+      "es": "PENDIENTE: Lockers para paquetes",
+      "en": "PENDING: Package lockers"
+    },
+    "amen.acceso.n": {
+      "es": "PENDIENTE: Acceso controlado",
+      "en": "PENDING: Controlled access"
     }
   }
 }

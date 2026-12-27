@@ -123,6 +123,7 @@
       <a href="#secuencia" data-img="../media/galeria/cenital-1200.webp"><span class="menu__n">03</span><span class="menu__l" data-copy="nav.sequence">Del plano a la realidad</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#recorrido" data-img="../media/galeria/esquina-1200.webp"><span class="menu__n">04</span><span class="menu__l" data-copy="tour.tag">Recorrido</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#detalles" data-img="../media/detalles/ventanal.webp"><span class="menu__n">05</span><span class="menu__l" data-copy="details.eyebrow">Detalles</span><i class="menu__go" aria-hidden="true">→</i></a>
+      <a href="#amenidades" data-img="../media/galeria/patio-lobby-1200.webp" hidden><span class="menu__n">06</span><span class="menu__l" data-copy="nav.amenities">Amenidades</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#galeria" data-img="../media/galeria/cabana-1200.webp"><span class="menu__n">06</span><span class="menu__l" data-copy="gallery.eyebrow">Galería</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#ubicacion" data-img="../media/galeria/calle-manana-1200.webp" hidden><span class="menu__n">07</span><span class="menu__l" data-copy="nav.location">Ubicación</span><i class="menu__go" aria-hidden="true">→</i></a>
       <a href="#residencias" data-img="../media/galeria/esquina-1200.webp" hidden><span class="menu__n">07</span><span class="menu__l" data-copy="units.eyebrow">Residencias</span><i class="menu__go" aria-hidden="true">→</i></a>
@@ -265,6 +266,16 @@
       <p class="legal" data-legal></p>
     </section>
 
+    <!-- C-22 · Amenidades: solo las confirmadas; las que empiezan por PENDIENTE no se ven (media/manifest.json, amen.*) -->
+    <section class="amen" id="amenidades" data-tone="light" aria-labelledby="amen-title" hidden>
+      <header class="amen__head">
+        <p class="eyebrow" data-copy="amen.eyebrow">Amenidades</p>
+        <h2 class="display display--md split" id="amen-title" data-reveal-split data-copy="amen.title"></h2>
+      </header>
+      <ol class="amen__list" id="amen-list"></ol>
+      <p class="amen__note" data-reveal data-copy="amen.note"></p>
+    </section>
+
     <!-- 7. Franja con el nombre, que corre con la velocidad del scroll -->
     <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
 
@@ -355,6 +366,7 @@
         <a href="#secuencia" data-copy="nav.sequence">Del plano a la realidad</a>
         <a href="#recorrido" data-copy="tour.tag">Recorrido</a>
         <a href="#detalles" data-copy="details.eyebrow">Detalles</a>
+        <a href="#amenidades" data-copy="nav.amenities" hidden>Amenidades</a>
         <a href="#galeria" data-copy="gallery.eyebrow">Galería</a>
         <a href="#ubicacion" data-copy="nav.location" hidden>Ubicación</a>
       </nav>

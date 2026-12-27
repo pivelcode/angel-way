@@ -51,12 +51,18 @@ def review():
     for lang, v in href.items():
         if pending(v) or not re.match(r"(mailto:|tel:|https://)", v or "", re.I):
             blocks.append(f"manifest: contact.href.{lang} no es un canal público (mailto:, tel: o https://)")
+    amen = []                                     # C-22: las amenidades sin confirmar van en un solo aviso
     for key, vals in copy.items():
         if key == "contact.href":
+            continue
+        if key.startswith("amen.") and any(pending(v) for v in vals.values()):
+            amen.append(key.split(".")[1])
             continue
         for lang, v in vals.items():
             if pending(v):
                 notes.append(f"manifest: {key}.{lang} sigue PENDIENTE (la web lo oculta)")
+    if amen:
+        notes.append(f"amenidades sin confirmar, la web no las muestra: {', '.join(amen)} (docs/12)")
 
     for n, line in enumerate(BRIEF.read_text(encoding="utf-8").splitlines(), 1):
         if "PENDIENTE:" not in line or not line.lstrip().startswith("- "):

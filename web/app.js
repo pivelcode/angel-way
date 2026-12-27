@@ -41,6 +41,9 @@ if (hasUnits) {
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let hasContact = false;
 let hasLocation = false;
+let hasAmenities = false;
+// C-22 · amenidades en orden; cada una sale solo si su nombre (amen.<id>.n) no empieza por PENDIENTE
+const AMENITIES = ['piscina', 'cabana', 'lobby', 'patio', 'gimnasio', 'parqueadero', 'mascotas', 'carga', 'paquetes', 'acceso'];
 if (LOCAL) try {
   const local = await fetch(ROOT + 'media/manifest.local.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
   if (local?.copy) Object.assign(m.copy, local.copy);
@@ -135,6 +138,7 @@ function applyCopy() {
   renderFacts();
   renderStages();
   renderDetails();
+  renderAmenities();
   renderGallery();
   renderMarquee();
   heroPins?.relabel();
@@ -431,6 +435,7 @@ const ALL_CHAPTERS = [
   { id: 'secuencia', key: 'nav.sequence' },
   { id: 'recorrido', key: 'tour.tag' },
   { id: 'detalles', key: 'details.eyebrow' },
+  { id: 'amenidades', key: 'amen.eyebrow' },
   { id: 'galeria', key: 'gallery.eyebrow' },
   { id: 'ubicacion', key: 'location.eyebrow' },
   { id: 'residencias', key: 'units.eyebrow' },
@@ -439,7 +444,7 @@ const ALL_CHAPTERS = [
 let CHAPTERS = ALL_CHAPTERS;
 let chapNow = 0, stopNow = null;
 function renderChapters() {
-  CHAPTERS = ALL_CHAPTERS.filter((c) => (c.id === 'contacto' ? hasContact : c.id === 'residencias' ? hasUnits : c.id === 'ubicacion' ? hasLocation : true));
+  CHAPTERS = ALL_CHAPTERS.filter((c) => (c.id === 'contacto' ? hasContact : c.id === 'residencias' ? hasUnits : c.id === 'ubicacion' ? hasLocation : c.id === 'amenidades' ? hasAmenities : true));
   chapNow = Math.min(chapNow, CHAPTERS.length - 1);
   if (!hasContact) $('#contacto .eyebrow .chap')?.remove();
   CHAPTERS.forEach((c, i) => {
@@ -552,6 +557,27 @@ function renderDetails() {
     cols[i % 3].append(b);
   });
   $('#details-grid').replaceChildren(...cols);
+  observeReveals();
+}
+
+// ---------- C-22 · amenidades ----------
+function renderAmenities() {
+  const real = (key) => { const v = copy(key); return v && !isPending(v) ? v : ''; };
+  const items = AMENITIES.filter((id) => real(`amen.${id}.n`));
+  hasAmenities = items.length > 0;
+  document.querySelectorAll('#amenidades, a[href="#amenidades"]').forEach((el) => { el.hidden = !hasAmenities; });
+  $('#amen-list').replaceChildren(...items.map((id, i) => {
+    const li = document.createElement('li');
+    li.className = 'amen__item';
+    li.dataset.reveal = '';
+    li.style.setProperty('--d', `${(i % 2) * 0.1}s`);
+    li.innerHTML = '<span class="amen__n"></span><strong class="amen__t"></strong><span class="amen__d"></span>';
+    li.querySelector('.amen__n').textContent = pad(i + 1);
+    li.querySelector('.amen__t').textContent = real(`amen.${id}.n`);
+    const d = real(`amen.${id}.d`);
+    if (d) li.querySelector('.amen__d').textContent = d; else li.querySelector('.amen__d').remove();
+    return li;
+  }));
   observeReveals();
 }
 
