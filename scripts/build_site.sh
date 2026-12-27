@@ -62,6 +62,9 @@ fi
   Referrer-Policy: strict-origin-when-cross-origin
 /media/*
   Cache-Control: public, max-age=604800
+/media/manifest.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 HEADERS
 } > dist/_headers
 
