@@ -46,6 +46,8 @@
     // (la clase va antes del primer pintado, así no hay parpadeo de la pantalla de carga)
     // ?intro la fuerza siempre (para revisarla)
     try { if (sessionStorage.getItem('aw-seen') && !/[?&]intro\b/.test(location.search)) document.documentElement.classList.add('is-repeat'); } catch {}
+    // C-16 · enlace compartido de un apartamento: directo a su ficha, sin pantalla de carga
+    if (/[?&]unidad=/.test(location.search)) document.documentElement.classList.add('is-repeat');
     if (matchMedia('(max-width: 760px), (pointer: coarse)').matches) document.documentElement.classList.add('is-touch');
     // seguro: si el módulo no arranca (navegador viejo, bloqueador, error de red), a los 9 s se quita la pantalla de carga
     setTimeout(() => {

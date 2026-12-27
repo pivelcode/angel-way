@@ -1,12 +1,13 @@
 // C-15 · Residencias: lista de unidades con filtros. Solo existe cuando el cliente confirmó los datos
 // (units.json, confirmado) o con ?demo=1, que muestra estados de ejemplo y lo dice en la página.
 import { statusOf, areaText } from './units-data.js';
+import { mountSheet } from './unit-sheet.js';
 
 const FIRST = 12;   // las demás salen con «Ver todas»: en el teléfono, 48 fichas son 18 pantallas
 const ORDER = ['available', 'reserved', 'sold', 'tbd'];
 
-/** @param {{root: HTMLElement, data: object, demo: boolean, copy: (k: string) => string, lang: () => string}} o */
-export function mountResidences({ root, data, demo, copy, lang }) {
+/** @param {{root: HTMLElement, data: object, demo: boolean, copy: (k: string) => string, lang: () => string, contact: () => string}} o */
+export function mountResidences({ root, data, demo, copy, lang, contact }) {
   const list = Object.entries(data.units)
     .map(([id, d]) => ({ id, d, level: d.nivel ?? null, beds: d.habitaciones ?? null, status: statusOf(id, d, demo) }))
     .sort((a, b) => a.level - b.level || a.id.localeCompare(b.id, 'es', { numeric: true }));
@@ -28,6 +29,14 @@ export function mountResidences({ root, data, demo, copy, lang }) {
     { k: 'view', get: (u) => (u.d.vista ? copy(`units.view.${u.d.vista}`) : '') },
     { k: 'price', get: (u) => price(u.d) },
   ];
+
+  const orTbd = (c, u) => c.get(u) || copy(c.k === 'price' ? 'units.ask' : 'units.status.tbd');
+  const cols = COLS.filter((c) => list.some((u) => c.get(u)));
+  const sheet = mountSheet({ copy, demo, plan3d: data.plan3d, contact });
+  function open(id) {
+    const u = list.find((x) => x.id === id);
+    if (u) sheet.open({ id: u.id, status: u.status, rows: cols.map((c) => [copy(`units.${c.k}`), orTbd(c, u)]) });
+  }
 
   function chips(key, values, label) {
     const g = el('div', 'res__group');
@@ -64,7 +73,6 @@ export function mountResidences({ root, data, demo, copy, lang }) {
       levels.length > 1 && chips('level', levels, (v) => `${copy('units.level')} ${v}`),
       beds.length > 1 && chips('beds', beds, bedsText), free].filter(Boolean));
 
-    const cols = COLS.filter((c) => list.some((u) => c.get(u)));
     const table = el('table', 'res__table');
     table.append(el('caption', 'sr', copy('units.title')));
     const hr = el('tr');
@@ -75,16 +83,16 @@ export function mountResidences({ root, data, demo, copy, lang }) {
     for (const u of rows) {
       const tr = el('tr', `s-${u.status}`);
       const th = el('th'); th.scope = 'row';
-      // el enlace al 3D solo sale si su numeración ya se revisó con las plantas
-      if (data.plan3d || demo) {
-        const a = el('a', 'res__id', u.id);
-        a.href = `3d/?units=1&unit=${encodeURIComponent(u.id)}${demo ? '&demo=1' : ''}`;
-        a.setAttribute('aria-label', `${u.id} · ${copy('units.see3d')}`);
-        th.append(a);
-      } else th.append(el('span', 'res__id', u.id));
+      const b = el('button', 'res__id', u.id);
+      b.type = 'button';
+      b.setAttribute('aria-label', `${u.id} · ${copy('units.details')}`);
+      b.setAttribute('aria-haspopup', 'dialog');
+      th.append(b);
+      // toda la fila abre la ficha, menos cuando se está seleccionando texto
+      tr.addEventListener('click', () => { if (String(getSelection())) return; b.focus({ preventScroll: true }); open(u.id); });
       tr.append(th);
       for (const c of cols) {
-        const v = c.get(u), td = el('td', v ? '' : 'is-tbd', v || copy(c.k === 'price' ? 'units.ask' : 'units.status.tbd'));
+        const td = el('td', c.get(u) ? '' : 'is-tbd', orTbd(c, u));
         td.dataset.k = copy(`units.${c.k}`);
         tr.append(td);
       }
@@ -110,5 +118,5 @@ export function mountResidences({ root, data, demo, copy, lang }) {
     root.classList.toggle('is-demo', demo);
     if (focus) root.querySelector(`[data-f="${focus}"]`)?.focus({ preventScroll: true });
   }
-  return { render };
+  return { render, open };
 }
