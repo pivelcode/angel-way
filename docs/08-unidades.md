@@ -23,6 +23,14 @@ La numeración del 3D es una hipótesis (docs/06). Aunque haya datos reales, el 
 2. comprobar la numeración contra las plantas;
 3. importar con `--plano-3d-confirmado`.
 
+## Ficha de cada apartamento (C-16)
+Al tocar una fila se abre su ficha (`web/unit-sheet.js`) con los datos y estos botones:
+- **Me interesa:** abre el correo o el WhatsApp del visitante con el mensaje ya escrito y el número del apartamento. El canal es `contact.href` del manifiesto (`mailto:`, `https://wa.me/…` o `tel:`; con `tel:` el botón dice «Llamar»). Sin canal real no aparece, y en un apartamento vendido tampoco. La web no guarda ningún dato del visitante.
+- **Copiar enlace:** `/web/?unidad=205#residencias` abre directo esa ficha, sin pantalla de carga. En el celular sale el menú de compartir.
+- **Ver en 3D:** solo con la numeración confirmada.
+
+El texto del mensaje está en `units.msg` y `units.msgSubject`; `{unidad}` se cambia por el número. En `?demo=1` el botón muestra el mensaje y no escribe a nadie. En la pantalla de sala (`?presentar=auto`) la ficha sale sin botones y se cierra sola.
+
 ## Mostrarlo antes de tener datos
 `/web/?demo=1#residencias` enseña la sección con estados inventados y un aviso visible de que son de ejemplo. Se puede combinar con el modo presentación: `/web/?presentar&demo=1`. Con datos confirmados, `demo` no hace nada.
 

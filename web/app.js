@@ -182,6 +182,9 @@ function ready() {
   document.body.classList.add('is-ready');
   lockScroll(false);
   replay($('#hero-h'));
+  // C-16 · ?unidad=205: enlace compartido, abre la ficha al entrar
+  const unit = new URLSearchParams(location.search).get('unidad');
+  if (unit) residences?.open(unit);
 }
 
 async function intro() {
@@ -745,7 +748,7 @@ addEventListener('resize', () => {
 
 if (hasUnits) {
   const { mountResidences } = await import('./residences.js');
-  residences = mountResidences({ root: $('#residencias'), data: unitData, demo: unitsDemo, copy, lang: () => lang });
+  residences = mountResidences({ root: $('#residencias'), data: unitData, demo: unitsDemo, copy, lang: () => lang, contact: () => (hasContact ? copy('contact.href') : '') });
 }
 applyCopy();
 observeReveals();
